@@ -1,0 +1,30 @@
+{
+  "schema": "ecad-review-delivery/1",
+  "implementationCommit": "f04771b1385241066befc3b405591427a13a6a9c",
+  "publicCodeCommit": "d2a53a4421d284872e0aac9176f9a94dacf5e663",
+  "branch": "integration/ecad-readers-3d",
+  "build": "passed_private_and_public_runtime",
+  "staticSyntax": "passed",
+  "technicalRound": "single_consolidated_plus_affected_Excellon_correction",
+  "functionalBrowserValidation": "pending_user",
+  "physicalPhoneValidation": "not_performed",
+  "desktopURL": "http://localhost:4189/",
+  "sameLANPhoneURL": "https://192.168.1.2:4190/",
+  "phoneRequirements": [
+    "same Wi-Fi",
+    "computer running",
+    "trust local temporary TLS certificate; firewall accessibility not checked from phone"
+  ],
+  "httpReadiness": {
+    "local": 200,
+    "LAN_HTTPS": 200,
+    "publicReportAnonymous": 200
+  },
+  "originalCatalogUnchanged": true,
+  "originalCatalogFiles": 57,
+  "inferences": 0,
+  "newCloudResources": 0,
+  "manufacturerAssetsPublished": false,
+  "mainChanged": false,
+  "stableDeploymentChanged": false
+}
