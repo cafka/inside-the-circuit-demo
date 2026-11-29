@@ -1268,8 +1268,8 @@
     "en": "Show less"
   },
   "review.photoConsent": {
-    "es": "Para reconocer esta foto con Gemini Cloud, se enviará a Google. Podés autorizar el envío o cancelar.",
-    "en": "To recognize this photo with Gemini Cloud, it will be sent to Google. You can authorize this upload or cancel."
+    "es": "Usar Gemini Cloud (recomendado para una identificación más precisa). Al iniciar, se enviará esta fotografía a Google. Podés desmarcar esta opción para usar solo el modelo local.",
+    "en": "Use Gemini Cloud (recommended for more accurate identification). Starting will send this photograph to Google. Uncheck this option to use only the local model."
   },
   "review.authorize": {
     "es": "Autorizar y continuar",
@@ -1637,5 +1637,9 @@
   "delete.failed": {
     "es": "No se pudo completar la eliminación. El detalle quedó en el diagnóstico.",
     "en": "Deletion could not be completed. Details are available in diagnostics."
+  },
+  "delete.signingIn": {
+    "es": "Accediendo con Google y comprobando la autorización…",
+    "en": "Signing in with Google and checking authorization…"
   }
 }

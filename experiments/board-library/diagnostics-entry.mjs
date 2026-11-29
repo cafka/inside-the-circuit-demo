@@ -27,4 +27,4 @@ document.querySelector('#diagnostics-download').onclick=async event=>{
  catch(error){logError('diagnostics','download_failed',error);status.textContent=document.documentElement.lang==='es'?'No se pudo descargar. Iniciá sesión administrativa; el detalle está en el JSON.':'Download failed. Sign in as administrator; details are in the JSON.';}
  finally{button.disabled=false;refresh();}
 };
-globalThis.addEventListener('itc-admin-session',translate);globalThis.addEventListener('itc-diagnostic-storage',refresh);
+globalThis.addEventListener('itc-admin-session',()=>{translate();document.querySelector('#diagnostics-sign-in').disabled=globalThis.itcDiagnosticActions?.signingIn?.()===true;if(dialog.open)status.textContent=globalThis.itcDiagnosticActions?.authStatus?.()||'';});globalThis.addEventListener('itc-diagnostic-storage',refresh);

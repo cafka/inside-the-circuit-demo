@@ -155,11 +155,13 @@ $('#local-inference-timeout').onchange=event=>{const input=event.currentTarget;i
 
 let libraryReturn=null;
 
-let runtimeConfig=await api('/api/runtime-config').catch(()=>({cloudEnabled:false}));hostedCapabilities=runtimeConfig.hostedCapabilities||null;let capturedBoardId=null;setDiagnosticVersion(runtimeConfig.deploymentCommit);logEvent('application','runtime_config_loaded',{requireAppCheck:runtimeConfig.requireAppCheck});$('#photo-consent').hidden=true;
+let runtimeConfig=await api('/api/runtime-config').catch(()=>({cloudEnabled:false}));hostedCapabilities=runtimeConfig.hostedCapabilities||null;let capturedBoardId=null;setDiagnosticVersion(runtimeConfig.deploymentCommit);logEvent('application','runtime_config_loaded',{requireAppCheck:runtimeConfig.requireAppCheck,firebaseConfigured:!!runtimeConfig.firebase?.apiKey,appCheckConfigured:!!runtimeConfig.appCheck?.siteKey,cloudEnabled:runtimeConfig.cloudEnabled===true});$('#photo-consent').hidden=true;
 let administratorAuthorized=false,deletingModel=false;
 configureAuditTransport((operationId,records)=>api('/api/diagnostics/events',{records},{requestOperationId:operationId}));
 globalThis.itcDiagnosticActions={
- signIn:()=>$('#admin-sign-in').click(),
+ signIn:()=>$('#admin-sign-in').onclick(),
+ authStatus:()=>$('#admin-auth-status').textContent,
+ signingIn:()=>$('#admin-sign-in').disabled,
  authorized:()=>administratorAuthorized,
  async download(){
   if(!administratorAuthorized)throw Error('admin_sign_in_required');
@@ -178,6 +180,7 @@ function renderDeleteControls(){
 }
 $('#admin-sign-in').onclick=async()=>{
  const button=$('#admin-sign-in'),context=operationContext();button.disabled=true;let phase='google_sign_in';
+ message('#admin-auth-status','delete.signingIn');globalThis.dispatchEvent(new Event('itc-admin-session'));
  logEvent('authentication','administrator_sign_in_started',{provider:'google'},'INFO',context);
  try{
   await signInAdministrator(runtimeConfig);logEvent('authentication','google_sign_in_completed',{},'INFO',context);
@@ -681,7 +684,9 @@ $('#component-form').onsubmit=async e=>{e.preventDefault();try{const c=Object.fr
 
   if(!c.description.trim()&&!c.descriptionEN.trim())throw Error('descriptionNote');await review({component:{id:c.id,label:c.label,description:c.description||c.descriptionEN,sourceLanguage:c.description?'es':'en',translations:{es:{label:c.label,description:c.description},en:{label:c.labelEN||c.label,description:c.descriptionEN}},nodeIds,sources:[{url:c.source,status:'user_supplied_unverified'}]}});}catch(e){fail(e);}};
 
-let elapsedTimer=null,photoOperation=null;
+let elapsedTimer=null,photoOperation=null,photoCloudPreference=null;
+const cloudConfigured=()=>runtimeConfig.cloudEnabled===true&&!!runtimeConfig.firebase?.apiKey&&!!runtimeConfig.appCheck?.siteKey;
+function resetPhotoCloudChoice(){$('#cloud-consent').checked=cloudConfigured()&&photoCloudPreference!==false;}
 
 let photoObservation=null,photoGeneration=0,pendingPhoto=null,photoRunning=false,activePhotoInference=null,currentPhotoSHA=null;
 
@@ -689,7 +694,7 @@ function photoBar(state){
  const bar=$('#camera-action-bar');bar.dataset.state=state;bar.hidden=state==='idle';
  const authorized=photoOperation?.consent===true;
  $('#photo-consent').hidden=state!=='consent'&&(authorized||runtimeConfig.cloudEnabled!==true||state!=='result'||photoObservation?.status==='identified');
- $('#photo-consent .check').hidden=authorized;$('#cloud-consent').disabled=runtimeConfig.cloudEnabled!==true||state==='processing';message('#authorize-photo','flow.startRecognition');
+ $('#photo-consent .check').hidden=authorized;$('#cloud-consent').disabled=!cloudConfigured()||state==='processing';message('#authorize-photo','flow.startRecognition');
  $('.capture-controls').hidden=['consent','processing','result'].includes(state);$('#camera-upload').hidden=state!=='idle';
  if(state!=='processing'){$('#camera-busy').hidden=true;delete bar.dataset.phase;clearInterval(elapsedTimer);}
  if(state==='consent')$('#photo-actions').hidden=true;
@@ -702,14 +707,14 @@ for(const id of ['photo-identity','photo-consent','photo-elapsed','capture-statu
 $('#photo-panel-toggle').onclick=()=>collapsePhotoPanel(!$('#photo-panel-content').hidden);
 function showPhotoIdentity(identity){if(!['identified','partial'].includes(identity?.status))return;logEvent('recognition','identity_received',{status:identity.status,manufacturer:identity.manufacturer,model:identity.model});$('#photo-identity').hidden=false;message('#photo-identity',identity.status==='partial'?'flow.candidate':'flow.identified',{board:identityResearchName(identity)});}
 
-photoBar('idle');
+resetPhotoCloudChoice();photoBar('idle');
 
-function invalidatePhoto(){clearInterval(elapsedTimer);$('#camera-busy').hidden=true;$('#preparation-status').hidden=true;$('#photo-identity').hidden=true;$('#photo-elapsed').textContent='';currentPhotoSHA=null;photoOperation=null;$('#cloud-consent').checked=false;photoBar('idle');photoGeneration++;pendingPhoto=null;photoRunning=false;capturedBoardId=null;$('#open-capture-model').hidden=true;$('#photo-manual').hidden=true;}
+function invalidatePhoto(){clearInterval(elapsedTimer);$('#camera-busy').hidden=true;$('#preparation-status').hidden=true;$('#photo-identity').hidden=true;$('#photo-elapsed').textContent='';currentPhotoSHA=null;photoOperation=null;resetPhotoCloudChoice();photoBar('idle');photoGeneration++;pendingPhoto=null;photoRunning=false;capturedBoardId=null;$('#open-capture-model').hidden=true;$('#photo-manual').hidden=true;}
 
 function publishPhotoObservation(){if(photoObservation)$('#photo-result').textContent=JSON.stringify(photoObservation,null,2);}
 
 async function processCapturedPhoto(file,{source='uploaded_photo',explicitStart=false}={}){
- if(!explicitStart||!photoOperation||photoOperation.id!==operationContext().operationId){photoOperation={id:beginOperation('recognition',{source,event:'photo_selected',mode:'fresh',priorResultsReused:false,cacheHit:false}),startedUTC:new Date().toISOString(),consent:false,decided:false,localFailed:false,calls:{}};$('#cloud-consent').checked=false;$('#photo-identity').hidden=true;$('#photo-elapsed').textContent='';photoObservation=null;collapsePhotoPanel(false);}
+ if(!explicitStart||!photoOperation||photoOperation.id!==operationContext().operationId){photoOperation={id:beginOperation('recognition',{source,event:'photo_selected',mode:'fresh',priorResultsReused:false,cacheHit:false}),startedUTC:new Date().toISOString(),consent:false,decided:false,localFailed:false,calls:{}};resetPhotoCloudChoice();$('#photo-identity').hidden=true;$('#photo-elapsed').textContent='';photoObservation=null;collapsePhotoPanel(false);}
  const operation=photoOperation;
 
  const consentCapture=await createCapture(new Uint8Array(await file.arrayBuffer()),file.type);pendingPhoto={file,source};
@@ -791,11 +796,11 @@ async function processCapturedPhoto(file,{source='uploaded_photo',explicitStart=
 
 }
 
-$('#local-only-photo').onclick=()=>{if(!pendingPhoto||photoRunning||!photoOperation)return;photoOperation.decided=true;photoOperation.consent=false;$('#cloud-consent').checked=false;logEvent('consent','cloud_consent_decided',{operationId:photoOperation.id,granted:false});processCapturedPhoto(pendingPhoto.file,{source:pendingPhoto.source,explicitStart:true});};
+$('#local-only-photo').onclick=()=>{if(!pendingPhoto||photoRunning||!photoOperation)return;photoOperation.decided=true;photoOperation.consent=false;photoCloudPreference=false;$('#cloud-consent').checked=false;logEvent('consent','cloud_consent_decided',{operationId:photoOperation.id,granted:false});processCapturedPhoto(pendingPhoto.file,{source:pendingPhoto.source,explicitStart:true});};
 
 $('#authorize-photo').onclick=()=>{if(!pendingPhoto||photoRunning||!photoOperation)return;photoOperation.decided=true;photoOperation.consent=$('#cloud-consent').checked;photoOperation.consentUTC=new Date().toISOString();logEvent('consent','cloud_consent_decided',{operationId:photoOperation.id,granted:photoOperation.consent});processCapturedPhoto(pendingPhoto.file,{source:pendingPhoto.source,explicitStart:true});};$('#cancel-photo').onclick=()=>{$('#cloud-consent').checked=false;if(photoOperation){photoOperation.consent=false;photoOperation.decided=false;}photoBar('result');$('#photo-actions').hidden=false;message('#capture-status','review.cancelled');};
 
-$('#cloud-consent').onchange=()=>{logEvent('consent','cloud_consent_changed',{operationId:photoOperation?.id,granted:$('#cloud-consent').checked,processingStarted:false});};
+$('#cloud-consent').onchange=()=>{photoCloudPreference=$('#cloud-consent').checked;if(photoOperation&&!photoRunning){photoOperation.consent=false;photoOperation.decided=false;}logEvent('consent','cloud_consent_changed',{operationId:photoOperation?.id,granted:$('#cloud-consent').checked,processingStarted:false});};
 
 $('#photo-manual').onclick=$('#photo-search-name').onclick=()=>openNameEntry();
 

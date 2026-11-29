@@ -20,6 +20,7 @@ import {observeSavedJSON} from './catalog.mjs';
 import {catalogPersistence} from './catalog-persistence.mjs';
 import {catalogDeletion,deletionRecord} from './catalog-deletion.mjs';
 import {authorizeModelDeletion} from './admin-auth.mjs';
+import {verifyLocalAppCheck} from './local-app-check.mjs';
 const evidenceWork=evidenceQueue();
 import {prepareBoard} from './pipeline.mjs';
 import {normalizeName} from './discovery.mjs';
@@ -121,6 +122,7 @@ const server=http.createServer((req,res)=>requestLogging(req,res,async()=>{
     const url=new URL(req.url,origin),parts=url.pathname.split('/').filter(Boolean);
     if(req.method==='POST'){
       if(req.headers['x-itc-local']!=='1'||!access.acceptsOrigin(req.headers.origin))return json(res,403,{error:'same_origin_required'});
+      await verifyLocalAppCheck(req);
       const b=await body(req);
       if(url.pathname==='/api/diagnostics/events'){
        const op=serverContext().operationId;const result=await diagnostics.appendBrowser(op,b.records);return json(res,200,{persisted:true,operationId:op,location:result.location,ids:b.records.map(r=>r.id)});

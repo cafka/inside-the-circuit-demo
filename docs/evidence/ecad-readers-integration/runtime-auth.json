@@ -1,0 +1,129 @@
+{
+  "schema": "ecad-runtime-auth-verification/1",
+  "codeCommit": "af3da9134c2c161799836e0395bc7343b530da1b",
+  "branch": "integration/ecad-readers-3d",
+  "browser": "Codex desktop in-app browser, localhost",
+  "runtimeEvents": [
+    {
+      "timestamp": "2026-11-29T03:57:54.177Z",
+      "version": "af3da9134c2c161799836e0395bc7343b530da1b",
+      "stage": "application",
+      "event": "runtime_config_loaded",
+      "details": {
+        "requireAppCheck": true,
+        "firebaseConfigured": true,
+        "appCheckConfigured": true,
+        "cloudEnabled": true
+      }
+    },
+    {
+      "timestamp": "2026-11-29T03:57:56.219Z",
+      "version": "af3da9134c2c161799836e0395bc7343b530da1b",
+      "stage": "app_check",
+      "event": "token_exchange_started",
+      "details": {
+        "provider": "recaptcha-enterprise"
+      }
+    },
+    {
+      "timestamp": "2026-11-29T03:57:58.458Z",
+      "version": "af3da9134c2c161799836e0395bc7343b530da1b",
+      "stage": "app_check",
+      "event": "token_exchange_completed",
+      "details": {}
+    },
+    {
+      "timestamp": "2026-11-29T03:58:54.443Z",
+      "version": "af3da9134c2c161799836e0395bc7343b530da1b",
+      "stage": "authentication",
+      "event": "administrator_sign_in_started",
+      "details": {
+        "provider": "google"
+      }
+    },
+    {
+      "timestamp": "2026-11-29T03:59:12.336Z",
+      "version": "af3da9134c2c161799836e0395bc7343b530da1b",
+      "stage": "authentication",
+      "event": "google_sign_in_completed",
+      "details": {}
+    },
+    {
+      "timestamp": "2026-11-29T03:59:15.931Z",
+      "version": "af3da9134c2c161799836e0395bc7343b530da1b",
+      "stage": "authentication",
+      "event": "administrator_authorization_completed",
+      "details": {
+        "canDelete": true
+      }
+    }
+  ],
+  "modelCallsThisPage": {
+    "total": 0,
+    "on_device": 0,
+    "in_cloud": 0
+  },
+  "zip": {
+    "sha256": "846bd93dc03bbe175c1976e83ac1e8fb6c4506ad24ebca8032d8755c34bc233f",
+    "bytes": 7334,
+    "members": 8,
+    "crcValid": true,
+    "missingFiles": []
+  },
+  "checkboxChecks": [
+    {
+      "input": "official photograph, local file chooser",
+      "language": "en",
+      "state": "checked by default"
+    },
+    {
+      "action": "uncheck, Home, switch to Spanish, select same file",
+      "language": "es",
+      "state": "unchecked preference retained"
+    },
+    {
+      "action": "check again",
+      "state": "checked; recognition not started"
+    }
+  ],
+  "modelsUnchanged": {
+    "originalCatalog": {
+      "files": 57,
+      "allHashesMatch": true
+    },
+    "reviewNano": {
+      "files": 11,
+      "allHashesMatch": true
+    }
+  },
+  "serverRequests": [
+    {
+      "timestamp": "2026-11-29T03:59:15.924Z",
+      "method": "POST",
+      "path": "/api/admin/session",
+      "status": 200,
+      "elapsedMs": 3573
+    },
+    {
+      "timestamp": "2026-11-29T04:00:44.568Z",
+      "method": "POST",
+      "path": "/api/diagnostics/export",
+      "status": 200,
+      "elapsedMs": 7452
+    }
+  ],
+  "stableDeploymentChanged": false,
+  "mainChanged": false,
+  "newCloudResources": 0,
+  "domainChange": {
+    "added": [
+      "localhost"
+    ],
+    "previousDomainsPreserved": true,
+    "allowAllDomains": false
+  },
+  "pending": [
+    "Gemini inference and complete onboarding",
+    "physical phone authentication and App Check; LAN IP is not authorized"
+  ]
+}
