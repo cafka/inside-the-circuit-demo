@@ -1,0 +1,16 @@
+{
+  "version": "educational-cad/2",
+  "claim": "Educational functional class, not a verified part number, pinout or metric PCB pose",
+  "minimumBoxIoU": 0.35,
+  "maximumAreaRatio": 2.5,
+  "minimumProjectedCenterClearance": 0,
+  "requireGlobalAssignment": true,
+  "requireIndependentHeldObjects": true,
+  "requireLeaveOneObjectOut": true,
+  "requireLiteralDocumentQuote": true,
+  "requirePairedVisualReview": true,
+  "targetObjectsPerResponse": 6,
+  "preserveExistingBindings": true,
+  "minimumQuoteCharacters": 12,
+  "statement": "Frozen before running revised cases. Box overlap checks association, not exact surface segmentation. Old full-silhouette diagnostics remain available, but do not gate a functional-class card. No unverified instance ordinal or electrical rating."
+}

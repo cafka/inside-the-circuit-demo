@@ -10,6 +10,7 @@ r=importlib.util.module_from_spec(spec);spec.loader.exec_module(r)
 mm=lambda x:float(str(x).replace('mil',''))*.0254
 unit=.00000254
 def embedded_fonts(archive):
+ if Path(archive).suffix.lower()=='.json':return {}
  with zipfile.ZipFile(archive) as z:
   entries=[i for i in z.infolist() if i.filename.lower().endswith('.pcbdoc')]
   if len(entries)!=1:return {}
@@ -24,6 +25,10 @@ def embedded_fonts(archive):
   result[names[1]]=font
  return result
 def read_ecad(archive):
+ if Path(archive).suffix.lower()=='.json':
+  data=json.loads(Path(archive).read_text(encoding='utf-8'))
+  assert data.get('adapter') in ('kicad-normalized/1','delivered-ecad/1') and data.get('geometry',{}).get('units')=='mm','invalid_normalized_ecad'
+  return data['geometry']
  with zipfile.ZipFile(archive) as z:
   entries=[i for i in z.infolist() if i.filename.lower().endswith('.pcbdoc')]
   assert len(entries)==1 and entries[0].file_size<64*1024**2,'pcb_document_ambiguous_or_too_large'
@@ -59,9 +64,9 @@ def read_ecad(archive):
   regions.append(dict(layer=v[0],contours=contours))
  tracks=[];arcs=[];texts=[]
  for (v,) in r.records(s.get('/Tracks6/Data',b''),4,1):
-  if v[0] in (33,34):tracks.append(dict(layer=v[0],start=xy(struct.unpack_from('<ii',v,13)),end=xy(struct.unpack_from('<ii',v,21)),width=struct.unpack_from('<i',v,29)[0]*unit))
+  tracks.append(dict(layer=v[0],start=xy(struct.unpack_from('<ii',v,13)),end=xy(struct.unpack_from('<ii',v,21)),width=struct.unpack_from('<i',v,29)[0]*unit))
  for (v,) in r.records(s.get('/Arcs6/Data',b''),1,1):
-  if v[0] in (33,34):arcs.append(dict(layer=v[0],center=xy(struct.unpack_from('<ii',v,13)),radius=struct.unpack_from('<i',v,21)[0]*unit,start=struct.unpack_from('<d',v,25)[0],end=struct.unpack_from('<d',v,33)[0],width=struct.unpack_from('<i',v,41)[0]*unit))
+  arcs.append(dict(layer=v[0],center=xy(struct.unpack_from('<ii',v,13)),radius=struct.unpack_from('<i',v,21)[0]*unit,start=struct.unpack_from('<d',v,25)[0],end=struct.unpack_from('<d',v,33)[0],width=struct.unpack_from('<i',v,41)[0]*unit))
  for v,text in r.records(s.get('/Texts6/Data',b''),5,2):
   if v[0] not in (33,34):continue
   ci=struct.unpack_from('<H',v,7)[0];value=text[1:].decode('latin1').rstrip('\0')
@@ -76,19 +81,23 @@ def read_glb(file):
  def accessor(index):
   a=g['accessors'][index];v=g['bufferViews'][a['bufferView']];dtype={5126:'<f4',5125:'<u4',5123:'<u2',5121:'u1'}[a['componentType']];dims={'SCALAR':1,'VEC3':3,'VEC2':2,'VEC4':4}[a['type']];stride=v.get('byteStride',np.dtype(dtype).itemsize*dims)
   return np.ndarray((a['count'],dims),dtype=dtype,buffer=binary,offset=v.get('byteOffset',0)+a.get('byteOffset',0),strides=(stride,np.dtype(dtype).itemsize)).copy()
- def visit(index,parent):
+ def visit(index,parent,ancestors=()):
   node=g['nodes'][index];matrix=np.array(node.get('matrix',np.eye(4).T.flatten())).reshape(4,4).T
-  if 'rotation' in node:raise ValueError('unsupported_glb_quaternion_use_cad_matrix')
+  if 'rotation' in node:
+   if 'matrix' in node:raise ValueError('ambiguous_glb_matrix_and_trs')
+   x,y,z,w=node['rotation'];length=math.sqrt(x*x+y*y+z*z+w*w)
+   if abs(length-1)>1e-5:raise ValueError('invalid_glb_unit_quaternion')
+   matrix[:3,:3]=[[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w)],[2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)],[2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]]
   if 'translation' in node:matrix[:3,3]=node['translation']
   if 'scale' in node:matrix[:3,:3]@=np.diag(node['scale'])
-  matrix=parent@matrix
+  matrix=parent@matrix;chain=ancestors+((index,node.get('name')),)
   if 'mesh' in node:
    points=[];triangles=[];offset=0
    for p in g['meshes'][node['mesh']]['primitives']:
     a=accessor(p['attributes']['POSITION']);world=(np.c_[a,np.ones(len(a))]@matrix.T)[:,:3]*1000
     idx=accessor(p['indices']).reshape(-1,3) if 'indices' in p else np.arange(len(a)).reshape(-1,3)
     points.extend(world.tolist());triangles.extend((idx+offset).tolist());offset+=len(a)
-   points=np.array(points);nodes.append(dict(index=index,name=node.get('name'),min=points.min(0).tolist(),max=points.max(0).tolist(),points=points,triangles=np.array(triangles)))
-  for c in node.get('children',[]):visit(c,matrix)
+   points=np.array(points);nodes.append(dict(index=index,name=node.get('name'),chain=chain,min=points.min(0).tolist(),max=points.max(0).tolist(),points=points,triangles=np.array(triangles)))
+  for c in node.get('children',[]):visit(c,matrix,chain)
  for index in g['scenes'][g.get('scene',0)]['nodes']:visit(index,np.eye(4))
  return nodes

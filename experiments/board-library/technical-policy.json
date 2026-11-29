@@ -1,0 +1,19 @@
+{
+  "version": "technical-resource-processing/1",
+  "priority": ["glb", "step", "other_3d", "ecad"],
+  "maxArchiveDepth": 4,
+  "maxArchiveEntries": 10000,
+  "maxExpandedBytes": 268435456,
+  "maxMemberBytes": 67108864,
+  "maxCompressionRatio": 300,
+  "conversionTimeoutMs": 180000,
+  "maxComponentResourceSearches": 12,
+  "maxRecoveryAssets": 8,
+  "componentLibrary": {
+    "baseURL": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/10.0/",
+    "license": "CC-BY-SA-4.0 with KiCad library exception",
+    "licenseURL": "https://www.kicad.org/libraries/license/",
+    "meaning": "Footprint-library geometry, not verified manufacturer geometry or an electrical identity."
+  },
+  "note": "Safety bounds, not board dimensions or identity rules. Unitless meshes are not assigned a guessed physical scale. Source revisions and redistribution rights remain explicit."
+}

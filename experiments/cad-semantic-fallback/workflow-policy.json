@@ -1,0 +1,15 @@
+{
+  "version": "cad-semantic-workflow/2",
+  "model": "gemini-3.8-flash",
+  "maximumOutputTokens": 32768,
+  "thinkingLevel": "MEDIUM",
+  "requestTimeoutMs": 300000,
+  "targetObjectsPerResponse": 8,
+  "inputUSDPerMillion": 0.75,
+  "outputUSDPerMillion": 3.75,
+  "cumulativeBudgetUSD": 20,
+  "delayedBillingMarginUSD": 2,
+  "maximumRequestCostReserveUSD": 1,
+  "decision": "Quality-first onboarding; no two-call limit. Partition long inventories, preserve complete context and every response. Stop when no new independent evidence is available, not after a fixed number of pennies.",
+  "concurrentRequests": 2
+}

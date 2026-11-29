@@ -14,7 +14,7 @@
     "catalog:restore": "node scripts/restore-release-catalog.mjs",
     "library:sync": "node scripts/sync-library.mjs",
     "test:release": "node --test tests/release*.test.mjs experiments/board-library/photo-onboarding-test.mjs experiments/board-library/name-onboarding-test.mjs experiments/board-library/selection-whole-policy-test.mjs tests/reconstruction.test.mjs",
-    "test": "node --test tests/release*.test.mjs experiments/board-library/photo-onboarding-test.mjs experiments/board-library/name-onboarding-test.mjs experiments/board-library/selection-whole-policy-test.mjs tests/reconstruction.test.mjs"
+    "ecad:check": "node experiments/board-library/ecad-integration-check.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",

@@ -1,0 +1,13 @@
+{
+  "checks": [
+    "Unknown asset stays untouched without fetching",
+    "Loading does not prematurely hide source geometry",
+    "Verified supplement replaces only registered source node",
+    "Supplement has manufacturer-derived substrate and contacts",
+    "Source green is replaced with profile blue",
+    "Explicit manual material review has priority",
+    "Bad hash never hides source",
+    "Mismatched target is refused"
+  ],
+  "passed": true
+}

@@ -1,0 +1,1160 @@
+{
+  "schema": "ecad-public-source/1",
+  "sourceBaseCommit": "cd3f0f06e61a653aa6cc45b40577d694e4f38887",
+  "privateHistoryCopied": false,
+  "manufacturerAssetsCopied": false,
+  "files": [
+    {
+      "path": "config/firebase.example.json",
+      "sha256": "7828c57dba93d1d7934166a83a646d4ad0da2d2650b41734d55c6e43d4e9a63c",
+      "bytes": 323
+    },
+    {
+      "path": "config/identity.example.json",
+      "sha256": "a86de04e2bbb9065f6e8aa5045ea152921fc29df0a7183947566b30b0e7f712f",
+      "bytes": 312
+    },
+    {
+      "path": "config/library-lock.json",
+      "sha256": "24815c81943cecc57af901f63243abb6ab4f08dbd36f9f2769a9be620e495087",
+      "bytes": 9356
+    },
+    {
+      "path": "config/library.json",
+      "sha256": "759566fb6c45cdc0e633bbf7e817577f3851e4f2f0ede816e33bf9f6f10f3466",
+      "bytes": 1659
+    },
+    {
+      "path": "config/runtime.example.json",
+      "sha256": "1eb4f03646b402cd0cef8e55fd033784b2e43176b8979a91b687b1ea83d71bab",
+      "bytes": 407
+    },
+    {
+      "path": "docs/ECAD_READERS_INTEGRATION.md",
+      "sha256": "8cf33f72100d712bd22e00e379732e1a3b6f119876a473408fb99b3a6d03087f",
+      "bytes": 9030
+    },
+    {
+      "path": "docs/evidence/ecad-readers-integration/preservation-contract.json",
+      "sha256": "f528d893bc9358a9c54067f0c1c75478a9e2238b6312b9d24e52d5612f8c8f83",
+      "bytes": 464
+    },
+    {
+      "path": "docs/evidence/ecad-readers-integration/results.json",
+      "sha256": "7a0054133567f10d0994cb97224bdb4d1e7be0df8fba85c88523ce6f2a14ff73",
+      "bytes": 23615
+    },
+    {
+      "path": "experiments/board-library/adaptive-education-policy.json",
+      "sha256": "4682807c83ac6315f41b5a073aa31bbc77238923aa7bfa290cc2b8f054f3b294",
+      "bytes": 464
+    },
+    {
+      "path": "experiments/board-library/adaptive-education.mjs",
+      "sha256": "e802d1fb6335de1e748288e1cb6ec216b86499538bd5d61bb49c3a4b1e2f0bea",
+      "bytes": 7083
+    },
+    {
+      "path": "experiments/board-library/admin-auth.mjs",
+      "sha256": "cb4edfe94a615014af80d025044bbb5497914cad64dfc72dbbb7ec9ce5fb08fd",
+      "bytes": 1348
+    },
+    {
+      "path": "experiments/board-library/admin-session.mjs",
+      "sha256": "d36fbeccbd27b3af8bd8e9503fb67b1a06c86c00021bfe4adf9f6de38cdf120f",
+      "bytes": 966
+    },
+    {
+      "path": "experiments/board-library/app.mjs",
+      "sha256": "09be1f32b796e872ac7eb4edeee424d89561a84809b2160ddd3df9d8d39750e1",
+      "bytes": 90102
+    },
+    {
+      "path": "experiments/board-library/appearance.mjs",
+      "sha256": "e2fe9b54fc66497e20fec81fcc10f7abe88cd463955843ff1cdeb472b25e2a90",
+      "bytes": 6021
+    },
+    {
+      "path": "experiments/board-library/assemble-ecad.py",
+      "sha256": "1ab8927c242e0955f825dc14de5601fca3b1a943d8c832605dd28f657c1b6105",
+      "bytes": 2172
+    },
+    {
+      "path": "experiments/board-library/assets/README.md",
+      "sha256": "e98ab8abbe233743e4d5205afb715287c8b8710fe4b93e3aca18ac1bce113b0b",
+      "bytes": 765
+    },
+    {
+      "path": "experiments/board-library/assets/Roboto-OFL.txt",
+      "sha256": "ee94f8704aa81e9a3bf4271e8320e99d975a3ee08ea45a088b494b918476ec12",
+      "bytes": 4393
+    },
+    {
+      "path": "experiments/board-library/assets/presentation-geometry/Arduino-PCB-LICENSE.txt",
+      "sha256": "adb3f6d1e494d669bbd0419d8f60ba8ba4fd90f5f9c342b20038fac465cefe10",
+      "bytes": 606
+    },
+    {
+      "path": "experiments/board-library/assets/presentation-geometry/pcb-6d7a2cb42f4c.glb",
+      "sha256": "6d7a2cb42f4cdceebfda3d70ef11d186b2e4538bdf877fd42e4aa528b1595c1c",
+      "bytes": 794676
+    },
+    {
+      "path": "experiments/board-library/assets/roboto-latin.woff2",
+      "sha256": "1404ca348bd75ef836f4dd8b6f2cc719458642d1237c368296b2fc652dca47dc",
+      "bytes": 43136
+    },
+    {
+      "path": "experiments/board-library/assets/surface-markings/Arduino-PCB-LICENSE.txt",
+      "sha256": "adb3f6d1e494d669bbd0419d8f60ba8ba4fd90f5f9c342b20038fac465cefe10",
+      "bytes": 606
+    },
+    {
+      "path": "experiments/board-library/assets/surface-markings/LICENSE.txt",
+      "sha256": "4ca2d350552b24137e55587e13fb09a249b757c6af49652ff02ea524d154c7fc",
+      "bytes": 1881
+    },
+    {
+      "path": "experiments/board-library/assets/surface-markings/official-marks-7a6c2b1fb3a6-0.png",
+      "sha256": "6f90c655f4324c87db2418bf6577c2aed9b8d447bef9c415cb0d9b0a23e2042d",
+      "bytes": 104453
+    },
+    {
+      "path": "experiments/board-library/assets/surface-markings/official-marks-7a6c2b1fb3a6-1.png",
+      "sha256": "8b88611d92b28fd231990993d5fe3f2f25a2b256a1d213b54c646fc171198a1f",
+      "bytes": 72953
+    },
+    {
+      "path": "experiments/board-library/assets/surface-markings/official-pcb-1896abb11f48.png",
+      "sha256": "1896abb11f48fb16d7790a66eab48c09d79dfc721a12ead678ac45a6a34b3d31",
+      "bytes": 25628
+    },
+    {
+      "path": "experiments/board-library/assets/surface-markings/official-pcb-ee5ce107d40e.png",
+      "sha256": "ee5ce107d40e714bc80064f855cda4a10a925c735fc0c21a30e2ae8bc152d448",
+      "bytes": 18662
+    },
+    {
+      "path": "experiments/board-library/audit-missing-cad-faces.py",
+      "sha256": "7fce97f4b25c613f2bd522d36fc0ad61cec4dd6611d142fb97c96551f830e74d",
+      "bytes": 2791
+    },
+    {
+      "path": "experiments/board-library/backside-contract.mjs",
+      "sha256": "8d2e006585f74f5c93992bb2ef096daab61d947ac5f6dff0023e132173f4712b",
+      "bytes": 3212
+    },
+    {
+      "path": "experiments/board-library/backside-firebase-browser.mjs",
+      "sha256": "f1b90fee613b3fce2f2bcb390f0d408525f26464a9ce86fec6125ba9461562ea",
+      "bytes": 2801
+    },
+    {
+      "path": "experiments/board-library/backside-selection.mjs",
+      "sha256": "660112a27bbfff14d2f00b3026fff98e1bad076aa75553ab8ededb37cb1f30e9",
+      "bytes": 4235
+    },
+    {
+      "path": "experiments/board-library/base-representation.json",
+      "sha256": "4757f6b895c50aebd0894d1c98789923e5b0cdbf39de6efca9f1acf96607c98d",
+      "bytes": 1012
+    },
+    {
+      "path": "experiments/board-library/board-education.json",
+      "sha256": "a97ed361b9614034f6cbe3e7f5ba59b483fbf525d490efa8da50736578e10212",
+      "bytes": 16794
+    },
+    {
+      "path": "experiments/board-library/build-ecad-base.py",
+      "sha256": "ce18538355892f97c4f119c0b010c872c21967c40ac24129ec64fa324734f99f",
+      "bytes": 1542
+    },
+    {
+      "path": "experiments/board-library/build.mjs",
+      "sha256": "f60173965180da872a7e10b20da59fa9d4bb89e294a8f8bd4bedf817a5246c12",
+      "bytes": 1300
+    },
+    {
+      "path": "experiments/board-library/cad-graphics-enrichment.mjs",
+      "sha256": "b9f9c432bd55dd46b7bc63b7e449a350b836ed2055bde38d5dd028cde2741fc0",
+      "bytes": 4856
+    },
+    {
+      "path": "experiments/board-library/cad_face_diagnostics.py",
+      "sha256": "50afbaaeaa40f424a8e5c3563348f48b92037e39e83e21cbde8b2cc8d61c3eb1",
+      "bytes": 2704
+    },
+    {
+      "path": "experiments/board-library/camera-experience.mjs",
+      "sha256": "03049e94697637d6cbbf95f5324e5caab2658585d1c11f414d19828857ec1fd3",
+      "bytes": 13129
+    },
+    {
+      "path": "experiments/board-library/camera-profiles.json",
+      "sha256": "31c42e7faf698c60e69d4d381dcb07fe741cdf3ae0813c910d22e09448bc8142",
+      "bytes": 806
+    },
+    {
+      "path": "experiments/board-library/capture-store.mjs",
+      "sha256": "239d2c8e7fa401b48a4fbcce3ce5ceb97eae51d3b639e797d7221c2adfa10c4c",
+      "bytes": 3180
+    },
+    {
+      "path": "experiments/board-library/catalog-deletion.mjs",
+      "sha256": "789b3fa071ecfb195cdb44b76eccbb9b3e8461103e1dfd09e761bd2c9228cb14",
+      "bytes": 5165
+    },
+    {
+      "path": "experiments/board-library/catalog-enrichment.json",
+      "sha256": "d9b0d839f0630e399bd4952d78b8fbd514d7e5caf16739737823b4533603ffae",
+      "bytes": 97114
+    },
+    {
+      "path": "experiments/board-library/catalog-enrichment.mjs",
+      "sha256": "d54808e6a1938a2f5596821e61fb5ab005db7c8449d3f8ebd9842dfafd10c60e",
+      "bytes": 2550
+    },
+    {
+      "path": "experiments/board-library/catalog-persistence.mjs",
+      "sha256": "1517f295d755dfb3d9c612765a67aef03fa581fd8ccead5cb29a6eb19884f363",
+      "bytes": 12569
+    },
+    {
+      "path": "experiments/board-library/catalog.mjs",
+      "sha256": "4ca575743f6fa84fab055a4904bae6f4c1c521cd750463ddb46b5d3b2d0ec31e",
+      "bytes": 8982
+    },
+    {
+      "path": "experiments/board-library/cloud-call-budget.mjs",
+      "sha256": "e913f8ccdcea5196e292c10ea324f5b40c8d5ec9545bb4d8750e408137863484",
+      "bytes": 1469
+    },
+    {
+      "path": "experiments/board-library/component-availability.mjs",
+      "sha256": "b4f0ff8c5a3f2fa32258f0b0681d5894a41dc824544bb00eb3c34dce5ec8497f",
+      "bytes": 1125
+    },
+    {
+      "path": "experiments/board-library/component-hover.mjs",
+      "sha256": "de1e68547897dfb0fa99c1bad7ef83afc1b8e724b3d430e2764f7882c0433f8c",
+      "bytes": 1079
+    },
+    {
+      "path": "experiments/board-library/component-terms.mjs",
+      "sha256": "5417bd9b68890737a6cd55aa91e81d6975f88612cf96e15f78f83007873faf51",
+      "bytes": 1909
+    },
+    {
+      "path": "experiments/board-library/convert-step.py",
+      "sha256": "97a668c5f1102b3bf2bf05e0cd4231c5e63d8e67a8f8c37ad69ab22f37a969f3",
+      "bytes": 5373
+    },
+    {
+      "path": "experiments/board-library/diagnostic-store.mjs",
+      "sha256": "3dcaf94ab43c3e600c050e2bfcde47e29cc69ba2ff6e7fa2fbf2b1f17c7e1574",
+      "bytes": 7965
+    },
+    {
+      "path": "experiments/board-library/diagnostics-entry.mjs",
+      "sha256": "4c3f4113baceeb49976eaab8ead770a798420fe5e1675e3b91b4a86268246d18",
+      "bytes": 4220
+    },
+    {
+      "path": "experiments/board-library/discovery-policy.json",
+      "sha256": "a8dae521c88eaf2b27afd6d4c1285a5021044de6bf3c453816cc8777bf3eb9a3",
+      "bytes": 698
+    },
+    {
+      "path": "experiments/board-library/discovery-proposal.mjs",
+      "sha256": "22a3e0eed8d32c3033234b50a8ff0365ac08cfc34c599527685d5a854df5aa46",
+      "bytes": 2679
+    },
+    {
+      "path": "experiments/board-library/discovery.mjs",
+      "sha256": "d6a4eafb4ee133f18272ecfa8483039df29af7f304f75bbc1b44caa63518de7e",
+      "bytes": 31044
+    },
+    {
+      "path": "experiments/board-library/display-text.mjs",
+      "sha256": "2ecb43893f508df9503e7383ccd498d8d3a54f6d1f01a9fefc647ba80f5c7a7b",
+      "bytes": 665
+    },
+    {
+      "path": "experiments/board-library/document-binding.mjs",
+      "sha256": "4cb46978f670a1911cd807d92d19bb8fa9887d2965f6f90e432ac46b3f1e85ff",
+      "bytes": 1716
+    },
+    {
+      "path": "experiments/board-library/document-fragments.mjs",
+      "sha256": "aaa001e841089cba23445ec4f2b5161cbc340329c7b1d57bfe82a57476a170bc",
+      "bytes": 2150
+    },
+    {
+      "path": "experiments/board-library/documented-components.mjs",
+      "sha256": "53e3802af688c328da3fc0d58b99ca7a7cb6f95797ce3cec2b62cd2322ac8f63",
+      "bytes": 1721
+    },
+    {
+      "path": "experiments/board-library/ecad-geometry.py",
+      "sha256": "4457eba7637820d07a2d34f5122dd79a4cebec62e08cf4ce522103febb6ab641",
+      "bytes": 8043
+    },
+    {
+      "path": "experiments/board-library/ecad-integration-check.mjs",
+      "sha256": "8d0cf354f126cb4e67f5e9fc06fd1a10c7ce02c7923514f04c951c340628bbaa",
+      "bytes": 4763
+    },
+    {
+      "path": "experiments/board-library/ecad-reader-pipeline.mjs",
+      "sha256": "09581541b055faa4b59804c008dd87cb246e1462de8b5e94a8020750a5f72e83",
+      "bytes": 4640
+    },
+    {
+      "path": "experiments/board-library/ecad-readers/altium.py",
+      "sha256": "0014a2501d6aa04df15b7a4c2ee6d4bd04a166a82b6636e41eef2e4e07533908",
+      "bytes": 7328
+    },
+    {
+      "path": "experiments/board-library/ecad-readers/common.py",
+      "sha256": "012b259b4f43cd57d7e3a40241dd1016ad82ae8cc44fc84228ef3458d0484c9c",
+      "bytes": 15496
+    },
+    {
+      "path": "experiments/board-library/ecad-readers/compose.py",
+      "sha256": "f08548be33745c3fbe0a718f5621c88728e9466d64c5746cc6789c943900230f",
+      "bytes": 7950
+    },
+    {
+      "path": "experiments/board-library/ecad-readers/eagle.py",
+      "sha256": "9f88830ef6e992e2847416a1c0e66f5b9d5254ebeb43cc6ed5c5b64e6dd083ae",
+      "bytes": 1061
+    },
+    {
+      "path": "experiments/board-library/ecad-readers/excellon.py",
+      "sha256": "98f371dd0ccb144174618733d3de5ced6b226ff1eff77a49b04a859b0d6de12b",
+      "bytes": 2165
+    },
+    {
+      "path": "experiments/board-library/ecad-readers/gerber.py",
+      "sha256": "df33346130c707cbd5fdc634f02ff8c618c67f647a4de37b080136fffb06843c",
+      "bytes": 4088
+    },
+    {
+      "path": "experiments/board-library/ecad-readers/kicad.py",
+      "sha256": "fc8448530732d44c6ceeee5669314d92a5518f690ea00a423e7dba03948b4132",
+      "bytes": 4005
+    },
+    {
+      "path": "experiments/board-library/ecad-readers/provenance.json",
+      "sha256": "d908e98ee9f0d49c51bd391590324b408f7f097bdf30aa00de4c8aa3dfd6b5b4",
+      "bytes": 2268
+    },
+    {
+      "path": "experiments/board-library/ecad-surface-artwork.py",
+      "sha256": "f2d85f9cf2f643548a34c25bf021009aef6af724263bf8e1ad87aa047aa7992c",
+      "bytes": 2026
+    },
+    {
+      "path": "experiments/board-library/education-profile.mjs",
+      "sha256": "6aa8f4d5a6711ceed17c140a578d3aa76ab7a283433ededca2c6e43f19cb9b36",
+      "bytes": 491
+    },
+    {
+      "path": "experiments/board-library/education-rules.json",
+      "sha256": "3654e2a620d4d78ecc767d0628aa546c9b531e70e972df557753068c8bf58ff2",
+      "bytes": 11772
+    },
+    {
+      "path": "experiments/board-library/education.mjs",
+      "sha256": "b64026adfd6b6d6af8c1a1fe2669f568db67b3272c03864196c4868f6c55f891",
+      "bytes": 4027
+    },
+    {
+      "path": "experiments/board-library/educational-evidence-adapter.mjs",
+      "sha256": "6b1e2b35f0e56c78da467426aca9aca4127f2c8cc02b619c85dd61d7f6511087",
+      "bytes": 11575
+    },
+    {
+      "path": "experiments/board-library/educational-outline.mjs",
+      "sha256": "39e95a926e5b7e8be9ecfb8a7ea9a11c06897cd8055d3d691042b155e5c40f75",
+      "bytes": 1289
+    },
+    {
+      "path": "experiments/board-library/educational-surfaces.mjs",
+      "sha256": "4b0f42df9616e2014ee4c749bc4b0cf77c0b6d2e683ca65206f44d89770d1c2e",
+      "bytes": 741
+    },
+    {
+      "path": "experiments/board-library/enrichment-policy.json",
+      "sha256": "2c97c2b10b19601d79675131d3ed7ade4e7ea601931856124743962a434d2d5a",
+      "bytes": 756
+    },
+    {
+      "path": "experiments/board-library/enrichment.mjs",
+      "sha256": "8a17e8c164e24019d5083b61f3192e23507613ddde220d59aa4ab4e2deef3cdc",
+      "bytes": 10982
+    },
+    {
+      "path": "experiments/board-library/evidence-queue.mjs",
+      "sha256": "e750ff754635f06c45df1f0bd0407e2c1e9d44f70100b4dc1f64784162e1fdd7",
+      "bytes": 1858
+    },
+    {
+      "path": "experiments/board-library/evidence-renderer.mjs",
+      "sha256": "8f3717e18eba05f0dcdccd959105e062d0edeb084b031c5032185da819049536",
+      "bytes": 8512
+    },
+    {
+      "path": "experiments/board-library/evidence-worker.mjs",
+      "sha256": "40cc5e07af014264fbbb01c844064df35098b4bed49b23b8a5e0adaa9bc11d4b",
+      "bytes": 4920
+    },
+    {
+      "path": "experiments/board-library/experience.css",
+      "sha256": "43892a0590c64be3731665757370fedd4a6d35ff5c0c5e5467e0ce1a18816845",
+      "bytes": 23344
+    },
+    {
+      "path": "experiments/board-library/explorer-ui.mjs",
+      "sha256": "1e88e65663eab3d93c8e32ce597484a7d8a4594f2020cae64f8cb61802edd542",
+      "bytes": 6594
+    },
+    {
+      "path": "experiments/board-library/extract-graphics-source.py",
+      "sha256": "aa2ad901c09dd86bbf08892fd2c04e452ae311be01fb789c0801a87403d28d82",
+      "bytes": 1250
+    },
+    {
+      "path": "experiments/board-library/extract-pcb-presentation.py",
+      "sha256": "1ae78bc266fece5e70c31326646dcd11b12a629304766eb8c78b709003fd4276",
+      "bytes": 13629
+    },
+    {
+      "path": "experiments/board-library/extract-step.py",
+      "sha256": "92e96728ff56799ac29ab9d5252885c13286a92f804c9385d70ed9ad9774f62c",
+      "bytes": 541
+    },
+    {
+      "path": "experiments/board-library/extract-surface-markings.py",
+      "sha256": "3026a5b2a2413e0b7a6096144e22026bd165613ff63c8c3d39468da74c408ef8",
+      "bytes": 6814
+    },
+    {
+      "path": "experiments/board-library/generate-photo-model.py",
+      "sha256": "bb3e794a601d4c5f5ad1eb7a8e8debbb6af2ce293556164e86c2a6a691366c8b",
+      "bytes": 16052
+    },
+    {
+      "path": "experiments/board-library/geometry-partitions.mjs",
+      "sha256": "16b582627934d848fce99f830b83e893121b19ac75233df7524366bd718944d6",
+      "bytes": 2682
+    },
+    {
+      "path": "experiments/board-library/glb.mjs",
+      "sha256": "ce5c31121031400372e165e97b8d6f59036524702bc7cdc9c7e1a7d8bb471bda",
+      "bytes": 2908
+    },
+    {
+      "path": "experiments/board-library/hosted-catalog.mjs",
+      "sha256": "ef783b2d4359e7404639401cd8bdd38a3e6995a8b58a5ab1b9143176776540f0",
+      "bytes": 657
+    },
+    {
+      "path": "experiments/board-library/hybrid-inference.mjs",
+      "sha256": "f509f66a73e5b1152bda262e7111c84e520fec470ed3d67218fee3846ddb09c4",
+      "bytes": 9673
+    },
+    {
+      "path": "experiments/board-library/i18n.mjs",
+      "sha256": "55f13d37a27594c6a899fdbf3cd71a3ff76e9d3e6a66780e993be827de8eda3d",
+      "bytes": 4832
+    },
+    {
+      "path": "experiments/board-library/identity-research.mjs",
+      "sha256": "91aab06420a058179d6cb71322df495572b00d2c11453cb80b0cf083eee16bb6",
+      "bytes": 787
+    },
+    {
+      "path": "experiments/board-library/index.html",
+      "sha256": "279f88ada1b4c018ae61b5fc13a1e60eb8db76ddd88805cc355531260e0aea48",
+      "bytes": 34039
+    },
+    {
+      "path": "experiments/board-library/inference-cache.mjs",
+      "sha256": "87f615e3b53cbfd63bb6d3eebd7e2fe6f0cd0974652881bab52377bc55f3b687",
+      "bytes": 1452
+    },
+    {
+      "path": "experiments/board-library/inference-context.mjs",
+      "sha256": "6c119d48106ca9f78a17ee8bfa050eabeedc24a5df9e71915580f8ea46a39d35",
+      "bytes": 387
+    },
+    {
+      "path": "experiments/board-library/inference-usage.mjs",
+      "sha256": "bc4266cd837da396c6a1a79a9af8cd91b4e55e2f949592af5e206a6385ae9c57",
+      "bytes": 2787
+    },
+    {
+      "path": "experiments/board-library/inspect-documents.py",
+      "sha256": "58944a23df843048309d0822eb2e7a5b20032e421c8eca8f5da23ec011bb1278",
+      "bytes": 1917
+    },
+    {
+      "path": "experiments/board-library/inspect-ecad.py",
+      "sha256": "640fddeda8d860132214aa60db3aa00495d2e7790ff437533842378fdb5923b8",
+      "bytes": 1486
+    },
+    {
+      "path": "experiments/board-library/inspect-technical.py",
+      "sha256": "4d8e5d6176d78133e4d80216e5442bcc040d18047da536a7c24b19def1aae4c5",
+      "bytes": 7282
+    },
+    {
+      "path": "experiments/board-library/job-follow.mjs",
+      "sha256": "8ce94d25097739717b2760a5070e56cd46c81b8510ca4e5de3d458a8737bde30",
+      "bytes": 4204
+    },
+    {
+      "path": "experiments/board-library/kicad-data.py",
+      "sha256": "cc87124f011d31e87a0b668201eb93f2df2cde22b165ed5601348f88ca4f8652",
+      "bytes": 8745
+    },
+    {
+      "path": "experiments/board-library/library-patch.mjs",
+      "sha256": "fbd2a5e3714ff1824b31e970dd6359bf030e354bde82279e2b2da39e3ee76d13",
+      "bytes": 811
+    },
+    {
+      "path": "experiments/board-library/locales/content.json",
+      "sha256": "2ed109169ad462b36bcc1c4887d6c0f0cc7c94462c778e8f0b3cdccc71798264",
+      "bytes": 7149
+    },
+    {
+      "path": "experiments/board-library/locales/diagnostic-patterns.json",
+      "sha256": "98eb1b9302085f09085fd41ca6fc9ef55c4cf918fa90983a193f9bb26914aff6",
+      "bytes": 1360
+    },
+    {
+      "path": "experiments/board-library/locales/messages.json",
+      "sha256": "649abf1365df823dac2ea8971afcede52f0675415c2b516eb71f8a9ef091da22",
+      "bytes": 76128
+    },
+    {
+      "path": "experiments/board-library/locales/ui.json",
+      "sha256": "b2dd1162d5773d81b2ea639189913e85b231ff373f79bf0dccdf9c55e6133f18",
+      "bytes": 15179
+    },
+    {
+      "path": "experiments/board-library/material-library.json",
+      "sha256": "f4a0052a60c666c4e8ce59e8b61d27671513b7887bac5c130263ec223bbaa914",
+      "bytes": 635
+    },
+    {
+      "path": "experiments/board-library/material-library.mjs",
+      "sha256": "109cc21f45885e54a37315e22107d06baf8fedc4309256a65b4c4b343ceb2dec",
+      "bytes": 1278
+    },
+    {
+      "path": "experiments/board-library/material-policy.json",
+      "sha256": "e3d6eab8abe92f949d43b427a2af9ec3608ec1583205b2fc5b6d4c9fb7600f3d",
+      "bytes": 723
+    },
+    {
+      "path": "experiments/board-library/nano-pcb-source.json",
+      "sha256": "7ba34e402febc0f5d4fc2f9bb70bf601b327f788d5e6ace514568114890e26c2",
+      "bytes": 3606
+    },
+    {
+      "path": "experiments/board-library/navigation.mjs",
+      "sha256": "0c02aaa0fe9953b112301a9939baaf7b2f30704bd42edbbf946e988dc7297b60",
+      "bytes": 1181
+    },
+    {
+      "path": "experiments/board-library/onboard-name.mjs",
+      "sha256": "6beb517506c8f9df9d3ee998a543ad28280bc1cabfe8fe058464b00e9d0c3ee7",
+      "bytes": 20087
+    },
+    {
+      "path": "experiments/board-library/onboarding-ui.mjs",
+      "sha256": "ccb1d3a30c1942732160ff8b3a7588f5e1517b533646dad3f36ed67da004e965",
+      "bytes": 4993
+    },
+    {
+      "path": "experiments/board-library/pad-trace-policy.json",
+      "sha256": "48549caadad0401718c7dd6b9e8f2e2e042c3a0948eb194c68f06b0f608c59af",
+      "bytes": 475
+    },
+    {
+      "path": "experiments/board-library/pad-trace-profile.json",
+      "sha256": "6f5db50cab45dc9b373836e25416498ba7b6c525a556cb48d923bd725bde1cc7",
+      "bytes": 86770
+    },
+    {
+      "path": "experiments/board-library/pad-trace-sources.json",
+      "sha256": "1ee77994b2dfa0dad46781f5ad6b0042fbc3855237128ca163f4f67032db6d70",
+      "bytes": 1078
+    },
+    {
+      "path": "experiments/board-library/pad-traces.mjs",
+      "sha256": "fc5d64517731098531dc7a7d7b3b761d833e411133dc68b96bebdee45865595c",
+      "bytes": 2395
+    },
+    {
+      "path": "experiments/board-library/pcb-decoration-policy.json",
+      "sha256": "0ac4bd61105d165e2cd37151692b9ec242fe033a24145fbbf6c9bf310689000d",
+      "bytes": 696
+    },
+    {
+      "path": "experiments/board-library/pcb-decoration.mjs",
+      "sha256": "c8eb639773e0d4274a3e47d3d43332300747ac66bbba75dbc9d95fb1150941fc",
+      "bytes": 10676
+    },
+    {
+      "path": "experiments/board-library/photo-document-research.mjs",
+      "sha256": "8dede256bfc7b18fb851c06ea9ce25156e859b3b84c5f947b9905891a338cfa8",
+      "bytes": 5214
+    },
+    {
+      "path": "experiments/board-library/photo-evidence-trace.mjs",
+      "sha256": "bfe3a182f64151dee89cb48f5d92568d855a499ec27abb75bb780408485bebce",
+      "bytes": 1888
+    },
+    {
+      "path": "experiments/board-library/photo-hybrid.mjs",
+      "sha256": "840d79db38e9aa1660d3db96160c593f6000786de977037f7579ac44e8b4b0a7",
+      "bytes": 7956
+    },
+    {
+      "path": "experiments/board-library/photo-identity-evidence.mjs",
+      "sha256": "daa15f44ab040a3991abada296a4ff02459595e045744d458715eae2ae6f59e3",
+      "bytes": 1320
+    },
+    {
+      "path": "experiments/board-library/photo-onboarding.mjs",
+      "sha256": "e2e4aee826bb9edb3700433ffba06564db0bb16949005cea0887d19f911555fc",
+      "bytes": 8184
+    },
+    {
+      "path": "experiments/board-library/photo-outcome.mjs",
+      "sha256": "5316857f4647fec3553d576e14e99ce2356389076e963530dc9e5977bdce0dca",
+      "bytes": 431
+    },
+    {
+      "path": "experiments/board-library/photo-regions.mjs",
+      "sha256": "20421a30804b7fd8b3fb4c26520a2bbe15c055a6c59fcaeb6c8a62938dd8a427",
+      "bytes": 2432
+    },
+    {
+      "path": "experiments/board-library/photo-scene.mjs",
+      "sha256": "09b3a9d01d3c39615203112b5e77c7bd5dc5b7655e07771d63e4add6656e9158",
+      "bytes": 8668
+    },
+    {
+      "path": "experiments/board-library/photo-shape.mjs",
+      "sha256": "d9d27163acd2bacba0311310872f548015c5d04b9a302b49a58a150e3c911d69",
+      "bytes": 1398
+    },
+    {
+      "path": "experiments/board-library/photo-verification-policy.json",
+      "sha256": "9c0b23902fafe1d1bb00046ba5b68ff7c37c1efa8d04e76d0a13fff21d93347f",
+      "bytes": 481
+    },
+    {
+      "path": "experiments/board-library/photo-verification-server.mjs",
+      "sha256": "77dff1a1a961d5af4034b39ba43f103920ce300e88e3ae9b2fa73cb2758d0fe7",
+      "bytes": 2850
+    },
+    {
+      "path": "experiments/board-library/physical-binding.mjs",
+      "sha256": "4a12dd4df798b91558cc6b98bc15e8c96b906aeb3e28584105f9e6a6383e1414",
+      "bytes": 3697
+    },
+    {
+      "path": "experiments/board-library/physical-registration-policy.json",
+      "sha256": "b0232e73b872898565b7f692cfaf4e91de10f7eb2f2c2e96967d962f22a4c402",
+      "bytes": 469
+    },
+    {
+      "path": "experiments/board-library/pipeline.mjs",
+      "sha256": "6dbdd292b56573edf49025c9ba00ee6f77df35fe8a5d762c17e4bc142e31af68",
+      "bytes": 10472
+    },
+    {
+      "path": "experiments/board-library/prepare-board-surfaces.py",
+      "sha256": "f80de5ebec07d5339ce229a9085b54784ddc260534f4c99a20d09229fcff9a1e",
+      "bytes": 12003
+    },
+    {
+      "path": "experiments/board-library/prepare-pad-traces.py",
+      "sha256": "f2197a22c4630d6eeed5fb0ea647fac1bed75967b73866041c56a10aefc5ff95",
+      "bytes": 8996
+    },
+    {
+      "path": "experiments/board-library/prepare-physical-details.py",
+      "sha256": "eb3928372d234a905985e8737e6267de6e8d17818d2226a2183285f800d27fcc",
+      "bytes": 3588
+    },
+    {
+      "path": "experiments/board-library/presentation-geometry-test.mjs",
+      "sha256": "c6e65c5f8a0f9392a8dabb325ecc2ccef6296f2042bf2c57284b21b90286cde4",
+      "bytes": 2960
+    },
+    {
+      "path": "experiments/board-library/presentation-geometry.json",
+      "sha256": "9e151cd92732daf02f52b2fd8b7f5e37b3a5aeeb3077d0b58ffbf9d709d4a6c4",
+      "bytes": 1498
+    },
+    {
+      "path": "experiments/board-library/presentation-geometry.mjs",
+      "sha256": "a34bc8aff37c1166f6b7b8c0d902823481f57fa3ab0102531523b77a205f17dc",
+      "bytes": 3254
+    },
+    {
+      "path": "experiments/board-library/profiles.json",
+      "sha256": "24866130a8ff6ed4f7d845e23271c68ca71a688eecd659c0b4ac2ca8f99c03ef",
+      "bytes": 8544
+    },
+    {
+      "path": "experiments/board-library/public-fetch.mjs",
+      "sha256": "35135f5516d3c21b3ef77578587845953796bce8ce652a60c9763811f1507daa",
+      "bytes": 4959
+    },
+    {
+      "path": "experiments/board-library/reconstruct-photo.mjs",
+      "sha256": "0d4c1114ba65458cc14e1beeb19463049558f177817ff04e3c8a822ed07f1344",
+      "bytes": 20516
+    },
+    {
+      "path": "experiments/board-library/reconstruction-backside.mjs",
+      "sha256": "2657c553633693c5c2064e4bd45c6078726e14e498c0c806d8aa81ad7bfac975",
+      "bytes": 4821
+    },
+    {
+      "path": "experiments/board-library/reconstruction-gemini.mjs",
+      "sha256": "e012b7556efcba6093eccf7369a7012cf262338004ea7a149c6ed1c481923972",
+      "bytes": 7690
+    },
+    {
+      "path": "experiments/board-library/reconstruction-height-evidence.mjs",
+      "sha256": "e2cb499dac27b62ec84f8ca44f5bcfd9e92b34b86e8b0d34ba9cd729d871e9ef",
+      "bytes": 1535
+    },
+    {
+      "path": "experiments/board-library/reconstruction-policy.json",
+      "sha256": "b005c9fec4bd432f7821365d443c5a7714d36fae8658a9b2a7315fa3967be8dc",
+      "bytes": 908
+    },
+    {
+      "path": "experiments/board-library/reconstruction-presentation-policy.json",
+      "sha256": "a90edff9224338d88de9f5d7007d1dd0e538ba616b3a79db162ceb1206fd1f94",
+      "bytes": 529
+    },
+    {
+      "path": "experiments/board-library/reconstruction-prompt.txt",
+      "sha256": "617497e004da5d7a426853d45b9fba3bc0a5a91e6512922313b3b0be578abf60",
+      "bytes": 5792
+    },
+    {
+      "path": "experiments/board-library/reconstruction-schema.mjs",
+      "sha256": "94993dc5e2e855b2155451d08b75cf43708dbb2c9198c5797d158e3270f6374d",
+      "bytes": 2170
+    },
+    {
+      "path": "experiments/board-library/register-ecad.py",
+      "sha256": "f485b06d77c794edcdaad633bb3172b65364dffeca80d0a6d4c7387323381ccd",
+      "bytes": 4728
+    },
+    {
+      "path": "experiments/board-library/register-named-ecad.py",
+      "sha256": "1b114754c4523dcf98f0fb6325a6c2afa0225d0e6d88c03e453bae94f93fc7f0",
+      "bytes": 3338
+    },
+    {
+      "path": "experiments/board-library/register-pcb-presentation.mjs",
+      "sha256": "1df8199ce5342fa2c1eeedf81f8d2c9f5e962a748a13e04194951ed3fd99c938",
+      "bytes": 2876
+    },
+    {
+      "path": "experiments/board-library/release-check.html",
+      "sha256": "4d62ef51909b95e1b0649a718b03b79e76ab1ead13abdc75313f8d33530219f5",
+      "bytes": 1035
+    },
+    {
+      "path": "experiments/board-library/release-check.mjs",
+      "sha256": "07cdd34956544e6cb9d2b2528f233342cfa6ceff0c6da14aafa25507be2cafd7",
+      "bytes": 1968
+    },
+    {
+      "path": "experiments/board-library/runtime-config.mjs",
+      "sha256": "cbfc648eeb682153307fad8a7ec21c1b1861553d6d6ea7c96e9c0357d6b873aa",
+      "bytes": 1807
+    },
+    {
+      "path": "experiments/board-library/saved-update.mjs",
+      "sha256": "e51f067ca4fdce055bbe67eec1cfe13514fae6853125f50dffd6081fcf525ec9",
+      "bytes": 8214
+    },
+    {
+      "path": "experiments/board-library/selection-outline.mjs",
+      "sha256": "72b517f4d9ecfb1168ce7caecfe00c8b0ff1a152ee57962878ca4307d997aa18",
+      "bytes": 1624
+    },
+    {
+      "path": "experiments/board-library/selection-pointer.mjs",
+      "sha256": "778171d56df7fda697e638cadb8b9be6d0f2e9cbc2a3f6788a2e82c1a723cf3b",
+      "bytes": 1598
+    },
+    {
+      "path": "experiments/board-library/selection-state.mjs",
+      "sha256": "96ed70746e30f08430769614e6b57dc8ead032a3ff8195b2fd94b31111c45a06",
+      "bytes": 2064
+    },
+    {
+      "path": "experiments/board-library/semantic-fallback.mjs",
+      "sha256": "4fbdd0217eac24637f7e3e06ecd90c3e988dc8dc9a6ef48cd8b8ad1ade8e2fe5",
+      "bytes": 3048
+    },
+    {
+      "path": "experiments/board-library/server-origin.mjs",
+      "sha256": "5046791e615f2858dd6e67b0732372d16032d1d6d601d7c299a2d9260ed27591",
+      "bytes": 711
+    },
+    {
+      "path": "experiments/board-library/server.mjs",
+      "sha256": "a769ec96b3a424d18cbdbadf4245c8f3c5991c5c8926e3d0824c2cd66322c4d1",
+      "bytes": 30571
+    },
+    {
+      "path": "experiments/board-library/source-image-captions.mjs",
+      "sha256": "a72c958a4a0b8c9986a70611a8215b02b6a2087233e6fd4cd665b6d98971b751",
+      "bytes": 2799
+    },
+    {
+      "path": "experiments/board-library/source-policy.json",
+      "sha256": "e046531a4872cac2172edf16a105b631d84a2a4970abe5052be259d8207922f9",
+      "bytes": 357
+    },
+    {
+      "path": "experiments/board-library/style.css",
+      "sha256": "bb0be9a21cfae7dcc690d0b416c42f56501c281169a5e9b2b6b7c94bc186956d",
+      "bytes": 12566
+    },
+    {
+      "path": "experiments/board-library/surface-finish-profile.json",
+      "sha256": "844d79d4c6f6094ef68c79b05558eb4ae13c6647d9de719eb5f60c9514714863",
+      "bytes": 3156
+    },
+    {
+      "path": "experiments/board-library/surface-finishes.mjs",
+      "sha256": "8a3ff1fc79539216732b8ddbfaf035e6214de7d38d653ac219a849d351895721",
+      "bytes": 3206
+    },
+    {
+      "path": "experiments/board-library/surface-markings.json",
+      "sha256": "c953b5aa5dbbb14398ed72c135e632e45e7353753b6ae6a881cb7fb5294bf4f9",
+      "bytes": 7865
+    },
+    {
+      "path": "experiments/board-library/surface-markings.mjs",
+      "sha256": "72278837916d130fdec7104f965a7f3ef8f68271810ecfd1f3cee3974a360a6d",
+      "bytes": 3207
+    },
+    {
+      "path": "experiments/board-library/technical-education.mjs",
+      "sha256": "893e8bd9ad3e1fbecd4ac90698f1667fb84d1371b0224c013ff7330eab47c9d2",
+      "bytes": 5160
+    },
+    {
+      "path": "experiments/board-library/technical-geometry.py",
+      "sha256": "cf004baec675c628417abff9490e513de6c3922d7a114affa9b942e51f7393fd",
+      "bytes": 3265
+    },
+    {
+      "path": "experiments/board-library/technical-model.mjs",
+      "sha256": "9f4ea8e51de50fc579219e5d34989c33a37c4304fcb2dbfec5c7d95f9329bdc3",
+      "bytes": 21230
+    },
+    {
+      "path": "experiments/board-library/technical-policy.json",
+      "sha256": "153ffa43aa7aba48f0f148c8e73516a4a594629862129a7e56af6d29e51191fb",
+      "bytes": 873
+    },
+    {
+      "path": "experiments/board-library/technical-recovery.mjs",
+      "sha256": "bb36004557fbf7d0599c7889df2b9d37cab922895b0ef42d22d77fa3fa89d663",
+      "bytes": 8912
+    },
+    {
+      "path": "experiments/board-library/theme.mjs",
+      "sha256": "483c697b489d4ea5c700c473960267e1f9d8063ed5812998d011f3ee811b5f32",
+      "bytes": 897
+    },
+    {
+      "path": "experiments/board-library/themes.css",
+      "sha256": "b69a6d0c75624e1fbe3ee94a6c4678192ca06b56dafc6c6f1785c945c2957be1",
+      "bytes": 21121
+    },
+    {
+      "path": "experiments/board-library/verify-graphics-frame.py",
+      "sha256": "25a394678ac662ba61bb2852d5a94b85cd14a9b70e7e92b48b5ba201a41c100d",
+      "bytes": 2387
+    },
+    {
+      "path": "experiments/board-library/verify-pad-traces.py",
+      "sha256": "52120f7f89db4ad682b01851b74acd2a63fa702051806f4beb3c0b11a0fc64ee",
+      "bytes": 1795
+    },
+    {
+      "path": "experiments/board-library/verify-pcb-presentation.py",
+      "sha256": "d36fd52c17065a1c91a7e8d09b6e0b6f7dc1d572536025172236f202d15ff1a5",
+      "bytes": 3893
+    },
+    {
+      "path": "experiments/board-library/verify-photo-proposals.py",
+      "sha256": "636123617ba0d2389e35adf8848167706fbf040e52fe152d5dca6439614d6fad",
+      "bytes": 3806
+    },
+    {
+      "path": "experiments/board-library/verify-surface-evidence.py",
+      "sha256": "3dbfaddd7093c30ed53ae798f849602b556721e453dfdab7d388971db2892379",
+      "bytes": 2847
+    },
+    {
+      "path": "experiments/board-library/viewer-depth.mjs",
+      "sha256": "ad267d51548e57889b7f6b045bfe3a27e503f9829ec904d2be453a70e04bbd74",
+      "bytes": 821
+    },
+    {
+      "path": "experiments/board-library/viewer-framing.mjs",
+      "sha256": "ce5c753ad66cf2cdf6f6e74cf3c277e557070feb9b75e7f00de303a4f98ad43d",
+      "bytes": 1676
+    },
+    {
+      "path": "experiments/board-library/visible-outline.mjs",
+      "sha256": "566af7ae5004feef581370303f51fafb0bbf2b95ae89da6ad1689a40813cab2f",
+      "bytes": 1076
+    },
+    {
+      "path": "experiments/board-library/visual-profile.json",
+      "sha256": "c37427185454a0972ad177219c44de2315a3e7bc0c4a243fa66cde846b957627",
+      "bytes": 1887
+    },
+    {
+      "path": "experiments/board-library/web-discovery.mjs",
+      "sha256": "20fe271fefb2d3cada7cde349f81e23d47e1247549c648b122baa90bce812c0c",
+      "bytes": 2270
+    },
+    {
+      "path": "experiments/cad-semantic-fallback/application-adapter.mjs",
+      "sha256": "7bd3c78973fb060573c1d6bc11ee5d59901d68ae27487e588e8a9df7a5e6e7ff",
+      "bytes": 4035
+    },
+    {
+      "path": "experiments/cad-semantic-fallback/build-bundle.mjs",
+      "sha256": "3c7661268b2412c882fa78dc8675eaa1910209460d5d4620695b9b06aaa3f334",
+      "bytes": 2103
+    },
+    {
+      "path": "experiments/cad-semantic-fallback/contract.mjs",
+      "sha256": "96e83456f7b624a470b8fc33a9db216c5d38625557200ce83108b6825d0d15c9",
+      "bytes": 3148
+    },
+    {
+      "path": "experiments/cad-semantic-fallback/policy.json",
+      "sha256": "dbbafa0cc269b6ac3b3500d03b78b4bee98658456252d85668af1d8cd778068e",
+      "bytes": 1033
+    },
+    {
+      "path": "experiments/cad-semantic-fallback/workflow-policy.json",
+      "sha256": "e2db2388037c01c0effb6ade6d31295223baac1babe4dd2fb9bc025d3a06d63e",
+      "bytes": 624
+    },
+    {
+      "path": "experiments/cad-viewer/metal-materials.mjs",
+      "sha256": "34d8a28c501ac8a6ea3bfa93a08d0e2e7a9c3b50796da8f24611e7003900eace",
+      "bytes": 6785
+    },
+    {
+      "path": "experiments/cad-viewer/metal-polished-profile.json",
+      "sha256": "31eb77b12bcc6910273604571a022d8a6b7aa0bd14649a74d64a7fcba32cb9a2",
+      "bytes": 1089
+    },
+    {
+      "path": "experiments/cad-viewer/metal-profile.json",
+      "sha256": "82f63ec6dfe702e925816d38d0397215ac98679cf4ec0cd425234a3fa1073be6",
+      "bytes": 2881
+    },
+    {
+      "path": "experiments/educational-cad/assemblies.mjs",
+      "sha256": "945dfee2236ed78aa2d643042b90bc5b5c37d3b6e756bef0fdc2d7eed1f7a329",
+      "bytes": 1568
+    },
+    {
+      "path": "experiments/educational-cad/contract.mjs",
+      "sha256": "18b4edcd885426f5fe69e59bc9482ceebb85b27fb91a075e7b923aedd1f88788",
+      "bytes": 3675
+    },
+    {
+      "path": "experiments/educational-cad/materialize.mjs",
+      "sha256": "395ac5a644f6315a868a7c40c5ae83f95be25419f17b84b08b76d620cf031e45",
+      "bytes": 2746
+    },
+    {
+      "path": "experiments/educational-cad/policy.json",
+      "sha256": "804d93c71b36f7325ef599c2968e199ad73b0b5331577c57d046e543f640a365",
+      "bytes": 779
+    },
+    {
+      "path": "experiments/educational-cad/prepare.mjs",
+      "sha256": "9afc2cb4f76e8e31bbec26b2a1f5757eb6c5c6b904c531977c7952defeb33edd",
+      "bytes": 4283
+    },
+    {
+      "path": "experiments/fixtures-manifest.json",
+      "sha256": "57c763f6c32652be17329694646e99d747f0b47320743242c57470e957add9c9",
+      "bytes": 7808
+    },
+    {
+      "path": "experiments/multimodal-cad/dependencies.mjs",
+      "sha256": "20a99e5740cc048866c1d6d71187283d10f44e60317a79cf036df8ffe3c216a8",
+      "bytes": 654
+    },
+    {
+      "path": "experiments/multimodal-cad/policy.json",
+      "sha256": "f89a250e3c61ec7163f48f7ea750c2ecc0bdc88a18dcdbde450c1e6dbd5e6fb7",
+      "bytes": 968
+    },
+    {
+      "path": "experiments/multimodal-cad/prepare.mjs",
+      "sha256": "f0f643ae57de44d66472cff65a8447817e9a6a156942fbe23e1046bdbb036814",
+      "bytes": 4547
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "26ba522bed9d00dbf5ccfe5e45f681ab8a3b7f335dd511232e53723ff405d274",
+      "bytes": 97777
+    },
+    {
+      "path": "package.json",
+      "sha256": "ed8c7cba31a427e1958d91c9b124b11f06448f06d7f0aea55c0b5db277e30520",
+      "bytes": 1126,
+      "packagingAdaptation": "public runtime scripts only"
+    },
+    {
+      "path": "patches/library-entry-cover/manifest.json",
+      "sha256": "080f877490a252d3f040a0345d629f800c279c4ffa39dce9f371d739c6a3f3f9",
+      "bytes": 925
+    },
+    {
+      "path": "requirements-release.txt",
+      "sha256": "a856980d96bb794eef8386ffc16f5d13671660877611d235309cb8bdb0e6d741",
+      "bytes": 365
+    },
+    {
+      "path": "scripts/prepare-ecad-review.mjs",
+      "sha256": "8e157d524e8b2107cce1a916f0697f7d8c653172881566a3a031c3bc789f0326",
+      "bytes": 3518
+    },
+    {
+      "path": "scripts/serve-lan-review.mjs",
+      "sha256": "c65ec323a820181facbc491d3eb2b33464cc3ccb6e5c033057bbce87ada32aef",
+      "bytes": 1146
+    },
+    {
+      "path": "scripts/sync-library.mjs",
+      "sha256": "2e2f70f5380769466dd71836dab5d1c76d5f899db12a0d442ae1f0c3cfae2381",
+      "bytes": 3254
+    },
+    {
+      "path": "src/diagnostics/audit-sanitize.mjs",
+      "sha256": "e2dffda0599dd5f553a9fed9057d8de3a6e5d4fb6195ae71bbf14a74b8ebcaab",
+      "bytes": 2132
+    },
+    {
+      "path": "src/diagnostics/browser.mjs",
+      "sha256": "227d187eebbccc1755ca58334222b1cffbf17b6bd97ce54cfcbdd6457bea5c61",
+      "bytes": 7376
+    },
+    {
+      "path": "src/diagnostics/outbox.mjs",
+      "sha256": "3bea2bf24df0f3f619d0f5f1a4b098ad6038cda1ec27d5289f905923ae738d88",
+      "bytes": 3317
+    },
+    {
+      "path": "src/diagnostics/sanitize.mjs",
+      "sha256": "df48be0a8c62225a2cfdc41dbe9f32ec9909d6afd3b55e954c69a9ba1edd5666",
+      "bytes": 3012
+    },
+    {
+      "path": "src/diagnostics/server.mjs",
+      "sha256": "4780987cd806fe22e4583a6c39d84e7152c0945cdc2a5cc5ec858ea090dd14e3",
+      "bytes": 2505
+    },
+    {
+      "path": "src/diagnostics/zip.mjs",
+      "sha256": "5dad0871e0ddb10c7972dfb31a3b51e3fc67bce832b2b14ba452f6917b70484b",
+      "bytes": 1769
+    },
+    {
+      "path": "src/experimental/kiro/p1/preparar.js",
+      "sha256": "60d80d77c0c3876e50c5d52abc141213798873dbe66cc05e9a856e5ff77616a2",
+      "bytes": 479
+    },
+    {
+      "path": "src/identity/capture.mjs",
+      "sha256": "fe720a216e57b0bf29e49f99efb527c53355ae788643eb0dc63cf6136e03ed32",
+      "bytes": 853
+    },
+    {
+      "path": "src/identity/environment.mjs",
+      "sha256": "739805ae4c88fdf25d552adbc97451fdbe8653120d899e16dd12eafe2ea398c1",
+      "bytes": 1036
+    },
+    {
+      "path": "src/identity/firebase-adapter.mjs",
+      "sha256": "caf78339e1c3c2f50727b0098ba681931909c35e70df44bce0dfa99f52aacca8",
+      "bytes": 7382
+    },
+    {
+      "path": "src/identity/firebase-session.mjs",
+      "sha256": "590cdc7757daeb81bf790842dc639f3d11643b42672f0a93aeb02ff2eaec33c6",
+      "bytes": 5730
+    },
+    {
+      "path": "src/identity/local-timeout.mjs",
+      "sha256": "21a7506ef92ba276fccad62e7f768885c8400c61a5bf5bcad87969b0173b0585",
+      "bytes": 1353
+    },
+    {
+      "path": "src/identity/prompt.mjs",
+      "sha256": "1452ab1b2f7e93a168a38cee8ae774bfe00b07db0b35bdef9d288befcdc686ee",
+      "bytes": 1710
+    },
+    {
+      "path": "src/identity/schema.mjs",
+      "sha256": "f7b874c37226dfdef6720939a81d0fdeef918bef3468229d3e397cb300b3c3ad",
+      "bytes": 5645
+    },
+    {
+      "path": "src/identity/trace.mjs",
+      "sha256": "2b8da7e01db58b6ff26826c31c44097a455dba97617eaa201ba62fdaf2646969",
+      "bytes": 767
+    },
+    {
+      "path": "src/local/cards.mjs",
+      "sha256": "17e11710791a1c92cef5f35d53cbb568f8e399c8026ebbdce17c78732d7febf5",
+      "bytes": 1036
+    },
+    {
+      "path": "src/local/coordinates.mjs",
+      "sha256": "63785914dd1d6b4c0aa9582f86ead7c6777281fef5e89d464162c83c37bdf256",
+      "bytes": 787
+    },
+    {
+      "path": "src/local/worker.mjs",
+      "sha256": "00c279193d75f0d72c582eacc96db52866dcbd9389dd793af9fb4d5657066bbb",
+      "bytes": 2128
+    }
+  ],
+  "sourceCommit": "f04771b1385241066befc3b405591427a13a6a9c"
+}

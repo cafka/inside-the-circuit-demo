@@ -1,0 +1,752 @@
+{
+  "schema": "delivered-ecad-integration/1",
+  "startedUTC": "2026-11-29T02:57:40.136Z",
+  "inferences": 0,
+  "networkDownloads": 0,
+  "cases": [
+    {
+      "format": "eagle_xml",
+      "status": "passed",
+      "reader": "delivered-ecad-readers/1",
+      "sourceSHA256": "c0ed1d1e67a9e6153240e1e063b8dbc1750638a35d544ecc4ddfad6d7839f3fd",
+      "units": "mm",
+      "counts": {
+        "components": 53,
+        "pads": 319,
+        "tracks": 2290,
+        "arcs": 0,
+        "artwork": 1293,
+        "cutouts": 0,
+        "drillSlots": 0
+      },
+      "omissions": [
+        "Package heights and embedded component models are not supplied by this EAGLE subset.",
+        "Stackup-derived board thickness remains pending; native importer may supply additional data.",
+        "automatic_pad_diameter_requires_design_rule_resolution",
+        "unresolved_eagle_pour_not_a_fabricated_copper_fill"
+      ],
+      "thicknessMm": null,
+      "totalMs": 217.30139999999665,
+      "artifactCacheHit": false,
+      "inferenceResultsReused": false,
+      "elapsedMs": 16242.0091,
+      "cacheKey": "59ea0f789e7c5918a4eb8912b7076e9da61039ad043cb81082196b7553b5868f"
+    },
+    {
+      "format": "kicad_pcb",
+      "status": "passed",
+      "reader": "delivered-ecad-readers/1",
+      "sourceSHA256": "cb94d940aad74973a42d7747d9032b2febd5e1ec5a64c9104e28f2fa6b3fd07c",
+      "units": "mm",
+      "counts": {
+        "components": 58,
+        "pads": 0,
+        "tracks": 0,
+        "arcs": 0,
+        "artwork": 846,
+        "cutouts": 0,
+        "drillSlots": 0
+      },
+      "omissions": [
+        "B.SilkS:gr_text:unsupported primitive gr_text",
+        "Delivered KiCad geometry subset: footprint graphics, pad stacks, drills, text and masks remain in the existing native KiCad export, not this renderer.",
+        "F.Cu:gr_text:unsupported primitive gr_text",
+        "F.SilkS:gr_text:unsupported primitive gr_text"
+      ],
+      "thicknessMm": 1.6,
+      "totalMs": 371.9187999959104,
+      "artifactCacheHit": false,
+      "inferenceResultsReused": false,
+      "elapsedMs": 4148.8436,
+      "cacheKey": "6e897da4032c75de01898d38d40d5a427e48aea28d138e124e2aa04ffb962ec3"
+    },
+    {
+      "format": "gerber_excellon",
+      "status": "passed",
+      "reader": "delivered-ecad-readers/1",
+      "sourceSHA256": "04023ee3e1b116cfe57638004931c71ef50ce7ea4772aabddfda010c4db1ab20",
+      "units": "mm",
+      "counts": {
+        "components": 0,
+        "pads": 0,
+        "tracks": 0,
+        "arcs": 0,
+        "artwork": 18302,
+        "cutouts": 0,
+        "drillSlots": 0
+      },
+      "omissions": [
+        "Manufacturing layers do not provide component identity or verified board thickness.",
+        "Reader supports declared X2 roles, restricted RS-274X, decimal absolute Excellon and linear routed slots. Unsupported operations are reported."
+      ],
+      "thicknessMm": null,
+      "totalMs": 1243.2708999986062,
+      "artifactCacheHit": false,
+      "inferenceResultsReused": false,
+      "elapsedMs": 11406.762600000002,
+      "cacheKey": "810566838f981f83be02cedfbec66e5acf2f3600bda208cbdcfb3c0301c6be2f"
+    },
+    {
+      "format": "altium_pcbdoc",
+      "status": "passed",
+      "reader": "delivered-ecad-readers/1",
+      "sourceSHA256": "99d89d826d59487b2ba9de6c886f3a4419bc79da25faa5cb3d40bd61979b5c5d",
+      "units": "mm",
+      "counts": {
+        "components": 70,
+        "pads": 305,
+        "tracks": 2313,
+        "arcs": 150,
+        "artwork": 1495,
+        "cutouts": 0,
+        "drillSlots": 0
+      },
+      "omissions": [
+        "Delivered Altium subset: copper fills, vias, slots, full pad stacks and mask openings are not interpreted.",
+        "Text fonts are approximated unless the existing renderer recovers an embedded source font."
+      ],
+      "thicknessMm": null,
+      "totalMs": 954.8628999909852,
+      "artifactCacheHit": false,
+      "inferenceResultsReused": false,
+      "elapsedMs": 4475.849000000002,
+      "cacheKey": "5ca9d8ce7829d2689cdee7b42e66e30139158571a8ee85e36beab05545046676"
+    }
+  ],
+  "errors": [],
+  "assembly": {
+    "source_glb_sha256": "a84a5e573e0668d5cdfd9d0617ea395486b6d407f046ca32a7a9853a8080ffb9",
+    "result_sha256": "6b514525fe59e78836a00c11b4978b97cc8e86685cb20163d12c2e34645d737a",
+    "registration_status": "verified",
+    "replacement_node": 2,
+    "component_mesh_nodes_preserved": 183,
+    "original_mesh_buffer_material_accessors_preserved": true,
+    "components_moved_or_rescaled": false,
+    "texture_triangles": {
+      "top": 3607,
+      "bottom": 3607,
+      "walls": 824
+    },
+    "thickness_mm": 1.6060038469731808,
+    "texture_source": {
+      "top": "3e0dce87aa59c50d1b9131edb7ed74db5302871fc8f576b8a118918d9f89828a",
+      "bottom": "f4c75157bf843964e88c65bdf18fa894fa20a3fe3b7b951dbe7d6f7c8397ef67"
+    },
+    "limitations": [
+      "Existing substrate GLB must be in ECAD source frame and registered thickness.",
+      "Generic bridge in local experiment, not original application integration.",
+      "Partial Altium renderer: fills, vias and exact pad stacks remain incomplete.",
+      "Texture colors illustrative. No model of unsupported components added."
+    ],
+    "algorithm": "delivered_assembly_with_generic_source_drills",
+    "sourceProfileUsed": false,
+    "colourBasis": "illustrative_default_turquoise",
+    "thicknessBasis": "independently_registered_original_CAD",
+    "readerLimitations": [
+      "Delivered Altium subset: copper fills, vias, slots, full pad stacks and mask openings are not interpreted.",
+      "Text fonts are approximated unless the existing renderer recovers an embedded source font."
+    ],
+    "totalMs": 10815.18409999262,
+    "substrate": {
+      "geometrySHA256": "a2c13f665ce449e9e7e8f073cdc3a658b69b051b518970355e429f0e9a1a1b56",
+      "bytes": 896564,
+      "terminals": 34,
+      "drills": 70,
+      "silk": []
+    },
+    "registration": {
+      "fit": 26,
+      "heldout": 26,
+      "maxHeldoutErrorMm": 0.00012369525269839698,
+      "coverage": [
+        0.601212102137848,
+        0.6569181042714572
+      ]
+    }
+  },
+  "application": {
+    "status": "passed",
+    "unchangedCADHash": "a84a5e573e0668d5cdfd9d0617ea395486b6d407f046ca32a7a9853a8080ffb9",
+    "surfaceLayers": 6,
+    "bindings": [
+      {
+        "id": "ecad-r22",
+        "nodes": [
+          "a84a5e573e0668d5:node:4"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-r2",
+        "nodes": [
+          "a84a5e573e0668d5:node:6"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-r1",
+        "nodes": [
+          "a84a5e573e0668d5:node:8"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-c2",
+        "nodes": [
+          "a84a5e573e0668d5:node:10"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-y1",
+        "nodes": [
+          "a84a5e573e0668d5:node:13"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-c1",
+        "nodes": [
+          "a84a5e573e0668d5:node:15"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-m1",
+        "nodes": [
+          "a84a5e573e0668d5:node:19",
+          "a84a5e573e0668d5:node:22",
+          "a84a5e573e0668d5:node:24",
+          "a84a5e573e0668d5:node:26",
+          "a84a5e573e0668d5:node:29",
+          "a84a5e573e0668d5:node:31",
+          "a84a5e573e0668d5:node:33",
+          "a84a5e573e0668d5:node:36",
+          "a84a5e573e0668d5:node:38",
+          "a84a5e573e0668d5:node:40",
+          "a84a5e573e0668d5:node:43",
+          "a84a5e573e0668d5:node:44",
+          "a84a5e573e0668d5:node:45",
+          "a84a5e573e0668d5:node:48",
+          "a84a5e573e0668d5:node:50",
+          "a84a5e573e0668d5:node:52",
+          "a84a5e573e0668d5:node:55",
+          "a84a5e573e0668d5:node:57",
+          "a84a5e573e0668d5:node:59",
+          "a84a5e573e0668d5:node:62",
+          "a84a5e573e0668d5:node:64",
+          "a84a5e573e0668d5:node:66",
+          "a84a5e573e0668d5:node:69",
+          "a84a5e573e0668d5:node:71",
+          "a84a5e573e0668d5:node:73",
+          "a84a5e573e0668d5:node:76",
+          "a84a5e573e0668d5:node:78",
+          "a84a5e573e0668d5:node:80",
+          "a84a5e573e0668d5:node:83",
+          "a84a5e573e0668d5:node:85",
+          "a84a5e573e0668d5:node:87",
+          "a84a5e573e0668d5:node:90",
+          "a84a5e573e0668d5:node:92",
+          "a84a5e573e0668d5:node:94",
+          "a84a5e573e0668d5:node:97",
+          "a84a5e573e0668d5:node:99",
+          "a84a5e573e0668d5:node:101",
+          "a84a5e573e0668d5:node:104",
+          "a84a5e573e0668d5:node:106",
+          "a84a5e573e0668d5:node:108",
+          "a84a5e573e0668d5:node:111",
+          "a84a5e573e0668d5:node:113",
+          "a84a5e573e0668d5:node:115",
+          "a84a5e573e0668d5:node:118",
+          "a84a5e573e0668d5:node:120",
+          "a84a5e573e0668d5:node:122",
+          "a84a5e573e0668d5:node:125",
+          "a84a5e573e0668d5:node:127",
+          "a84a5e573e0668d5:node:129",
+          "a84a5e573e0668d5:node:132",
+          "a84a5e573e0668d5:node:134",
+          "a84a5e573e0668d5:node:136",
+          "a84a5e573e0668d5:node:139",
+          "a84a5e573e0668d5:node:141",
+          "a84a5e573e0668d5:node:142",
+          "a84a5e573e0668d5:node:143",
+          "a84a5e573e0668d5:node:144",
+          "a84a5e573e0668d5:node:145",
+          "a84a5e573e0668d5:node:146",
+          "a84a5e573e0668d5:node:149",
+          "a84a5e573e0668d5:node:152",
+          "a84a5e573e0668d5:node:154",
+          "a84a5e573e0668d5:node:156",
+          "a84a5e573e0668d5:node:159",
+          "a84a5e573e0668d5:node:161",
+          "a84a5e573e0668d5:node:163",
+          "a84a5e573e0668d5:node:166",
+          "a84a5e573e0668d5:node:168",
+          "a84a5e573e0668d5:node:170",
+          "a84a5e573e0668d5:node:173",
+          "a84a5e573e0668d5:node:175",
+          "a84a5e573e0668d5:node:177",
+          "a84a5e573e0668d5:node:180",
+          "a84a5e573e0668d5:node:182",
+          "a84a5e573e0668d5:node:184",
+          "a84a5e573e0668d5:node:187",
+          "a84a5e573e0668d5:node:189",
+          "a84a5e573e0668d5:node:191",
+          "a84a5e573e0668d5:node:194",
+          "a84a5e573e0668d5:node:196",
+          "a84a5e573e0668d5:node:198",
+          "a84a5e573e0668d5:node:201",
+          "a84a5e573e0668d5:node:203",
+          "a84a5e573e0668d5:node:205",
+          "a84a5e573e0668d5:node:208",
+          "a84a5e573e0668d5:node:210",
+          "a84a5e573e0668d5:node:212",
+          "a84a5e573e0668d5:node:215",
+          "a84a5e573e0668d5:node:217",
+          "a84a5e573e0668d5:node:219",
+          "a84a5e573e0668d5:node:222",
+          "a84a5e573e0668d5:node:224",
+          "a84a5e573e0668d5:node:226",
+          "a84a5e573e0668d5:node:229",
+          "a84a5e573e0668d5:node:231",
+          "a84a5e573e0668d5:node:233",
+          "a84a5e573e0668d5:node:236",
+          "a84a5e573e0668d5:node:238",
+          "a84a5e573e0668d5:node:240"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "technical_record_function_pending"
+      },
+      {
+        "id": "ecad-r7",
+        "nodes": [
+          "a84a5e573e0668d5:node:242"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-l2",
+        "nodes": [
+          "a84a5e573e0668d5:node:244"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-u3",
+        "nodes": [
+          "a84a5e573e0668d5:node:247",
+          "a84a5e573e0668d5:node:249",
+          "a84a5e573e0668d5:node:250",
+          "a84a5e573e0668d5:node:252",
+          "a84a5e573e0668d5:node:253",
+          "a84a5e573e0668d5:node:255",
+          "a84a5e573e0668d5:node:256",
+          "a84a5e573e0668d5:node:258",
+          "a84a5e573e0668d5:node:259",
+          "a84a5e573e0668d5:node:261",
+          "a84a5e573e0668d5:node:262",
+          "a84a5e573e0668d5:node:264",
+          "a84a5e573e0668d5:node:265",
+          "a84a5e573e0668d5:node:267",
+          "a84a5e573e0668d5:node:268",
+          "a84a5e573e0668d5:node:270",
+          "a84a5e573e0668d5:node:271",
+          "a84a5e573e0668d5:node:273",
+          "a84a5e573e0668d5:node:274"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-r13",
+        "nodes": [
+          "a84a5e573e0668d5:node:276"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-r9",
+        "nodes": [
+          "a84a5e573e0668d5:node:278"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-r6",
+        "nodes": [
+          "a84a5e573e0668d5:node:280"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-r5",
+        "nodes": [
+          "a84a5e573e0668d5:node:282"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-r4",
+        "nodes": [
+          "a84a5e573e0668d5:node:284"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-r20",
+        "nodes": [
+          "a84a5e573e0668d5:node:286"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-r19",
+        "nodes": [
+          "a84a5e573e0668d5:node:288"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-r17",
+        "nodes": [
+          "a84a5e573e0668d5:node:290"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-r16",
+        "nodes": [
+          "a84a5e573e0668d5:node:292"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-r15",
+        "nodes": [
+          "a84a5e573e0668d5:node:294"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-r14",
+        "nodes": [
+          "a84a5e573e0668d5:node:296"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-r12",
+        "nodes": [
+          "a84a5e573e0668d5:node:298"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-r3",
+        "nodes": [
+          "a84a5e573e0668d5:node:300"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-r8",
+        "nodes": [
+          "a84a5e573e0668d5:node:302"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-q1",
+        "nodes": [
+          "a84a5e573e0668d5:node:304"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-dl2",
+        "nodes": [
+          "a84a5e573e0668d5:node:306"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-c12",
+        "nodes": [
+          "a84a5e573e0668d5:node:308"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-c5",
+        "nodes": [
+          "a84a5e573e0668d5:node:310"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-c4",
+        "nodes": [
+          "a84a5e573e0668d5:node:312"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-c9",
+        "nodes": [
+          "a84a5e573e0668d5:node:314"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-c21",
+        "nodes": [
+          "a84a5e573e0668d5:node:316"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-c22",
+        "nodes": [
+          "a84a5e573e0668d5:node:318"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-c23",
+        "nodes": [
+          "a84a5e573e0668d5:node:320"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-u2",
+        "nodes": [
+          "a84a5e573e0668d5:node:323",
+          "a84a5e573e0668d5:node:325",
+          "a84a5e573e0668d5:node:327",
+          "a84a5e573e0668d5:node:329",
+          "a84a5e573e0668d5:node:331",
+          "a84a5e573e0668d5:node:333",
+          "a84a5e573e0668d5:node:335",
+          "a84a5e573e0668d5:node:337",
+          "a84a5e573e0668d5:node:339",
+          "a84a5e573e0668d5:node:341"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "technical_record_function_pending"
+      },
+      {
+        "id": "ecad-l3",
+        "nodes": [
+          "a84a5e573e0668d5:node:344"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-c28",
+        "nodes": [
+          "a84a5e573e0668d5:node:346"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-c25",
+        "nodes": [
+          "a84a5e573e0668d5:node:348"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-c20",
+        "nodes": [
+          "a84a5e573e0668d5:node:350"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-c27",
+        "nodes": [
+          "a84a5e573e0668d5:node:352"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-c26",
+        "nodes": [
+          "a84a5e573e0668d5:node:354"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-c24",
+        "nodes": [
+          "a84a5e573e0668d5:node:356"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-r21",
+        "nodes": [
+          "a84a5e573e0668d5:node:358"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-r18",
+        "nodes": [
+          "a84a5e573e0668d5:node:360"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-d2",
+        "nodes": [
+          "a84a5e573e0668d5:node:365",
+          "a84a5e573e0668d5:node:366",
+          "a84a5e573e0668d5:node:367"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-r11",
+        "nodes": [
+          "a84a5e573e0668d5:node:369"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-r10",
+        "nodes": [
+          "a84a5e573e0668d5:node:371"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-dl1",
+        "nodes": [
+          "a84a5e573e0668d5:node:373"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-dl3",
+        "nodes": [
+          "a84a5e573e0668d5:node:375"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-pb1",
+        "nodes": [
+          "a84a5e573e0668d5:node:383"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-j1",
+        "nodes": [
+          "a84a5e573e0668d5:node:386"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-d1",
+        "nodes": [
+          "a84a5e573e0668d5:node:388"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      },
+      {
+        "id": "ecad-c16",
+        "nodes": [
+          "a84a5e573e0668d5:node:390"
+        ],
+        "allNodesExist": true,
+        "educationStatus": "documented_function_bilingual"
+      }
+    ],
+    "educationalCards": 50,
+    "errors": [],
+    "totalMs": 24267.2653,
+    "appearanceBasis": {
+      "status": "undetermined",
+      "selected": null,
+      "candidates": [],
+      "composition": "not_inferred",
+      "method": "chromatic_region_extent_and_board_aspect; not colour-calibrated or a photograph-to-CAD registration"
+    }
+  },
+  "finishedUTC": "2026-11-29T02:58:53.217Z",
+  "focusedCorrection": {
+    "cause": "Excellon FileFunction metadata was incorrectly routed as Gerber before M48 detection",
+    "result": {
+      "reader": "delivered-ecad-readers/1",
+      "format": "gerber_excellon",
+      "sourceSHA256": "04023ee3e1b116cfe57638004931c71ef50ce7ea4772aabddfda010c4db1ab20",
+      "units": "mm",
+      "counts": {
+        "components": 0,
+        "pads": 95,
+        "tracks": 0,
+        "arcs": 0,
+        "artwork": 18302,
+        "cutouts": 0,
+        "drillSlots": 4
+      },
+      "omissions": [
+        "Manufacturing layers do not provide component identity or verified board thickness.",
+        "Reader supports declared X2 roles, restricted RS-274X, decimal absolute Excellon and linear routed slots. Unsupported operations are reported."
+      ],
+      "thicknessMm": null,
+      "totalMs": 940.8989999938058
+    }
+  }
+}

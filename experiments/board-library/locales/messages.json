@@ -1,4 +1,28 @@
 {
+  "stage.enrichment_sources": {
+    "es": "Recursos de acabado y detalle",
+    "en": "Appearance and detail sources"
+  },
+  "enrichment.title": {
+    "es": "Enriquecimiento del modelo",
+    "en": "Model enrichment"
+  },
+  "enrichment.visual": {
+    "es": "Iluminación y acabados visuales compartidos. El aspecto no certifica la composición del material.",
+    "en": "Shared lighting and visual finishes. Appearance does not certify material composition."
+  },
+  "enrichment.details": {
+    "es": "Capas de detalle generadas: {layers}. Taladros del diseño eléctrico incorporados: {drills}.",
+    "en": "Generated detail layers: {layers}. Electrical-design drills incorporated: {drills}."
+  },
+  "enrichment.evidence": {
+    "es": "Los detalles físicos requieren fuentes y una alineación comprobada. Las alturas ilustrativas de una reconstrucción son representaciones educativas, no medidas reales.",
+    "en": "Physical details require sources and checked alignment. Illustrative reconstruction heights are educational representations, not real measurements."
+  },
+  "unknown": {
+    "es": "No determinado",
+    "en": "Undetermined"
+  },
   "language": {
     "es": "Idioma",
     "en": "Language"
@@ -207,6 +231,10 @@
     "es": "No se pudo abrir el modelo",
     "en": "The model could not be opened"
   },
+  "viewer.graphicsUnavailable": {
+    "es": "El navegador perdió el contexto gráfico del visor. Recargá la página para volver a abrir el modelo. El expediente sigue disponible en Administración.",
+    "en": "The browser lost the viewer's graphics context. Reload the page to reopen the model. The dossier remains available in Administration."
+  },
   "coverage": {
     "es": "{groups} grupos con ficha. {nodes} nodos CAD sin identidad asignada; un nodo no equivale a un componente.",
     "en": "{groups} groups with cards. {nodes} CAD nodes without assigned identities; a node is not necessarily a component."
@@ -368,8 +396,8 @@
     "en": "Real response received. Categorical confidence; no calibrated percentage. Billing cost was not queried."
   },
   "genericError": {
-    "es": "No se pudo completar la operación. Código técnico: {code}",
-    "en": "The operation could not be completed. Technical code: {code}"
+    "es": "No se pudo completar la operación. Podés reintentarlo; los detalles quedaron en Diagnóstico.",
+    "en": "The operation could not finish. Try again; details are available in Diagnostics."
   },
   "invalidConfiguration": {
     "es": "La configuración no es JSON válido.",
@@ -424,8 +452,8 @@
     "en": "The catalogue does not yet include a verified technical overview for this board."
   },
   "education.caution": {
-    "es": "El CAD describe la forma mecánica disponible, no certifica la revisión ni todos los detalles de una placa real. Los acabados son una interpretación visual; no se añaden contactos, soldaduras ni conexiones ausentes del archivo.",
-    "en": "The CAD describes the supplied mechanical shape; it does not certify the revision or every detail of a real board. Finishes are a visual interpretation; missing contacts, solder joints and connections are not added."
+    "es": "El CAD describe la forma mecánica disponible, no certifica la revisión ni todos los detalles de una placa real. Los acabados son una interpretación visual; los detalles añadidos requieren fuentes y alineación verificadas; no se inventan soldaduras ni conexiones.",
+    "en": "The CAD describes the supplied mechanical shape; it does not certify the revision or every detail of a real board. Finishes are a visual interpretation; added details require verified sources and alignment; solder joints and connections are not invented."
   },
   "education.optional": {
     "es": "Se muestra la variante base sin los accesorios opcionales documentados en el perfil de visualización. El archivo original se conserva completo.",
@@ -616,12 +644,12 @@
     "en": "Blocked"
   },
   "onboard.status.failed": {
-    "es": "Falló",
-    "en": "Failed"
+    "en": "Failed",
+    "es": "Falló"
   },
   "onboard.status.interrupted": {
-    "es": "Interrumpido",
-    "en": "Interrupted"
+    "en": "Interrupted",
+    "es": "Interrumpido"
   },
   "onboard.reason.revision_not_determined": {
     "es": "La revisión física no pudo determinarse a partir del nombre.",
@@ -772,8 +800,8 @@
     "en": "Boundary analysis found coincident linear limits within the CAD tolerance. ShapeFix_Face recovered no surface on an isolated copy. Exported geometry, hashes and the original STEP’s invalid condition are retained; no faces were invented. Exclusion is justified only for faces with this diagnosis."
   },
   "selection.legend": {
-    "es": "Amarillo continuo: superficie visible. Discontinuo: geometría CAD oculta detrás de otra pieza.",
-    "en": "Solid yellow: visible surface. Dashed: CAD geometry hidden behind another part."
+    "es": "Turquesa: componentes reconocidos seleccionables. Naranja: superficie visible de la pieza seleccionada. Las zonas tapadas no se resaltan.",
+    "en": "Turquoise: recognized selectable components. Orange: visible surface of the selected part. Occluded areas are not highlighted."
   },
   "selection.minimizeCard": {
     "es": "Minimizar ficha para ver la placa",
@@ -876,8 +904,8 @@
     "en": "Board identified. Component localization on this photo is not yet available for this model. You can explore its saved representation."
   },
   "release.photoBlocked": {
-    "es": "La identificación visual no está disponible: {reason}. La foto se conserva en pantalla. Podés continuar por nombre en Placas.",
-    "en": "Visual identification is unavailable: {reason}. The photo remains on screen. You can continue by name in Boards."
+    "es": "No se pudo completar el reconocimiento. {reason} La foto sigue disponible.",
+    "en": "Recognition could not finish. {reason} Your photo is still available."
   },
   "release.photoConsent": {
     "es": "Permitir enviar esta foto a Gemini Cloud si el análisis local no está disponible. La configuración del servicio está desactivada hasta que la administradora la habilite.",
@@ -890,5 +918,724 @@
   "release.checkAI": {
     "es": "Comprobar disponibilidad de IA (sin inferencia)",
     "en": "Check AI availability (no inference)"
+  },
+  "discovery.toggle": {
+    "es": "Resaltar componentes reconocidos",
+    "en": "Highlight recognized components"
+  },
+  "discovery.legend": {
+    "es": "Turquesa: componentes reconocidos. Naranja: selección.",
+    "en": "Turquoise: recognized components. Orange: selected."
+  },
+  "discovery.hidden": {
+    "es": "Marcas ocultas. Podés seguir tocando las piezas.",
+    "en": "Outlines hidden. You can still select parts."
+  },
+  "discovery.empty": {
+    "es": "Esta placa aún no tiene fichas educativas disponibles.",
+    "en": "This board has no educational cards yet."
+  },
+  "discovery.available": {
+    "es": "Ficha educativa disponible",
+    "en": "Educational card available"
+  },
+  "discovery.pending": {
+    "es": "Ficha educativa pendiente",
+    "en": "Educational card pending"
+  },
+  "discovery.proposed": {
+    "es": "Ficha propuesta · pendiente de revisión",
+    "en": "Proposed card · review pending"
+  },
+  "discovery.none": {
+    "es": "Esta pieza no tiene información asociada.",
+    "en": "No information is linked to this part."
+  },
+  "discovery.options": {
+    "es": "Opciones del visor",
+    "en": "Viewer options"
+  },
+  "generation.title": {
+    "es": "Información de generación",
+    "en": "Generation information"
+  },
+  "enrichment.cadGraphics": {
+    "es": "Marcas extraídas del STEP del fabricante: geometría y marco de coordenadas comprobados. No requieren un diseño eléctrico.",
+    "en": "Artwork extracted from the manufacturer STEP: geometry and coordinate frame checked. An electrical design is not required."
+  },
+  "generation.backsideReviewed": {
+    "es": "Foto del reverso y orientación elegidas mediante revisión manual. Alineación recalculada y contrastada con rasgos físicos; no es identificación automática ni una medición del volumen.",
+    "en": "Rear photo and orientation selected by manual review. Alignment recomputed and checked against physical features; this is neither automatic identification nor a volume measurement."
+  },
+  "generation.backsidePending": {
+    "es": "Reverso sin marcas verificadas: falta una foto elegida y alineada con evidencia suficiente. La reconstrucción del frente se conserva.",
+    "en": "No verified rear artwork: a sufficiently supported photo choice and alignment are missing. The front reconstruction is preserved."
+  },
+  "generation.backsideGemini": {
+    "es": "Gemini propuso la foto del reverso y su orientación. El programa recalculó la alineación y pasó los controles geométricos. No hubo revisión humana; la interpretación visual sigue siendo aproximada.",
+    "en": "Gemini proposed the rear photograph and its orientation. The program recomputed alignment and passed the geometric checks. No human review was performed; visual interpretation remains approximate."
+  },
+  "generation.backsideSource": {
+    "es": "La fuente identifica explícitamente la foto del reverso. Solo una orientación pasó los controles geométricos; no fue necesaria una inferencia de Gemini.",
+    "en": "The source explicitly identifies the rear photograph. Only one orientation passed the geometric checks; no Gemini inference was needed."
+  },
+  "generation.photoModel": {
+    "es": "Representación aproximada generada a partir de fotografías y documentación. No es un CAD del fabricante.",
+    "en": "Approximate representation generated from photographs and documentation. This is not manufacturer CAD."
+  },
+  "generation.illustrative": {
+    "es": "Espesor representado del PCB: {thickness} mm. Relieve de las piezas: {relief} mm. Son valores ilustrativos para facilitar la exploración, no medidas reales ni cotas del fabricante. Las alturas físicas no están determinadas.",
+    "en": "Displayed PCB thickness: {thickness} mm. Component relief: {relief} mm. These are illustrative values for exploration, not real measurements or manufacturer dimensions. Physical heights are undetermined."
+  },
+  "navigation.home": {
+    "es": "Inicio",
+    "en": "Home"
+  },
+  "navigation.back": {
+    "es": "Atrás",
+    "en": "Back"
+  },
+  "navigation.openBook": {
+    "es": "Abrir libro",
+    "en": "Open book"
+  },
+  "delivery.consent": {
+    "es": "Para analizar esta foto en Gemini Cloud, autorizá el envío de la imagen. Después continuará automáticamente.",
+    "en": "To analyse this photo with Gemini Cloud, consent to sending the image. Processing will then continue automatically."
+  },
+  "delivery.ambiguous": {
+    "es": "La identidad no es concluyente. Repetí la captura mostrando el nombre impreso o elegí manualmente. {reason}",
+    "en": "Identity is inconclusive. Retake with the printed model visible or choose manually. {reason}"
+  },
+  "delivery.catalogue": {
+    "es": "Identidad obtenida. Consultando el catálogo y las fuentes…",
+    "en": "Identity obtained. Checking catalogue and sources…"
+  },
+  "delivery.verifying": {
+    "es": "Comprobando las propuestas contra los píxeles de esta foto…",
+    "en": "Checking proposals against this photo’s pixels…"
+  },
+  "delivery.finished": {
+    "es": "{board} · {count} regiones respaldadas de {total} propuestas. Tocá una marca o explorá el modelo.",
+    "en": "{board} · {count} supported regions from {total} proposals. Tap a mark or explore the model."
+  },
+  "delivery.proposal": {
+    "es": "Identidad propuesta por visión · ubicación con respaldo local",
+    "en": "Vision-proposed identity · location supported by local pixels"
+  },
+  "delivery.identityBasis": {
+    "es": "Propuesta de Gemini vinculada por nombre o inscripción a la documentación; no es una probabilidad calibrada.",
+    "en": "Gemini proposal matched by name or marking to documentation; not a calibrated probability."
+  },
+  "delivery.pixelBasis": {
+    "es": "Segmentación local, estabilidad de semillas y soporte de bordes en la captura. No proviene de coordenadas CAD ni demuestra altura.",
+    "en": "Local segmentation, seed stability and boundary support in the capture. No CAD coordinates or height inference."
+  },
+  "delivery.stage": {
+    "es": "{stage}: {status}",
+    "en": "{stage}: {status}"
+  },
+  "delivery.openDocumentation": {
+    "es": "Ver documentación y pendientes",
+    "en": "View documentation and missing resources"
+  },
+  "delivery.documentationOnly": {
+    "es": "{board} identificada. Expediente guardado; faltan fuentes verificables para preparar el modelo 3D. Consultá la documentación y los motivos pendientes.",
+    "en": "{board} identified. Dossier saved; verified sources for the 3D model are missing. Open the documentation and unresolved reasons."
+  },
+  "delivery.manual": {
+    "es": "Elegir placa manualmente",
+    "en": "Choose board manually"
+  },
+  "entry.explore": {
+    "es": "Explorar placas",
+    "en": "Explore boards"
+  },
+  "entry.camera": {
+    "es": "Usar cámara",
+    "en": "Use camera"
+  },
+  "entry.catalog": {
+    "es": "Elegir del catálogo",
+    "en": "Choose from catalogue"
+  },
+  "entry.close": {
+    "es": "Cerrar opciones",
+    "en": "Close options"
+  },
+  "photo.noBoard": {
+    "es": "No detecté una placa en esta foto",
+    "en": "I did not detect a board in this photo"
+  },
+  "photo.unknownBoard": {
+    "es": "Veo una placa, pero no pude identificar el modelo",
+    "en": "I can see a board, but could not identify its model"
+  },
+  "photo.uncertainPresence": {
+    "es": "No puedo confirmar si hay una placa. Probá con otra foto más nítida.",
+    "en": "I cannot confirm whether there is a board. Try another, clearer photo."
+  },
+  "hosted.preparationPending": {
+    "es": "La preparación de placas nuevas todavía no está habilitada en esta demo pública.",
+    "en": "Preparing new boards is not yet enabled in this public demo."
+  },
+  "hosted.verificationPending": {
+    "es": "Placa identificada. La verificación de componentes aún requiere el backend; no se muestran cajas sin verificar.",
+    "en": "Board identified. Component verification still requires the backend; unverified boxes are not shown."
+  },
+  "photo.guideTitle": {
+    "es": "Cómo tomar otra foto",
+    "en": "How to retake the photo"
+  },
+  "photo.guideText": {
+    "es": "Fotografiá la placa completa desde arriba, enfocada y con luz uniforme. Evitá reflejos y dedos sobre las piezas. Acercate lo suficiente para que el nombre del modelo y las inscripciones sean legibles. Usá Repetir o Cargar foto. Si falta esa evidencia, la identidad queda sin confirmar.",
+    "en": "Photograph the whole board from above, in focus and evenly lit. Avoid glare and fingers covering parts. Get close enough to read the model name and markings. Use Retake or Upload photo. Without this evidence, identity remains unconfirmed."
+  },
+  "onboard.stage.coverage": {
+    "es": "Evaluando las piezas relevantes y las fichas disponibles",
+    "en": "Checking relevant parts and available learning cards"
+  },
+  "onboard.stage.evidence_sources": {
+    "es": "Preparando fotografías y documentación del fabricante",
+    "en": "Preparing manufacturer photos and documents"
+  },
+  "onboard.stage.cad_views": {
+    "es": "Generando vistas de ambas caras del CAD",
+    "en": "Rendering both sides of the CAD"
+  },
+  "onboard.stage.component_proposals": {
+    "es": "Buscando componentes en las referencias visuales",
+    "en": "Finding components in visual references"
+  },
+  "onboard.stage.component_geometry": {
+    "es": "Contrastando posiciones y componentes vecinos",
+    "en": "Checking positions and neighboring components"
+  },
+  "onboard.stage.educational_review": {
+    "es": "Contrastando identidad, función y documentación",
+    "en": "Cross-checking identity, function and documentation"
+  },
+  "onboard.stage.educational_verification": {
+    "es": "Verificando evidencias y conservando asociaciones previas",
+    "en": "Verifying evidence and preserving existing associations"
+  },
+  "onboard.stage.adaptive_education": {
+    "es": "Completando las fichas educativas",
+    "en": "Completing learning cards"
+  },
+  "onboard.stage.reconstruction_inference": {
+    "es": "Interpretando fotos y dimensiones documentadas",
+    "en": "Interpreting photos and documented dimensions"
+  },
+  "onboard.stage.backside_selection": {
+    "es": "Buscando y alineando una referencia del reverso",
+    "en": "Finding and aligning a reverse-side reference"
+  },
+  "onboard.stage.reconstruction_geometry": {
+    "es": "Generando el relieve educativo y las superficies",
+    "en": "Generating educational relief and surfaces"
+  },
+  "education.consent": {
+    "es": "Permito enviar las fuentes, fotos y vistas del modelo a Gemini Cloud para preparar y enriquecer esta placa.",
+    "en": "I allow sending sources, photos and model views to Gemini Cloud to prepare and enrich this board."
+  },
+  "progress.details": {
+    "es": "Detalles del procesamiento",
+    "en": "Processing details"
+  },
+  "progress.local": {
+    "es": "Cálculo local · no es inferencia Nano",
+    "en": "Local computation · not Nano inference"
+  },
+  "progress.cloud": {
+    "es": "Inferencia en la nube mediante Firebase AI Logic",
+    "en": "Cloud inference through Firebase AI Logic"
+  },
+  "progress.pending": {
+    "es": "Mejora pendiente; conservamos los resultados disponibles",
+    "en": "Enrichment pending; available results retained"
+  },
+  "onboard.reason.educational_cloud_not_configured": {
+    "es": "La revisión adicional en nube no está habilitada en la configuración vigente.",
+    "en": "Additional cloud review is not enabled in the current configuration."
+  },
+  "onboard.reason.consent_required": {
+    "es": "Falta consentimiento para enviar las referencias a la nube.",
+    "en": "Consent is required to send references to the cloud."
+  },
+  "onboard.reason.supported_proposals_pending_review": {
+    "es": "Nuevas fichas respaldadas por evidencias; revisión pendiente.",
+    "en": "New evidence-backed card proposals; review pending."
+  },
+  "onboard.reason.photo_reconstruction_retained_not_native_CAD": {
+    "es": "Conservamos la reconstrucción por fotos, el relieve y la verificación del reverso.",
+    "en": "Photo reconstruction, relief and backside verification retained."
+  },
+  "onboard.reason.official_reference_photo_missing": {
+    "es": "Falta una fotografía del fabricante utilizable.",
+    "en": "A usable manufacturer photograph is missing."
+  },
+  "onboard.reason.manufacturer_document_text_missing": {
+    "es": "Falta documentación del fabricante con texto verificable.",
+    "en": "Manufacturer documentation with verifiable text is missing."
+  },
+  "onboard.reason.no_additional_supported_associations": {
+    "es": "No hubo nuevas asociaciones con evidencia suficiente.",
+    "en": "No additional associations had sufficient evidence."
+  },
+  "onboard.reason.no_reference_with_supported_geometry": {
+    "es": "Las fotografías disponibles no permitieron una asociación geométrica respaldada.",
+    "en": "Available photographs did not support geometric association."
+  },
+  "onboard.reason.automatic_evidence_adapter_unavailable": {
+    "es": "La revisión adicional requiere el cliente de la aplicación.",
+    "en": "Additional review requires the application client."
+  },
+  "onboard.reason.checking_cached_evidence": {
+    "es": "Comprobando evidencia guardada antes de solicitar inferencia.",
+    "en": "Checking saved evidence before requesting inference."
+  },
+  "onboard.reason.cached_source_response": {
+    "es": "Respuesta guardada verificada; no se ejecutó una nueva inferencia.",
+    "en": "Verified saved response; no new inference was run."
+  },
+  "onboard.reason.browser_firebase_session_required": {
+    "es": "El modelo quedó guardado. Las fichas adicionales requieren una sesión Firebase autorizada en el navegador.",
+    "en": "The model is saved. Additional cards require an authorized Firebase browser session."
+  },
+  "delivery.retry": {
+    "es": "Reintentar",
+    "en": "Try again"
+  },
+  "delivery.another": {
+    "es": "Cargar otra foto",
+    "en": "Upload another photo"
+  },
+  "delivery.searchName": {
+    "es": "Buscar por nombre",
+    "en": "Search by name"
+  },
+  "delivery.returnPhoto": {
+    "es": "Ver foto",
+    "en": "View photo"
+  },
+  "delivery.update": {
+    "es": "Buscar mejoras (nueva versión)",
+    "en": "Find improvements (new version)"
+  },
+  "delivery.restore": {
+    "es": "Volver a la versión anterior",
+    "en": "Restore previous version"
+  },
+  "delivery.updateNote": {
+    "es": "La actualización conserva la versión anterior. Reutiliza las fuentes guardadas y mantiene las asociaciones existentes. Si autorizás Gemini, puede consultar nuevas evidencias.",
+    "en": "Updating keeps the previous version. It reuses saved sources and preserves existing associations. With your consent, Gemini can evaluate additional evidence."
+  },
+  "create_reversible_update_first": {
+    "es": "Primero creá una nueva versión con Buscar mejoras; el catálogo original es de solo lectura.",
+    "en": "First create a new version with Find improvements; the original catalogue is read-only."
+  },
+  "no_previous_version": {
+    "es": "Esta placa todavía no tiene una versión anterior que restaurar.",
+    "en": "This board has no previous version to restore yet."
+  },
+  "reconstruction_cloud_not_configured": {
+    "es": "La preparación con Gemini aún no está configurada en este entorno.",
+    "en": "Gemini preparation is not configured in this environment yet."
+  },
+  "educational_cloud_not_configured": {
+    "es": "El enriquecimiento con Gemini aún no está configurado en este entorno.",
+    "en": "Gemini enrichment is not configured in this environment yet."
+  },
+  "stage.version_snapshot": {
+    "es": "Conservando la versión anterior",
+    "en": "Preserving the previous version"
+  },
+  "review.incomplete": {
+    "es": "Intentos incompletos e historial",
+    "en": "Incomplete attempts and history"
+  },
+  "review.technicalReferences": {
+    "es": "Asociaciones eléctricas sin ficha educativa",
+    "en": "Electrical associations without educational cards"
+  },
+  "review.readMore": {
+    "es": "Leer más",
+    "en": "Read more"
+  },
+  "review.showLess": {
+    "es": "Mostrar menos",
+    "en": "Show less"
+  },
+  "review.photoConsent": {
+    "es": "Para reconocer esta foto con Gemini Cloud, se enviará a Google. Podés autorizar el envío o cancelar.",
+    "en": "To recognize this photo with Gemini Cloud, it will be sent to Google. You can authorize this upload or cancel."
+  },
+  "review.authorize": {
+    "es": "Autorizar y continuar",
+    "en": "Authorize and continue"
+  },
+  "review.cancel": {
+    "es": "Cancelar",
+    "en": "Cancel"
+  },
+  "review.cancelled": {
+    "es": "Envío cancelado. Podés cargar otra foto o buscar por nombre.",
+    "en": "Upload cancelled. You can choose another photo or search by name."
+  },
+  "review.counts": {
+    "es": "{associations} asociaciones con geometría · {cards} fichas educativas. La selección directa depende de la visibilidad de cada pieza.",
+    "en": "{associations} geometry associations · {cards} educational cards. Direct selection depends on the visibility of each part."
+  },
+  "review.recovery": {
+    "es": "Recuperación: {state} · {reason}. {cards} fichas; {covered}/{total} grupos relevantes cubiertos.",
+    "en": "Recovery: {state} · {reason}. {cards} cards; {covered}/{total} relevant groups covered."
+  },
+  "review.noRecoveryAudit": {
+    "es": "Este registro guardado no contiene una ejecución de recuperación adaptativa. Abrirlo no ejecuta reconocimiento nuevo.",
+    "en": "This saved record has no adaptive recovery execution. Opening it does not perform new recognition."
+  },
+  "review.attemptHistory": {
+    "es": "Historial de intentos anteriores",
+    "en": "Previous attempt history"
+  },
+  "onboard.stage.electrical_education": {
+    "es": "Explicaciones desde identidades eléctricas verificadas",
+    "en": "Lessons from verified electrical identities"
+  },
+  "onboard.reason.cloud_source_proposal": {
+    "es": "Gemini propone fuentes; comprobando páginas y procedencia",
+    "en": "Gemini proposes sources; checking pages and provenance"
+  },
+  "onboard.reason.verified_electrical_lessons_pending_review": {
+    "es": "Explicaciones basadas en diseño eléctrico; revisión pendiente",
+    "en": "Electrical-design explanations; review pending"
+  },
+  "hybrid.local": {
+    "es": "Analizando en este navegador con Gemini Nano…",
+    "en": "Analysing in this browser with Gemini Nano…"
+  },
+  "hybrid.cloud": {
+    "es": "Analizando con {model} mediante Firebase AI Logic…",
+    "en": "Analysing with {model} through Firebase AI Logic…"
+  },
+  "stage.hybrid_inference": {
+    "es": "Inferencia local / nube",
+    "en": "Local / cloud inference"
+  },
+  "stage.inference_cache": {
+    "es": "Reutilizar evidencia guardada",
+    "en": "Reuse saved evidence"
+  },
+  "onboard.detail.hybrid_source_proposal": {
+    "es": "Buscar referencias con la ruta de IA disponible",
+    "en": "Find source leads through the available AI route"
+  },
+  "settings.localTimeout": {
+    "es": "Tiempo máximo de inferencia local (segundos)",
+    "en": "Local inference timeout (seconds)"
+  },
+  "settings.localTimeoutHelp": {
+    "es": "Valor inicial: 180 segundos. Se guarda en este navegador y se aplica a las próximas inferencias locales. No modifica los tiempos de Gemini Cloud.",
+    "en": "Initial value: 180 seconds. Saved in this browser for subsequent local inferences. Gemini Cloud timeouts are unchanged."
+  },
+  "flow.startRecognition": {
+    "es": "Iniciar reconocimiento",
+    "en": "Start recognition"
+  },
+  "flow.choose": {
+    "es": "Elegí si autorizás Cloud como alternativa. También podés continuar solo con el modelo local.",
+    "en": "Choose whether to allow Cloud fallback. You can also continue with the local model only."
+  },
+  "flow.localOnly": {
+    "es": "Continuar solo en local",
+    "en": "Continue locally only"
+  },
+  "flow.elapsed": {
+    "es": "Tiempo transcurrido: {seconds} s",
+    "en": "Elapsed time: {seconds} s"
+  },
+  "flow.stage": {
+    "es": "{stage} · {engine}",
+    "en": "{stage} · {engine}"
+  },
+  "flow.initialization": {
+    "es": "Inicializando modelo",
+    "en": "Initializing model"
+  },
+  "flow.identity": {
+    "es": "Identificando placa",
+    "en": "Identifying board"
+  },
+  "flow.components": {
+    "es": "Reconociendo componentes",
+    "en": "Recognizing components"
+  },
+  "flow.panelTitle": {
+    "es": "Exploración de la foto",
+    "en": "Photo exploration"
+  },
+  "flow.minimizePanel": {
+    "es": "Minimizar",
+    "en": "Minimize"
+  },
+  "flow.restorePanel": {
+    "es": "Restaurar",
+    "en": "Restore"
+  },
+  "flow.identified": {
+    "es": "Placa identificada: {board}",
+    "en": "Board identified: {board}"
+  },
+  "onboard.status.unknown": {
+    "en": "Status unavailable",
+    "es": "Estado no disponible"
+  },
+  "onboard.status.progress": {
+    "en": "In progress",
+    "es": "En progreso"
+  },
+  "onboard.status.running": {
+    "en": "In progress",
+    "es": "En progreso"
+  },
+  "onboard.status.not_needed": {
+    "en": "Not needed",
+    "es": "No necesario"
+  },
+  "error.details": {
+    "en": "View error details",
+    "es": "Ver detalles del error"
+  },
+  "error.copy": {
+    "en": "Copy diagnostic JSON",
+    "es": "Copiar diagnóstico JSON"
+  },
+  "error.copied": {
+    "en": "Copied",
+    "es": "Copiado"
+  },
+  "error.identification": {
+    "en": "Identification could not be completed: {reason}",
+    "es": "No se pudo completar la identificación: {reason}"
+  },
+  "error.preparation": {
+    "en": "Board identified. Preparation could not be completed: {reason}",
+    "es": "Placa identificada. No se pudo completar la preparación: {reason}"
+  },
+  "error.persistence": {
+    "en": "Saving could not be completed: {reason}",
+    "es": "No se pudo completar el guardado: {reason}"
+  },
+  "error.presentation": {
+    "en": "A display error occurred. Saved results are preserved: {reason}",
+    "es": "Ocurrió un error de presentación. Los resultados guardados se conservan: {reason}"
+  },
+  "error.incomplete": {
+    "en": "Preparation is incomplete. Saved evidence can be reused.",
+    "es": "La preparación está incompleta. Se puede reutilizar la evidencia guardada."
+  },
+  "name.continueJob": {
+    "en": "Continue saved preparation",
+    "es": "Continuar preparación guardada"
+  },
+  "name.followJob": {
+    "en": "Show preparation in progress",
+    "es": "Ver preparación en curso"
+  },
+  "cloud_call_budget_exhausted": {
+    "en": "The configured Cloud call allowance has been reached. Saved results are preserved; see error details.",
+    "es": "Se alcanzó el límite configurado de llamadas Cloud. Se conservan los resultados; consultá los detalles del error."
+  },
+  "name.startFresh": {
+    "es": "Incorporar desde cero",
+    "en": "Start a new incorporation"
+  },
+  "flow.candidate": {
+    "es": "Identificación parcial: {board}. Datos candidatos, todavía sin confirmar.",
+    "en": "Partial identification: {board}. Candidate details, not yet confirmed."
+  },
+  "flow.research": {
+    "es": "Buscando documentación para contrastar la identificación parcial…",
+    "en": "Researching documentation to check the partial identification…"
+  },
+  "flow.researchPending": {
+    "es": "Guardé la investigación de {board}, pero aún no puedo confirmar la variante. Probá una foto cenital, enfocada y con las inscripciones visibles, o indicá el modelo exacto.",
+    "en": "Research for {board} is saved, but the variant is still unconfirmed. Try a focused top-down photo with readable markings, or enter the exact model."
+  },
+  "onboard.stage.identity_research": {
+    "es": "Identificación parcial e investigación documental",
+    "en": "Partial identity and documentary research"
+  },
+  "onboard.reason.visual_identity_candidates_research": {
+    "es": "Los datos visuales son candidatos. Se buscan fuentes para verificarlos.",
+    "en": "Visual details are candidates. Sources are being researched to verify them."
+  },
+  "onboard.reason.compare_photo_with_retrieved_documents": {
+    "es": "Comparando las inscripciones visibles con documentación recuperada.",
+    "en": "Comparing visible markings with retrieved documentation."
+  },
+  "onboard.reason.visual_marking_and_retrieved_publisher_document": {
+    "es": "La propuesta visual coincide con texto recuperado de la documentación del fabricante. No es una verificación OCR independiente.",
+    "en": "The visual proposal agrees with retrieved manufacturer text. This is not independent OCR verification."
+  },
+  "onboard.reason.photo_document_identity_not_corroborated": {
+    "es": "No hay evidencia suficiente para vincular esta foto con una variante exacta. Se conservaron los candidatos; hace falta una vista más clara o el modelo exacto.",
+    "en": "There is insufficient evidence to link this photo to an exact variant. Candidates were retained; a clearer view or the exact model is needed."
+  },
+  "onboard.reason.documented_identity_missing": {
+    "es": "Se conservó la identificación parcial. La búsqueda aún no encontró una identidad documental corroborada.",
+    "en": "The partial identification was retained. Research has not yet found a corroborated documentary identity."
+  },
+  "error.identityContract": {
+    "es": "La respuesta de identificación contiene datos incoherentes o incompletos. Abrí los detalles para ver el motivo y probá otra captura.",
+    "en": "The identification response contains inconsistent or incomplete data. View error details for the reason, then try another capture."
+  },
+  "error.actionFailed": {
+    "es": "No se pudo completar esta operación. Los detalles del error muestran el motivo; podés volver a intentarlo.",
+    "en": "This operation could not be completed. View error details for the reason; you can try again."
+  },
+  "preparation_incomplete": {
+    "es": "La identificación o la investigación se conservó, pero la preparación aún necesita evidencia. Consultá los detalles y las etapas pendientes.",
+    "en": "Identification or research was retained, but preparation still needs evidence. See error details and pending stages."
+  },
+  "another_import_running": {
+    "es": "Hay una incorporación en curso. Esperá a que termine antes de iniciar una nueva.",
+    "en": "An incorporation is already running. Wait for it to finish before starting another."
+  },
+  "onboard.reason.hybrid_source_proposal": {
+    "es": "Solicitando posibles fuentes al motor híbrido autorizado. Las páginas se verificarán antes de usarlas.",
+    "en": "Requesting source leads through the authorized hybrid engine. Pages will be verified before use."
+  },
+  "new_onboarding_required": {
+    "es": "Este intento se conserva como historial. Iniciá una incorporación nueva por nombre o subí la fotografía de nuevo.",
+    "en": "This attempt is retained as history. Start a new incorporation by name or upload the photograph again."
+  },
+  "onboard.detail.technical_conversion": {
+    "en": "Inspecting and converting technical geometry",
+    "es": "Inspeccionando y convirtiendo geometría técnica"
+  },
+  "onboard.detail.technical_ecad_import": {
+    "en": "Importing the electrical design and its physical layers",
+    "es": "Importando el diseño eléctrico y sus capas físicas"
+  },
+  "onboard.detail.technical_source_recovery": {
+    "en": "Investigating unsupported formats and compatible sources",
+    "es": "Investigando formatos no compatibles y fuentes alternativas"
+  },
+  "onboard.reason.no_verified_technical_conversion": {
+    "en": "No technical resource could produce an unambiguous model with a supported physical scale. See conversion details.",
+    "es": "Ningún recurso técnico produjo un modelo inequívoco con escala física respaldada. Consultá los detalles de conversión."
+  },
+  "delete.title": {
+    "es": "Eliminar modelo",
+    "en": "Delete model"
+  },
+  "delete.button": {
+    "es": "Eliminar modelo",
+    "en": "Delete model"
+  },
+  "delete.signIn": {
+    "es": "Acceder con Google",
+    "en": "Sign in with Google"
+  },
+  "delete.signOut": {
+    "es": "Cerrar sesión administrativa",
+    "en": "Sign out of administration"
+  },
+  "delete.signInHelp": {
+    "es": "Iniciá sesión con una cuenta autorizada para eliminar el modelo.",
+    "en": "Sign in with an authorized account to delete this model."
+  },
+  "delete.signedIn": {
+    "es": "Cuenta autorizada: {email}",
+    "en": "Authorized account: {email}"
+  },
+  "delete.confirm": {
+    "es": "¿Eliminar «{name}» y sus archivos, resultados y versiones guardadas? No se podrá recuperar desde la aplicación. Una nueva incorporación empezará desde cero. Las demás placas se conservarán.",
+    "en": "Delete “{name}” and its files, results and saved versions? It cannot be restored from the application. A new incorporation will start from scratch. Other boards will be preserved."
+  },
+  "delete.working": {
+    "es": "Eliminando el modelo y sus referencias de recuperación. Si hay un trabajo activo, se espera a que libere sus archivos.",
+    "en": "Deleting the model and its recovery references. Any active file writers must finish first."
+  },
+  "delete.done": {
+    "es": "Modelo eliminado. Una nueva incorporación empezará desde cero.",
+    "en": "Model deleted. A new incorporation will start from scratch."
+  },
+  "admin_not_configured": {
+    "es": "El acceso administrativo todavía no está configurado.",
+    "en": "Administrative access is not configured yet."
+  },
+  "admin_not_authorized": {
+    "es": "Esta cuenta no tiene permiso para eliminar modelos.",
+    "en": "This account is not authorized to delete models."
+  },
+  "admin_sign_in_required": {
+    "es": "Iniciá sesión de nuevo con una cuenta autorizada.",
+    "en": "Sign in again with an authorized account."
+  },
+  "model_deletion_pending": {
+    "es": "Hay una eliminación en curso. Esperá a que termine antes de incorporar o recuperar un modelo.",
+    "en": "A model deletion is in progress. Wait for it to finish before incorporating or restoring a model."
+  },
+  "model_deleted": {
+    "es": "Este modelo fue eliminado. Incorporalo de nuevo para empezar desde cero.",
+    "en": "This model was deleted. Incorporate it again to start from scratch."
+  },
+  "model_deletion_failed": {
+    "es": "La eliminación no terminó. El modelo no se restaurará automáticamente. Consultá los detalles y volvé a intentar eliminarlo.",
+    "en": "Deletion did not finish. The model will not be restored automatically. View the details and retry deletion."
+  },
+  "job.reconnecting": {
+    "es": "Recuperando la comunicación y el estado de esta incorporación. No se reinicia el trabajo ni se repite la inferencia.",
+    "en": "Recovering the connection and this onboarding job’s status. The job and inference are not restarted."
+  },
+  "unexpected_api_response": {
+    "es": "El servidor devolvió una respuesta inesperada. Consultá los detalles del error; el trabajo existente no se reinició.",
+    "en": "The server returned an unexpected response. View the error details; the existing job was not restarted."
+  },
+  "job_communication_interrupted": {
+    "es": "No se pudo recuperar la comunicación con esta incorporación. Consultá su estado desde Buscar por nombre; no inicies otra si sigue en curso.",
+    "en": "The connection to this onboarding job could not be recovered. Check its status through Search by name; do not start another while it is running."
+  },
+  "evidence_delivery_unconfirmed": {
+    "es": "No se pudo confirmar la recepción del resultado. No se repitió la inferencia. Consultá los detalles del error y el estado de la incorporación.",
+    "en": "Receipt of the result could not be confirmed. The inference was not repeated. View the error details and the onboarding status."
+  },
+  "onboard.reason.technical_correspondence_review": {
+    "es": "Contrastando la correspondencia del archivo técnico con documentación del fabricante.",
+    "en": "Checking the technical file’s correspondence against publisher documentation."
+  },
+  "usage.operation": {
+    "es": "Esta operación: {local} llamadas locales · {cloud} llamadas Cloud · {completed} completadas · {failed} fallidas · {pending} sin resultado final. Costo estimado: {cost}.",
+    "en": "This operation: {local} local calls · {cloud} Cloud calls · {completed} completed · {failed} failed · {pending} without final result. Estimated cost: {cost}."
+  },
+  "usage.unavailable": {"es": "No disponible", "en": "Not available"},
+  "usage.details": {"es": "Inferencias de esta operación", "en": "Inferences in this operation"},
+  "usage.localModel": {"es": "Gemini Nano (versión no verificada)", "en": "Gemini Nano (version unverified)"},
+  "usage.times": {
+    "es": "Inferencias: {inference} s · Procesamiento: {total} s (sin el checkpoint final de almacenamiento ni la apertura del visor). El consumo acumulado de la sesión figura por separado en Diagnósticos.",
+    "en": "Inference: {inference} s · Processing: {total} s (excluding the final storage checkpoint and viewer opening). Cumulative session usage is reported separately in Diagnostics."
+  },
+  "operation_cloud_consent_required": {
+    "es": "Autorizá Cloud para esta nueva operación o continuá solo con la ruta local disponible.",
+    "en": "Authorize Cloud for this new operation or continue with the available local route only."
+  },
+  "capture_operation_mismatch": {
+    "es": "La captura pertenece a otra operación. Volvé a cargar o capturar la foto para iniciar desde cero.",
+    "en": "This capture belongs to another operation. Upload or capture the photo again to start from scratch."
+  },
+  "deleted_capture_requires_new_photo": {
+    "es": "Esta captura pertenece a un modelo eliminado. Cargá la foto nuevamente para iniciar un procesamiento nuevo.",
+    "en": "This capture belongs to a deleted model. Upload the photo again to start a new processing run."
+  },
+  "delete.cancel": {
+    "es": "Cancelar",
+    "en": "Cancel"
+  },
+  "delete.failed": {
+    "es": "No se pudo completar la eliminación. El detalle quedó en el diagnóstico.",
+    "en": "Deletion could not be completed. Details are available in diagnostics."
   }
 }

@@ -19,10 +19,11 @@ export function publicURL(value){
   u.hash='';return u;
 }
 export function createPublicFetcher(directory,policy){
-  fs.mkdirSync(path.join(directory,'http'),{recursive:true});const log=[],started=performance.now();let total=0;
+  fs.mkdirSync(path.join(directory,'http'),{recursive:true});const logFile=path.join(directory,'http-log.json'),log=[],started=performance.now();let total=0,pausedMs=0,requests=0;
   async function get(value,maxBytes=policy.maxAssetBytes,depth=0){
     const url=publicURL(value);
-    if(depth>4||log.length>=policy.maxRequests||performance.now()-started>policy.maxRunMs)throw Error('discovery_budget_exhausted');
+    if(depth>4)throw Error('public_redirect_limit');
+    if(requests>=policy.maxRequests||performance.now()-started-pausedMs>policy.maxRunMs)throw Error('discovery_budget_exhausted');requests++;
     const row={url:url.href,startedAt:new Date().toISOString()};log.push(row);const start=performance.now();
     try{
       const addresses=await dns.lookup(url.hostname,{all:true,family:4});if(!addresses.length||addresses.some(x=>!publicAddress(x.address)))throw Error('non_public_dns');
@@ -53,6 +54,7 @@ export function createPublicFetcher(directory,policy){
       row.sha256=hash(response.bytes);row.file='http/'+row.sha256+'.bin';fs.writeFileSync(path.join(directory,row.file),response.bytes);
       return {...response,url:url.href,sha256:row.sha256,file:row.file};
     }catch(error){row.error=error.message;row.ms=performance.now()-start;throw error;}
+    finally{fs.writeFileSync(logFile,JSON.stringify(log,null,2));}
   }
-  return {get,log,stats:()=>({requests:log.length,bytes:total,elapsedMs:performance.now()-started})};
+  return {get,log,withoutDeadline:async fn=>{const at=performance.now();try{return await fn();}finally{pausedMs+=performance.now()-at;}},stats:()=>({requests,reusedResponses:log.filter(r=>r.reused).length,bytes:total,elapsedMs:performance.now()-started})};
 }

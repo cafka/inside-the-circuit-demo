@@ -51,3 +51,37 @@ body[data-screen=explorer] .component-card:not(.expanded):not(.diagnostic-open) 
 body:not([data-screen=explorer]) #minimize-card{display:none}
 
 #nearby-selection{position:absolute;z-index:4;max-width:248px;padding:8px 12px;border:1px solid #e6f2ff66;border-radius:20px;background:rgba(22,36,54,.83);color:#f3f6fc;font-family:inherit;font-size:14px;font-weight:500;line-height:1.5;opacity:1;text-shadow:0 1px 3px #000c;box-shadow:0 6px 24px #0003}#nearby-selection>div:first-child{display:flex;align-items:center;gap:8px}#nearby-choices{display:flex;flex-wrap:wrap;gap:6px;max-height:140px;overflow:auto}#nearby-choices button{min-height:40px;background:#304d6b;color:#f3f6fc;padding:6px 12px;border:1px solid #e6f2ff66;font:inherit;opacity:1}#nearby-selection .icon-button{color:#c1d3e8;opacity:1}#nearby-selection .icon-button:hover{background:#ffffff18}
+/* One entry action, three explicit routes. Reuses the existing dialog palette. */
+#explore-dialog{width:min(430px,calc(100vw - 24px));max-height:calc(100dvh - 32px)}
+.explore-options{display:grid;gap:12px;padding:16px}
+.explore-options button{display:flex;align-items:center;gap:14px;min-height:54px;text-align:left;font:inherit}
+
+#photo-guidance{position:absolute;z-index:8;left:16px;bottom:110px;width:min(340px,calc(100% - 32px));padding:10px 14px;border-radius:12px;background:var(--ui-surface);color:var(--ui-text);max-height:45%;overflow:auto}#photo-guidance svg{width:90px;display:block;margin:auto}#photo-guidance p{font-size:14px;line-height:1.45}
+/* Real onboarding progress stays visible from every entry screen. */
+#preparation-status{position:fixed;z-index:20;top:auto;bottom:max(24px,env(safe-area-inset-bottom));max-width:calc(100vw - 24px);white-space:normal;box-sizing:border-box}
+#preparation-status .text-button{white-space:nowrap}
+body[data-screen="camera"] #preparation-status{bottom:max(124px,calc(env(safe-area-inset-bottom) + 124px))}
+
+/* Consolidated photo flow: readable status, actions and proportional image bounds. */
+#photo-actions{position:absolute;z-index:5;left:12px;right:12px;bottom:125px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:10px;border-radius:16px;background:var(--panel,#1b2a3a);max-height:30vh;overflow:auto}
+#photo-actions[hidden]{display:none}#photo-actions button{min-height:44px;font-size:14px}
+#camera-busy{font-size:14px;bottom:135px;left:50%;right:auto;transform:translateX(-50%);background:var(--panel,#1b2a3a);border:1px solid var(--border,#728398);box-shadow:0 4px 18px #0004;max-width:calc(100% - 32px)}
+#capture-status{max-height:22vh;overflow:auto;pointer-events:auto;font-size:14px}
+.saved-update{padding:12px 0}.saved-update button{margin:4px}
+@media(max-height:500px){#photo-actions{left:12px;right:105px;bottom:12px;max-height:35vh}#camera-busy{left:40%;bottom:20px}}
+@media(max-width:600px){#return-photo{font-size:12px;padding:8px}.explorer-brand .brand{max-width:90px;overflow:hidden;text-overflow:ellipsis}}
+
+/* Error recovery belongs directly to the message, never behind administration. */
+.error-details-button{display:block;margin:.35rem 0 .65rem;max-width:100%}
+#error-dialog{width:min(760px,calc(100vw - 24px))}#error-json{box-sizing:border-box;width:100%;height:55dvh;resize:vertical;margin-top:.8rem;padding:12px;color:var(--ui-text);background:var(--ui-surface);font:13px/1.5 monospace;overflow:auto}
+
+#error-dialog{background:var(--ui-surface);color:var(--ui-text)}
+
+.model-deletion{padding:12px 0;border-top:1px solid var(--ui-line);margin-top:16px}.model-deletion .row{display:flex;flex-wrap:wrap;gap:8px}#delete-model{border:1px solid var(--ui-muted);background:var(--ui-surface);color:var(--ui-text)}#delete-status{overflow-wrap:anywhere}
+
+/* Diagnostics stays usable independently of the 3D and inference modules. */
+#session-diagnostics{width:min(92vw,760px);max-height:90dvh}#session-diagnostics .dialog-scroll{padding:16px}#diagnostics-json{display:block;box-sizing:border-box;width:100%;height:min(55dvh,500px);margin-top:10px;resize:vertical;background:var(--ui-raised);color:var(--ui-text);border:1px solid var(--ui-line);font:12px/1.45 monospace}#diagnostics-open{display:inline-flex;align-items:center;justify-content:center}#diagnostics-open .icon{width:18px;height:18px}
+
+/* Catalog deletion shares administrator authorization; it never opens the viewer. */
+.catalog-row{position:relative}.catalog-row .catalog-delete{position:absolute;right:8px;top:8px;width:40px;height:40px;min-width:0;display:grid;place-items:center;padding:0;border:1px solid var(--ui-line);border-radius:10px;background:var(--ui-surface);color:var(--ui-text)}.catalog-row .catalog-delete[hidden]{display:none}.catalog-row:has(.catalog-delete:not([hidden])) .catalog-arrow{visibility:hidden}
+#delete-confirm-dialog{width:min(90vw,390px)}#delete-confirm-dialog .dialog-scroll{padding:20px}#delete-confirm-dialog .row{display:flex;gap:12px;justify-content:flex-end}#delete-confirm-name{overflow-wrap:anywhere;color:var(--ui-text)}

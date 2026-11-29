@@ -8,17 +8,20 @@ const nullableText = v => v === null || (typeof v === 'string' && v.trim().lengt
 const list = v => Array.isArray(v) && v.length <= 8 && v.every(s => typeof s === 'string' && s.trim().length > 0 && s.length <= 400 && !/[\u0000-\u001f]/.test(s));
 
 // No extraction from prose, guessed fields, coercion, or model-powered repair.
-// The sole recovery is removing one complete Markdown JSON fence.
+// Extra keys are removed; required fields and semantic checks are unchanged.
 export function parseIdentity(raw) {
   if (typeof raw !== 'string' || raw.length > 16000) return {valid:false, errors:['response_size_or_type'], identity:null, recovery:null};
   let text = raw.trim(), recovery = null;
   const fence = /^```(?:json)?\s*\n([\s\S]*?)\n```$/i.exec(text);
   if (fence) { text = fence[1].trim(); recovery = 'single_json_fence'; }
   let v;
-  try { v = JSON.parse(text); } catch { return {valid:false, errors:['invalid_json'], identity:null, recovery}; }
+  try { v = JSON.parse(text); } catch { return {valid:false, errors:['invalid_json'], identity:null, recovery,originalResponse:raw}; }
+  const originalResponse=raw,ignoredFields=[];
+  const pick=(value,allowed,prefix)=>{if(!plain(value))return value;return Object.fromEntries(Object.entries(value).filter(([k])=>{if(allowed.includes(k))return true;ignoredFields.push(prefix+k);return false;}));};
+  v=pick(v,keys,'');if(Array.isArray(v?.alternatives))v.alternatives=v.alternatives.map((a,i)=>pick(a,[...identityKeys,'reason'],`alternatives[${i}].`));
   const errors = [];
   if (!exactKeys(v, keys)) errors.push('exact_fields_required');
-  if (!plain(v)) return {valid:false, errors, identity:null, recovery};
+  if (!plain(v)) return {valid:false, errors, identity:null, recovery,originalResponse:raw};
   if (v.schemaVersion !== SCHEMA_VERSION) errors.push('schema_version');
   if (!STATUSES.includes(v.status)) errors.push('status');
   for (const key of identityKeys) if (!nullableText(v[key])) errors.push(key);
@@ -28,13 +31,17 @@ export function parseIdentity(raw) {
   if (v.status === 'identified' && (!v.manufacturer || !v.model || !v.visualEvidence?.length || v.alternatives?.length)) errors.push('identified_requires_model_evidence_no_alternatives');
   if (v.status === 'unknown' && identityKeys.some(k=>v[k] !== null)) errors.push('unknown_must_abstain');
   if (['unknown','partial'].includes(v.status) && v.alternatives?.length) errors.push('alternatives_require_ambiguous');
-  if (v.status === 'partial' && ['model','boardId','hardwareRevision'].some(k=>v[k]!==null)) errors.push('partial_must_abstain_from_model_and_revision');
-  if (v.status === 'partial' && !v.manufacturer && !v.family) errors.push('partial_requires_family_or_manufacturer');
+  // Partial fields are search candidates, never a confirmed catalogue identity.
+  // Keep the observed model/revision rather than discarding useful evidence.
+  if (v.status === 'partial' && (!v.manufacturer && !v.family && !v.model)) errors.push('partial_requires_identity_candidate');
+  if (v.status === 'partial' && !v.visualEvidence?.length) errors.push('partial_requires_visual_evidence');
   if (v.status === 'ambiguous' && (!Array.isArray(v.alternatives) || v.alternatives.length < 2)) errors.push('ambiguous_requires_alternatives');
-  if (errors.length) return {valid:false, errors, identity:null, recovery};
+  if (errors.length) return {valid:false, errors, identity:null, recovery,originalResponse:raw};
   for (const k of identityKeys) if (v[k] !== null) v[k] = v[k].trim();
   v.visualEvidence = v.visualEvidence.map(s=>s.trim()); v.limitations = v.limitations.map(s=>s.trim());
-  return {valid:true, errors:[], identity:v, recovery};
+  return {valid:true, errors:[], identity:v, recovery,originalResponse,ignoredFields,
+    candidateIdentity:v.status==='partial'?Object.fromEntries(identityKeys.map(k=>[k,v[k]])):null,
+    identityAssurance:v.status==='partial'?'unconfirmed_candidates':'status_dependent'};
 }
 
 // A schema accepted by Chrome's JSON constrained output. Runtime validation

@@ -1,0 +1,7 @@
+// Join nested native solids describing the same documented function. Never
+// merge adjacent repeated components or different classes merely by proximity.
+const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+export function containment(a,b){const volume=x=>x[1].reduce((v,n,i)=>v*Math.max(0,n-x[0][i]),1),small=Math.min(volume(a),volume(b));return small>0?a[0].reduce((v,n,i)=>v*Math.max(0,Math.min(a[1][i],b[1][i])-Math.max(n,b[0][i])),1)/small:0;}
+export function consolidate(prepared,rows){const used=new Set(),out=[];for(const row of rows){if(used.has(row.id))continue;const group=[row];used.add(row.id);
+ if(row.identityConfirmed&&row.geometryVerified&&row.documentVerified)for(const other of rows){if(used.has(other.id)||!other.identityConfirmed||!other.geometryVerified||!other.documentVerified)continue;const a=row.review,b=other.review,ba=prepared.bounds?.[row.id],bb=prepared.bounds?.[other.id];if(!ba||!bb||row.registrationView!==other.registrationView||norm(a.photoClass)!==norm(b.photoClass)||norm(a.quote)!==norm(b.quote)||!norm(a.photoClass))continue;if(a.level==='exact_part'||b.level==='exact_part')continue;if(containment(ba,bb)<.95)continue;group.push(other);used.add(other.id);}
+ out.push({...row,memberIds:group.map(r=>r.id),assemblyEvidence:group.length>1?{policy:'nested-native-solids/1',minimumContainment:.95,sharedVisualClass:row.review.photoClass,sharedLiteralQuote:row.review.quote,pairs:group.slice(1).map(r=>({a:row.id,b:r.id,containment:containment(prepared.bounds[row.id],prepared.bounds[r.id])}))}:null});}return out;}

@@ -1,0 +1,9 @@
+{
+  "version": "adaptive-education/1",
+  "minimumEducationalCards": 10,
+  "minimumRelevantCoverage": 0.10,
+  "maximumReferencePhotos": 3,
+  "maximumDocumentCharacters": 24000,
+  "workTimeoutMs": 360000,
+  "notes": "Coverage triggers additional evidence, never acceptance. The count target is capped by independently extracted relevant CAD groups. CAD designators and tiny passive meshes are not educational cards. Existing acceptance policies remain unchanged."
+}

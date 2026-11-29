@@ -5,3 +5,5 @@ Pillow==12.3.0
 cadquery-ocp==7.9.3.1.1
 # Document acquisition only; AGPL/commercial dependency, not covered by our MIT license.
 PyMuPDF==2.1
+# Optional multi-format archive inspection; requires system libarchive.
+libarchive-c==5.3

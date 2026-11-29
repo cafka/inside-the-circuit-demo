@@ -1,16 +1,26 @@
+import crypto from 'node:crypto';
+import {serverLog} from '../../src/diagnostics/server.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import {spawn} from 'node:child_process';
 import {hash,inspectGLB,bindComponents} from './glb.mjs';
 import {DIR,ROOT,STORE,profiles,boardDir,saveJSON,readBoard,classifyMaterials,materialPolicy} from './catalog.mjs';
-export const PIPELINE_VERSION='board-onboarding/1';
-export function subprocess(command,args,onLine=()=>{}) {
+import {acquireEnrichmentSources,enrichCAD,enrichmentPolicy} from './enrichment.mjs';
+import {completeDocumentedComponents} from './documented-components.mjs';
+import {semanticFallback} from './semantic-fallback.mjs';
+import {enrichEducationalCoverage} from './adaptive-education.mjs';
+export const PIPELINE_VERSION='board-onboarding/2';
+export function subprocess(command,args,onLine=()=>{},{timeoutMs=180000,onComplete=()=>{}}={}) {
   return new Promise((resolve,reject)=>{
-    const child=spawn(command,args,{cwd:ROOT,windowsHide:true,stdio:['ignore','pipe','pipe']});let output='',err='';
-    const timer=setTimeout(()=>{child.kill();reject(Error('conversion_timeout'));},180000);
-    child.stdout.on('data',b=>{output+=b;for(const l of b.toString().split('\n'))if(l.trim())onLine(l.trim());});child.stderr.on('data',b=>{err=(err+b).slice(-3000);});
-    child.on('error',e=>{clearTimeout(timer);reject(e);});child.on('close',code=>{clearTimeout(timer);code===0?resolve(output):reject(Error(`converter_failed_${code}: ${err.slice(-500)}`));});
+    const runtimeCommand=command==='python'&&process.env.ITC_PYTHON?process.env.ITC_PYTHON:command;
+    const commandId=crypto.randomUUID();serverLog('conversion','process_started',{commandId,command:runtimeCommand,args});
+    const child=spawn(runtimeCommand,args,{cwd:ROOT,windowsHide:true,stdio:['ignore','pipe','pipe']});let output='',err='',stderrTruncated=false,spawned=false,finished=false;const started=performance.now();
+    const receipt=(code,error=null,timedOut=false)=>{if(finished)return;finished=true;serverLog('conversion','process_finished',{commandId,command:runtimeCommand,args,spawned,exitCode:code,error,timedOut,ms:performance.now()-started});onComplete({command:runtimeCommand,args,spawned,exitCode:code,error,timedOut,ms:performance.now()-started,stdout:output.slice(-16384),stderr:err,stdoutTruncated:output.length>16384,stderrTruncated});};
+    child.on('spawn',()=>{spawned=true;});
+    const timer=setTimeout(()=>{child.kill();receipt(null,'conversion_timeout',true);reject(Error('conversion_timeout'));},timeoutMs);
+    child.stdout.on('data',b=>{serverLog('conversion','process_output',{commandId,stream:'stdout',text:b.toString()});output+=b;for(const l of b.toString().split('\n'))if(l.trim())onLine(l.trim());});child.stderr.on('data',b=>{serverLog('conversion','process_output',{commandId,stream:'stderr',text:b.toString()});stderrTruncated||=err.length+b.length>16384;err=(err+b).slice(-16384);});
+    child.on('error',e=>{clearTimeout(timer);receipt(null,e.message);reject(e);});child.on('close',code=>{clearTimeout(timer);receipt(code);code===0?resolve(output):reject(Error(`converter_failed_${code}: ${err.slice(-500)}`));});
   });
 }
 const sourcePolicy=JSON.parse(fs.readFileSync(path.join(DIR,'source-policy.json')));
@@ -24,10 +34,10 @@ export async function download(url,maxBytes=32*1024*1024,redirects=0) {
   const chunks=[];let count=0;for await(const b of response.body){count+=b.length;if(count>maxBytes){await response.body.cancel().catch(()=>{});throw Error('source_size_limit');}chunks.push(b);}
   return Buffer.concat(chunks);
 }
-export async function prepareBoard(profile,{onEvent=()=>{},manualFile=null}={}) {
-  const started=performance.now(),d=boardDir(profile.id),timings={},events=[],notes=[];
+export async function prepareBoard(profile,{onEvent=()=>{},manualFile=null,semanticFallbackAdapter=null,educationalAdapter=null,workDirectory=null}={}) {
+  const started=performance.now(),d=workDirectory||boardDir(profile.id),timings={},events=[],notes=[];
   fs.mkdirSync(d,{recursive:true});
-  const fingerprint=hash(JSON.stringify({profile,version:PIPELINE_VERSION,materialPolicy,manualHash:manualFile?hash(manualFile.bytes):null}));
+  const fingerprint=hash(JSON.stringify({profile,version:PIPELINE_VERSION,materialPolicy,enrichment:enrichmentPolicy.version,manualHash:manualFile?hash(manualFile.bytes):null}));
   const emit=(stage,status,detail)=>{const event={stage,status,detail,elapsedMs:performance.now()-started};events.push(event);onEvent(event);};
   if(fs.existsSync(path.join(d,'record.json'))){const saved=readBoard(profile.id);
     if(saved.fingerprint===fingerprint&&fs.existsSync(path.join(d,'model.glb'))&&hash(fs.readFileSync(path.join(d,'model.glb')))===saved.inventory.sourceHash){emit('cache','complete','Modelo y catálogo existentes verificados; sin descarga, conversión ni IA.');return{...saved,cacheHit:true,openPreparationMs:performance.now()-started};}
@@ -36,11 +46,11 @@ export async function prepareBoard(profile,{onEvent=()=>{},manualFile=null}={}) 
   async function stage(name,fn){emit(name,'running',null);const t=performance.now();const result=await fn();timings[name]=performance.now()-t;emit(name,'complete',null);return result;}
   try {
     const identity=await stage('identity',()=>({...profile.identity,basis:manualFile?'user_supplied_manual':'registered_name',probability:null}));
-    let source={...profile.source},conversion=null,bytes;
+    let source={...profile.source},conversion=null,bytes,sourcePage=null;
     await stage('source',async()=>{
       if(manualFile){source={...source,authority:'manual_unverified',inputSHA256:hash(manualFile.bytes)};fs.writeFileSync(path.join(d,manualFile.kind==='step'?'input.step':'model.glb'),manualFile.bytes);return;}
       if(profile.preparedAsset){const file=path.resolve(ROOT,profile.preparedAsset.path);bytes=fs.readFileSync(file);if(hash(bytes)!==profile.preparedAsset.sha256)throw Error('prepared_asset_hash_mismatch');fs.copyFileSync(file,path.join(d,'model.glb'));source.acquisition='reused_verified_existing_asset';return;}
-      const page=await download(source.pageUrl,6*1024*1024);const html=page.toString();
+      const page=await download(source.pageUrl,6*1024*1024);sourcePage=page;const html=page.toString();
       const links=[...html.matchAll(/(?:href|url)\s*[=:]\s*["']([^"']+\.(?:zip|step|stp)(?:\?[^"']*)?)["']/gi)].map(m=>new URL(m[1].replace(/&amp;/g,'&'),source.pageUrl).href);
       // The registered manufacturer/model mapping is reviewed data, not guessed from an archive filename.
       if(!links.includes(source.url)&&!html.includes(new URL(source.url).pathname))throw Error('official_cad_link_no_longer_present');
@@ -58,14 +68,20 @@ export async function prepareBoard(profile,{onEvent=()=>{},manualFile=null}={}) 
     });
     const inventory=await stage('inventory',()=>inspectGLB(fs.readFileSync(path.join(d,'model.glb'))));
     if(conversion&&inventory.triangles!==conversion.nativeTriangles)throw Error('export_triangle_loss');
-    const components=await stage('documentation',()=>bindComponents(inventory,profile.components||[]));
+    const reviewed=await stage('documentation',()=>bindComponents(inventory,profile.components||[]));
+    const acquired=manualFile?{resources:[],errors:['manual_source_authority_unverified']}:await stage('enrichment_sources',()=>acquireEnrichmentSources(d,profile,{pageBytes:sourcePage}));
+    const enriched=await stage('appearance',()=>enrichCAD(d,inventory,acquired.resources,{authority:source.authority,onEvent,baseSource:source,baseProvenance:profile.preparedAsset?.report?JSON.parse(fs.readFileSync(path.resolve(ROOT,profile.preparedAsset.report))):null}));
+    const binding=await stage('components',()=>completeDocumentedComponents(inventory,enriched,reviewed));
+    const components=binding.components;saveJSON(path.join(d,'binding-audit.json'),binding);
     const materials=profile.preparedAsset?.appearance?[]:classifyMaterials(inventory);
-    const record={schema:PIPELINE_VERSION,id:profile.id,identity,source,fingerprint,preparedAt:new Date().toISOString(),profileVersion:profile.profileVersion,
-      appearance:profile.preparedAsset?.appearance||'semantic-pbr',inventory,components,materials,conversion,
-      coverage:{boundComponents:components.filter(c=>c.bindingStatus==='bound').length,documentedComponents:components.filter(c=>c.bindingStatus==='bound'&&c.status==='documented').length,
+    let record={schema:PIPELINE_VERSION,id:profile.id,identity,source,fingerprint,preparedAt:new Date().toISOString(),profileVersion:profile.profileVersion,
+      appearance:profile.preparedAsset?.appearance||'semantic-pbr',inventory,components,materials,conversion,automaticSurfaces:enriched.surfaces,enrichment:{...enriched.audit,acquisition:acquired},
+      coverage:{boundComponents:components.filter(c=>c.bindingStatus==='bound').length,documentedComponents:components.filter(c=>c.bindingStatus==='bound'&&c.status==='documented').length,educationalCards:binding.generatedCards,
         meshNodes:inventory.meshes,unassignedMeshNodes:inventory.nodes.filter(n=>n.mesh!==null&&!components.some(c=>c.nodeIndices.includes(n.index))).length,
         materialProvisional:materials.filter(m=>m.status==='provisional').length,materialUnknown:materials.filter(m=>m.status==='unknown').length},
       limitations:[...(profile.limitations||[]),...notes],cloud:{requests:0,costUSD:0},timingsMs:timings,events};
+    record=await enrichEducationalCoverage(record,{directory:d,adapter:educationalAdapter,onEvent:e=>{events.push(e);onEvent(e);}});
+    if(semanticFallbackAdapter?.enabled)record=await stage('semantic_fallback',()=>semanticFallback(record,semanticFallbackAdapter));
     await stage('store',()=>{fs.writeFileSync(path.join(d,'model.glb.gz'),zlib.gzipSync(fs.readFileSync(path.join(d,'model.glb')),{level:9}));});
     record.totalMs=performance.now()-started;saveJSON(path.join(d,'record.json'),record);return record;
   }catch(error){saveJSON(path.join(d,'failure.json'),{error:error.message,events,timings,totalMs:performance.now()-started});throw error;}

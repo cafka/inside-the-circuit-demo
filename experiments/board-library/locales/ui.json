@@ -272,8 +272,8 @@
     "en": "Identify from a photo"
   },
   "ui.the_photo_stays_in_memory_only_cloud_sends_it_to_the_provider_whe": {
-    "es": "Al cargar la foto comienza la identificación. Se usa el modelo visual local disponible o Cloud si ya está configurado y autorizado. Solo Cloud envía la foto al proveedor; no se guarda en el catálogo.",
-    "en": "Uploading the photo starts identification. The available local vision model is used, or Cloud when already configured and authorized. Only Cloud sends the photo to the provider; it is not saved in the catalogue."
+    "es": "La foto se analiza localmente cuando hay un modelo compatible. Cloud requiere consentimiento. En pruebas privadas, la foto y sus resultados se guardan en el catálogo aislado.",
+    "en": "The photo is analysed locally when a compatible model is available. Cloud requires consent. In private testing, the photo and results are stored in the isolated catalogue."
   },
   "ui.photo": {
     "es": "Fotografía",
@@ -300,8 +300,8 @@
     "en": "Paste your existing local configuration"
   },
   "ui.authorize_one_cloud_call_for_this_photo": {
-    "es": "Autorizar una llamada Cloud para esta foto",
-    "en": "Authorize one Cloud call for this photo"
+    "es": "Permito enviar esta foto y las fuentes necesarias a Gemini Cloud para identificar y preparar la placa si hace falta.",
+    "en": "I allow sending this photo and necessary sources to Gemini Cloud to identify and prepare the board when needed."
   },
   "ui.identify_photo": {
     "es": "Identificar foto",

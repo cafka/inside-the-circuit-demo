@@ -24,6 +24,7 @@ from OCP.Message import Message_ProgressRange
 
 p=argparse.ArgumentParser()
 p.add_argument('source');p.add_argument('output');p.add_argument('--sha256',required=True)
+p.add_argument('--format',choices=['step','iges'],default='step')
 p.add_argument('--allow-incomplete-preview',action='store_true',help='Export surviving CAD faces with an explicit incomplete report; never repair or fill missing faces.')
 a=p.parse_args();source=Path(a.source);output=Path(a.output)
 assert hashlib.sha256(source.read_bytes()).hexdigest()==a.sha256,'source_hash_mismatch'
@@ -33,10 +34,14 @@ def stage(name):
     now=time.perf_counter();timings[name]=(now-last)*1000;last=now
     print(json.dumps({'stage':name,'elapsedMs':(now-start)*1000}),flush=True)
 doc=TDocStd_Document(TCollection_ExtendedString('BinXCAF'))
-reader=STEPCAFControl_Reader();reader.SetColorMode(True);reader.SetNameMode(True)
-assert reader.ReadFile(str(source))==IFSelect_RetDone,'step_read_failure'
+if a.format=='iges':
+    from OCP.IGESCAFControl import IGESCAFControl_Reader
+    reader=IGESCAFControl_Reader()
+else:reader=STEPCAFControl_Reader()
+reader.SetColorMode(True);reader.SetNameMode(True)
+assert reader.ReadFile(str(source))==IFSelect_RetDone,a.format+'_read_failure'
 stage('read')
-assert reader.Transfer(doc),'step_transfer_failure'
+assert reader.Transfer(doc),a.format+'_transfer_failure'
 stage('transfer')
 shape_tool=XCAFDoc_DocumentTool.ShapeTool_s(doc.Main());roots=TDF_LabelSequence();shape_tool.GetFreeShapes(roots)
 from cad_face_diagnostics import inspect_face, classify_face
@@ -70,7 +75,7 @@ c=writer.ChangeCoordinateSystemConverter();c.SetInputLengthUnit(.001);c.SetOutpu
 c.SetInputCoordinateSystem(RWMesh_CoordinateSystem_Zup);c.SetOutputCoordinateSystem(RWMesh_CoordinateSystem_Yup)
 assert writer.Perform(doc,TColStd_IndexedDataMapOfStringString(),Message_ProgressRange()),'export_failure'
 stage('export')
-report={'converter':'OpenCascade 7.9.3 / cadquery-ocp 7.9.3.1.1','sourceSHA256':a.sha256,
+report={'converter':'OpenCascade 7.9.3 / cadquery-ocp 7.9.3.1.1','format':a.format,'sourceSHA256':a.sha256,
  'parameters':{'linearDeflectionMm':.05,'angularDeflectionRad':.3,'outputUnits':'meters','up':'Y'},
  'cadFaces':faces,'missingFaces':missing,'missingDetails':missing_details,'geometryComplete':missing==0,'justifiedDegenerateFaces':missing-unresolved,'unresolvedMissingFaces':unresolved,
  'status':'complete' if missing==0 else 'renderable_with_degenerate_source_faces' if unresolved==0 else 'incomplete_cad_preview','repairsPerformed':False,

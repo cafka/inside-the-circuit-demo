@@ -1,8 +1,9 @@
 {
-  "version": "public-board-discovery/1",
-  "searchProvider": "github-public-repository-readmes",
+  "version": "public-board-discovery/5",
+  "searchProvider": "public_bing_rss_then_GitHub_README_then_hybrid_URL_leads",
   "maxRepositories": 8,
-  "maxCandidatePages": 4,
+  "maxCandidatePages": 12,
+  "maxLinkedIdentityPages": 4,
   "maxDocumentPages": 6,
   "maxRepositoryTrees": 4,
   "maxAssets": 24,
@@ -12,5 +13,6 @@
   "requestTimeoutMs": 20000,
   "maxRunMs": 240000,
   "minimumNameCoverage": 0.7,
-  "note": "No manufacturer/model registry. Public HTTPS only. No cloud inference, billing, credentials, automatic translation, geometry synthesis or automatic license grant. Search coverage is limited to public repository READMEs."
+  "note": "Public RSS search and observed related links precede optional hybrid URL leads. Challenges are recorded, not bypassed. HTTP limits bound resource use, not model calls. All sources are fetched and verified independently.",
+  "webResultsPerQuery": 8
 }

@@ -23,6 +23,6 @@ export function tapTracker({distance=7,duration=700}={}){
 // Reversible light on the exact selected materials. Preserve custom CAD shaders.
 export function illuminateSelection(meshes){
  const saved=meshes.map(mesh=>({mesh,material:mesh.material}));
- for(const {mesh,material}of saved){const clone=source=>{const m=source.clone();m.onBeforeCompile=source.onBeforeCompile;m.customProgramCacheKey=source.customProgramCacheKey;if(m.emissive){m.emissive.setRGB(1,.68,.06);m.emissiveIntensity=.18;}return m;};mesh.material=Array.isArray(material)?material.map(clone):clone(material);}
+ for(const {mesh,material}of saved){const clone=source=>{const m=source.clone();m.onBeforeCompile=source.onBeforeCompile;m.customProgramCacheKey=source.customProgramCacheKey;if(m.emissive){m.emissive.setRGB(1,.43,.055);m.emissiveIntensity=.18;}return m;};mesh.material=Array.isArray(material)?material.map(clone):clone(material);}
  return {count:saved.length,restore(){for(const {mesh,material}of saved){for(const m of Array.isArray(mesh.material)?mesh.material:[mesh.material])m.dispose();mesh.material=material;}}};
 }
