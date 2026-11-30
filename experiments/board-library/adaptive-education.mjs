@@ -13,20 +13,20 @@ export function coverageDecision(record,groups={},rules=policy){
  const covered=all.filter(ids=>ids.some(id=>known.has(id))).length;
  const relevant=all.length||null,target=relevant===null?rules.minimumEducationalCards:Math.min(rules.minimumEducationalCards,relevant);
  const ratio=relevant?covered/relevant:null;
- return {educationalCards:cards.length,relevantEducationalCards:relevantCards,relevantGroups:relevant,coveredGroups:covered,coverage:ratio,target,
+ return {educationalCards:cards.length,documentedEducationWithoutGeometry:(record.components||[]).filter(c=>c.bindingStatus!=='bound'&&componentAvailability(c).kind==='educational').length,relevantEducationalCards:relevantCards,relevantGroups:relevant,coveredGroups:covered,coverage:ratio,target,
   additionalEvidenceNeeded:(relevantCards??cards.length)<target||(ratio!==null&&ratio<=rules.minimumRelevantCoverage),
   denominatorBasis:relevant?'native_hierarchy_relative_extent_excludes_tiny_meshes':'unknown_not_all_CAD_associations'};
 }
 
 // One shared additive step for name, photo->name, registered and manual CAD routes.
 // A saved catalogue is never refreshed implicitly. Call this only on a new record.
-export async function enrichEducationalCoverage(record,{directory,adapter,onEvent=()=>{},rules=policy}={}){
+export async function enrichEducationalCoverage(record,{directory,adapter,onEvent=()=>{},onCheckpoint=async()=>{},rules=policy}={}){
  const out=structuredClone(record),start=performance.now();
  const audit=out.adaptiveEducation={policy:rules.version,status:'pending',before:coverageDecision(record,{},rules),attempts:[],preservedComponents:record.components?.length||0};
  const emit=(stage,status,detail,extra={})=>onEvent({stage,status,detail,elapsedMs:performance.now()-start,algorithm:stage,...extra});
- const finish=()=>{audit.elapsedMs=performance.now()-start;audit.after=coverageDecision(out,audit.groups||{},rules);delete audit.groups;
+ const finish=async()=>{adapter?.releaseEducationPlan?.();audit.elapsedMs=performance.now()-start;audit.after=coverageDecision(out,audit.groups||{},rules);delete audit.groups;
   if(directory){fs.mkdirSync(path.join(directory,'adaptive-education'),{recursive:true});fs.writeFileSync(path.join(directory,'adaptive-education','audit.json'),JSON.stringify(audit,null,2));}
-  emit('adaptive_education',audit.status,audit.reason||null,{added:audit.added||0});return out;};
+  await onCheckpoint(out);emit('adaptive_education',audit.status,audit.reason||null,{added:audit.added||0});return out;};
  emit('coverage','running');
  if(!record.inventory?.meshes||record.modelAvailable===false){audit.reason='requires_3d_asset';return finish();}
  if(record.reconstruction){audit.status='preserved';audit.reason='photo_reconstruction_retained_not_native_CAD';return finish();}
@@ -40,8 +40,8 @@ export async function enrichEducationalCoverage(record,{directory,adapter,onEven
   emit('coverage','complete',null,{...audit.before});
   if(!audit.before.additionalEvidenceNeeded){audit.status='not_needed';return finish();}
   if(!adapter.consent&&!adapter.localEnabled){audit.reason=adapter.blockedReason||'consent_required';return finish();}
-  if(adapter.educateVerified){audit.technical=await adapter.educateVerified(out,prepared,emit);audit.enrichedTechnical=audit.technical.accepted.length;}
-  const afterTechnical=coverageDecision(out,prepared.groups,rules);
+  if(adapter.educateVerified){audit.technical=await adapter.educateVerified(out,prepared,emit,async()=>{out.coverage.educationalCards=coverageDecision(out,prepared.groups,rules).educationalCards;await onCheckpoint(out);});audit.enrichedTechnical=audit.technical.accepted.length;}
+  await onCheckpoint(out);const afterTechnical=coverageDecision(out,prepared.groups,rules);
   if(!afterTechnical.additionalEvidenceNeeded){audit.status='partial';audit.reason='verified_electrical_lessons_pending_review';out.coverage.educationalCards=afterTechnical.educationalCards;const usage=adapter.metrics?.();if(usage)out.cloud={...out.cloud,adaptive:usage,requests:(out.cloud?.requests||0)+(usage.newRequests||0),costUSD:null};return finish();}
   const protectedKeys=['inventory','materials','appearance','automaticSurfaces','enrichment','conversion','reconstruction','source','identity'];
   const invariants=hash(JSON.stringify(protectedKeys.map(k=>record[k])));

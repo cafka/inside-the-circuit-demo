@@ -214,7 +214,6 @@ body[data-screen=explorer] .explorer-brand .brand{align-self:center;margin:0;whi
 #details-dialog .dialog-header .eyebrow,.advanced-tools-heading .subtle{color:var(--ui-muted)}
 #details-dialog .dialog-header>div{min-width:0;overflow-wrap:anywhere}
 #details-dialog .dialog-header .icon-button{flex-shrink:0}
-body[data-screen=camera] #preparation-status{display:none!important}
 #camera-action-bar{box-sizing:border-box;overflow:hidden;padding:10px 12px;gap:6px;max-height:min(52dvh,calc(100dvh - 110px))}
 .photo-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0;font-size:13px}
 #photo-panel-toggle{background:transparent;color:var(--ui-accent);padding:6px 8px;flex-shrink:0}
@@ -236,3 +235,174 @@ body[data-screen=camera] #preparation-status{display:none!important}
  #camera-action-bar .consent-buttons button,#camera-action-bar #photo-actions button{flex:1 1 100px;padding:8px}
 }
 @media(min-width:900px){#camera-action-bar{max-height:calc(100dvh - 130px)}}
+
+/* Header spans the viewport even while the processing dock narrows the photo. */
+.camera-top{position:fixed;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));width:auto;max-width:none;box-sizing:border-box}
+.app-bar{width:100%;max-width:none;box-sizing:border-box}
+#deletion-notice{position:fixed;z-index:40;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);max-width:calc(100vw - 32px);box-sizing:border-box;padding:12px 18px;border-radius:14px;border:1px solid var(--ui-line);background:var(--ui-surface);color:var(--ui-text);box-shadow:0 4px 20px #0003;pointer-events:none}
+#deletion-notice[hidden]{display:none}
+
+/* Comfortable full-width header; processing keeps its existing side dock. */
+.camera-top{padding:10px 12px;min-height:72px;align-items:center}
+.camera-top .camera-label b{font-size:19px;line-height:1.3}
+.camera-top .camera-label span{font-size:14px;line-height:1.4}
+.camera-top .icon-button{min-width:42px;min-height:44px}
+.photo-panel-heading strong{font-size:19px;line-height:1.35;overflow-wrap:anywhere}
+#camera-action-bar #photo-identity{font-size:17px;line-height:1.4;font-weight:700}
+#camera-action-bar[data-state=processing] .photo-panel-heading strong::before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;border:2px solid var(--ui-line);border-top-color:var(--ui-accent);border-radius:50%;animation:spin 1s linear infinite}
+.waiting-facts{padding:10px 12px!important;border:1px solid var(--ui-line);border-radius:12px;background:var(--ui-control);color:var(--ui-text);font-size:13px;line-height:1.5}
+.waiting-facts strong{color:var(--ui-accent);font-size:14px}
+.waiting-facts p{margin:5px 0 0;white-space:normal}
+.waiting-facts[hidden]{display:none}
+@media(max-width:700px){.camera-top{padding:9px 10px;min-height:114px;gap:6px}.camera-top .camera-label span{font-size:13px}.camera-upload{top:142px}}
+@media(prefers-reduced-motion:reduce){#camera-action-bar[data-state=processing] .photo-panel-heading strong::before{animation:none}}
+
+/* Desktop processing overlay; mobile keeps its existing bottom/minimized panel. */
+@media(min-width:900px){
+ .camera-top{min-height:86px;padding:14px 16px}
+ #camera-stage:has(#camera-action-bar:not([hidden])){width:100%}
+ #camera-action-bar{position:absolute;left:50%;right:auto;top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(620px,calc(100% - 48px));max-height:calc(100% - 180px);padding:18px 20px;gap:10px;background:rgba(34,50,70,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+ [data-theme=light] #camera-action-bar{background:rgba(248,250,255,.78)}
+ #camera-action-bar.minimized{top:auto;bottom:20px;transform:translateX(-50%);width:auto;min-width:320px;max-height:none}
+ #camera-action-bar #photo-panel-content{gap:9px;font-size:15px}
+}
+
+/* Processing only: larger desktop typography, mobile layout left intact. */
+.waiting-facts strong{color:#ffad5c}
+[data-theme=light] .waiting-facts strong{color:#a94900}
+@media(min-width:900px){
+ #camera-action-bar{width:min(960px,calc(100% - 64px));padding:26px 32px;gap:16px;background:rgba(34,50,70,.66)}
+ [data-theme=light] #camera-action-bar{background:rgba(248,250,255,.66)}
+ #camera-action-bar #photo-panel-content{gap:12px;font-size:18px;line-height:1.6}
+ #camera-action-bar .photo-panel-heading strong{font-size:25px;line-height:1.35}
+ #camera-action-bar #photo-identity{font-size:22px;line-height:1.5}
+ #camera-action-bar #capture-status,#camera-action-bar #photo-elapsed{font-size:19px;line-height:1.6}
+ #camera-action-bar .waiting-facts{font-size:18px;line-height:1.65;padding:16px 18px!important}
+ #camera-action-bar .waiting-facts strong{font-size:20px}
+ #camera-action-bar.minimized{width:auto;padding:12px 18px}
+}
+
+/* One nonmodal generation panel, independent from the selected board or screen. */
+#job-progress-dock{position:fixed;z-index:22;right:12px;bottom:92px;width:min(430px,calc(100vw - 24px));max-height:calc(100dvh - 190px);box-sizing:border-box;overflow:auto;overscroll-behavior:contain;padding:16px;border:1px solid var(--ui-line);border-radius:20px;background:rgba(34,50,70,.75);color:var(--ui-text);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 12px 32px #0003}
+[data-theme=light] #job-progress-dock{background:rgba(248,250,255,.75)}
+#job-progress-dock h3{margin:4px 44px 10px 0}#minimize-job-progress{float:right;min-width:38px;min-height:38px;font-size:24px;line-height:1}
+#job-progress-dock progress{width:100%}#job-progress-dock :is(p,li,code){overflow-wrap:anywhere}#job-progress-dock #stages small{display:block}
+#job-progress-dock .waiting-facts{margin-top:14px}#operation-elapsed{font-variant-numeric:tabular-nums;color:var(--ui-muted)}
+.operation-badge{border:1px solid var(--ui-line);background:var(--ui-surface);color:var(--ui-accent);padding:8px 12px;border-radius:12px;white-space:normal}.operation-badge small{display:block;color:var(--ui-muted);font-variant-numeric:tabular-nums}
+#catalog-operations{display:grid;gap:8px;margin-block:8px}.catalog-row:has(.operation-badge){flex-wrap:wrap}.catalog-row>.operation-badge{margin:0 0 6px 44px}
+#photo-panel-toggle{font-size:22px;line-height:1;min-width:36px}#saved-photo-choice{color:var(--ui-muted)}
+#saved-version-comparison p{overflow-wrap:anywhere;font-size:13px;line-height:1.5}
+/* Existing mobile typography and framing are intentionally unchanged. */
+@media(min-width:900px){
+ .home-brand{font-size:21px}.home-copy h1{font-size:clamp(46px,5.1vw,68px)}.home-copy .eyebrow{font-size:13px}.home-copy>p:last-child{font-size:19px;line-height:1.55}
+ .home-action b{font-size:22px}.home-action small{font-size:15px}.home-action{min-height:84px}.home-footer{font-size:14px;line-height:1.5}.home-footer .google-credit{font-size:14px}
+ .app-bar button,.camera-top button,.library-header button,.language-control button,#language-control button{font-size:16px}.app-bar .icon,.camera-top .icon,.library-header .icon,#language-control .icon{width:23px;height:23px}
+ .app-bar .icon-button,.camera-top .icon-button,.library-header .icon-button{min-width:42px;min-height:42px}.camera-label b{font-size:21px}.camera-label span{font-size:16px}
+ .board-heading h1{font-size:28px}.board-heading .eyebrow{font-size:12px}#viewer-message{font-size:14px}.model-secondary,.board-heading .subtle{font-size:16px}
+ #camera-action-bar{left:auto;right:20px;top:110px;bottom:auto;transform:none;width:min(460px,42vw);max-height:calc(100dvh - 155px);padding:20px;gap:10px;background:rgba(34,50,70,.60)}
+ [data-theme=light] #camera-action-bar{background:rgba(248,250,255,.70)}
+ #camera-action-bar.minimized{left:auto;right:20px;top:auto;bottom:20px;transform:none;min-width:240px;width:auto}
+ #camera-action-bar #photo-panel-content{gap:10px;font-size:18px;line-height:1.5}#photo-consent .check,#photo-consent .subtle,#photo-consent button{font-size:17px;line-height:1.45}
+ #open-capture-model,#regenerate-capture{font-size:18px;line-height:1.4;padding:11px 14px}#saved-photo-choice{font-size:17px}
+ #job-progress-dock{right:20px;top:110px;bottom:auto;width:min(460px,42vw);max-height:calc(100dvh - 200px);font-size:17px;line-height:1.5;background:rgba(34,50,70,.60);padding:20px}
+ [data-theme=light] #job-progress-dock{background:rgba(248,250,255,.70)}#job-progress-dock h3{font-size:23px}#job-progress-dock .subtle,#job-progress-dock .waiting-facts{font-size:16px}
+ #preparation-status{font-size:16px;max-width:calc(100vw - 40px);flex-wrap:wrap;gap:10px}#preparation-status .text-button{font-size:17px;white-space:normal}
+ #card.component-card{max-width:480px;background:rgba(22,36,54,.40)}[data-theme=light] #card.component-card{background:rgba(242,247,255,.72)}
+ .component-card .card-header h2{font-size:25px;line-height:1.3}.component-card .card-scroll>p,.component-card #facts{font-size:17px;line-height:1.6}
+ .component-card .subtle,.component-card #sources a,.component-card button,.component-card #component-reference{font-size:16px;line-height:1.45}.component-card .card-actions .icon-button{width:40px;min-height:40px}
+}
+
+/* Delivery refinements: desktop only. The mobile rules above are unchanged. */
+@media(min-width:900px){
+ body{--processing-width:clamp(350px,30vw,640px)}
+ .explorer-brand .brand,.home-brand{font-size:24px}.camera-label b,.library-header strong{font-size:25px}.camera-label span{font-size:18px;line-height:1.45}
+ .board-heading h1{font-size:32px}.board-heading .eyebrow{font-size:14px}.app-bar .brand span{font-size:24px}
+ .app-bar button,.camera-top button,.library-header button,.explore-options button{font-size:18px;min-height:46px}.explore-options button{padding:18px;gap:14px}
+ .app-bar .icon,.camera-top .icon,.library-header .icon,.explore-options .icon{width:26px;height:26px}
+ #camera-empty h2{font-size:30px}#camera-empty p{font-size:18px;line-height:1.5}#camera-empty button{font-size:18px;padding:12px 24px;min-width:240px;max-width:90%}
+ #camera-empty>#camera-upload{position:static;transform:none;align-self:center;margin-top:12px}
+ .capture-controls .camera-secondary{font-size:18px;min-height:54px;padding:10px 20px}.capture-controls .icon{width:26px;height:26px}
+ #camera-action-bar{position:fixed;right:20px;top:110px;width:var(--processing-width);max-height:calc(100dvh - 210px)}
+ #job-progress-dock{width:var(--processing-width);height:calc(100dvh - 210px);max-height:calc(100dvh - 210px);overflow:hidden;box-sizing:border-box;padding:18px 20px;font-size:16px}
+ #job-progress-dock #preparation-panel{display:flex;flex-direction:column;height:100%;min-height:0;gap:8px}
+ #job-progress-dock #preparation-panel[hidden]{display:none}
+ #job-progress-dock h3{font-size:25px;margin:0 40px 0 0;line-height:1.3}
+ #job-progress-dock #preparation-panel>p{margin:0;flex:none;line-height:1.4}#job-progress-dock progress{flex:none;min-height:8px}
+ #minimize-job-progress{position:absolute;right:14px;top:14px;float:none}
+ #job-progress-dock #preparation-panel>details{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden;margin:0}
+ #job-progress-dock details>summary{flex:none;padding:5px 0;font-size:16px}
+ #job-progress-dock #stages{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;overflow-anchor:none;margin:6px 0 0;padding:0 12px 0 22px;font-size:16px;line-height:1.5}
+ #job-progress-dock details:not([open]) #stages{display:none}
+ #job-progress-dock #stages li{margin-bottom:16px;overflow-wrap:break-word}#stages .stage-status{display:block;color:var(--ui-accent);font-size:15px}
+ #job-progress-dock #stages p{margin:5px 0;font-size:16px;line-height:1.5}#stages .stage-engine{display:block;padding-top:4px;color:var(--ui-muted);font-size:15px}
+ #job-progress-dock .waiting-facts{flex:none;margin:4px 0 0;padding:10px 12px;font-size:16px;line-height:1.4}#job-progress-dock .waiting-facts strong{color:#ffad5c}[data-theme=light] #job-progress-dock .waiting-facts strong{color:#a94900}
+ body:has(#job-progress-dock:not([hidden])) #stage{width:calc(100% - var(--processing-width) - 40px)}
+ body:has(#job-progress-dock:not([hidden])) #camera-stage,
+ body:has(#camera-action-bar:not([hidden]):not(.minimized)) #camera-stage{width:calc(100% - var(--processing-width) - 40px)}
+ body:has(#job-progress-dock:not([hidden])) #camera-action-bar{visibility:hidden}
+ #preparation-status{position:fixed;top:auto;bottom:14px;left:20px;right:20px;transform:none;max-width:none;z-index:24;min-height:50px;box-sizing:border-box;font-size:17px}
+}
+
+@media(min-width:900px){
+ body[data-screen=camera] #preparation-status:not([hidden]){bottom:14px}
+ body:has(#preparation-status:not([hidden])) .capture-controls{bottom:88px}
+ body:has(#job-progress-dock:not([hidden])) #camera-action-bar.minimized{visibility:hidden}
+}
+
+@media(min-width:900px){
+ #job-progress-dock #preparation-panel>details::details-content{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+ #job-progress-dock #preparation-panel>details:not([open])::details-content{display:none}
+}
+
+/* Stable processing controls; optional facts occupy their own scrollable area. */
+#cancel-processing{align-self:flex-start;flex:none;min-height:40px;margin:0}
+.waiting-facts{position:static!important;flex:none;max-width:100%;box-sizing:border-box;overflow:hidden}
+.waiting-facts>p{max-height:7.5em;overflow-y:auto;overscroll-behavior:contain;padding-right:6px}
+@media(max-width:899px){#job-progress-dock #preparation-panel{max-height:calc(100dvh - 190px);overflow-y:auto;overscroll-behavior:contain}#cancel-processing{position:sticky;top:0;background:var(--ui-control);color:var(--ui-text);z-index:1}}
+
+/* Consolidate the reviewed 4defec3 upload placement at every viewport width. */
+#camera-empty>#camera-upload{position:static;transform:none;align-self:center;margin-top:12px}
+/* Keep 7704972's shared explanation separate from selectable physical instances. */
+.component-explanation-group{border:1px solid var(--ui-line);border-radius:12px;padding:10px 12px;color:var(--ui-text)}
+.component-explanation-group>summary{cursor:pointer;font-size:16px;line-height:1.5}
+#component-list .component-explanation-group button{width:100%;margin-top:8px}
+/* ad90e61's centered, readable facts, outside 4defec3's scrolling stage details. */
+@media(min-width:900px){
+ body>.waiting-facts{position:fixed!important;z-index:21;left:calc((100% - var(--processing-width) - 40px)/2);top:50%;transform:translate(-50%,-50%);width:min(620px,calc(100% - var(--processing-width) - 80px));max-height:calc(100dvh - 240px);padding:16px 18px!important;font-size:18px;line-height:1.65;overflow:auto;box-sizing:border-box}
+ body>.waiting-facts strong{font-size:20px}body>.waiting-facts>p{max-height:none;overflow:visible}
+ body:has(#job-progress-dock[hidden])>.waiting-facts[data-facts-for=job],
+ body:has(#job-progress-dock[hidden]):has(#camera-action-bar.minimized)>.waiting-facts[data-facts-for=photo],
+ body[data-screen=explorer]>.waiting-facts,body[data-screen=library]>.waiting-facts{display:none}
+}
+
+/* Dedicated action slots keep progress controls stationary as stage text changes. */
+:root{--bottom-status-height:72px}
+#preparation-status{position:fixed;inset:auto 20px 14px;transform:none;max-width:none;height:var(--bottom-status-height);min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(390px,44%);gap:16px;padding:10px 16px;box-sizing:border-box;white-space:normal;z-index:24}
+#preparation-status[hidden]{display:none!important}
+.preparation-message{display:flex;align-items:center;gap:10px;min-width:0;height:100%}
+#preparation-current{min-width:0;max-height:3em;overflow:auto;line-height:1.5;overflow-wrap:anywhere}
+.preparation-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch;height:100%}
+.preparation-actions>div{min-width:0;display:flex;align-items:stretch;justify-content:center}
+#preparation-status .text-button{width:100%;margin:0;padding:4px 8px;font-size:16px;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
+.photo-panel-heading{flex-wrap:wrap}.photo-panel-heading strong{flex:1;min-width:0}
+#cancel-photo-processing{flex:0 0 auto;min-height:36px}
+body:has(#preparation-status:not([hidden])) #job-progress-dock{bottom:calc(var(--bottom-status-height) + 28px)}
+body:has(#preparation-status:not([hidden])) .capture-controls,body:has(#preparation-status:not([hidden])) .view-controls{bottom:calc(var(--bottom-status-height) + 28px)}
+@media(max-width:899px){
+ :root{--bottom-status-height:120px}
+ #preparation-status{inset:auto 8px max(8px,env(safe-area-inset-bottom));grid-template-columns:minmax(0,1fr);grid-template-rows:44px 48px;gap:8px;padding:8px 10px;font-size:13px;border-radius:16px}
+ #preparation-status .text-button{font-size:14px;padding:4px}
+ body:has(#preparation-status:not([hidden])) #camera-action-bar{bottom:calc(var(--bottom-status-height) + 20px + env(safe-area-inset-bottom));max-height:calc(100dvh - var(--bottom-status-height) - 180px)}
+ body:has(#preparation-status:not([hidden])) #job-progress-dock #preparation-panel{max-height:calc(100dvh - var(--bottom-status-height) - 170px)}
+}
+
+/* Final cascade: retain the reviewed upload order and readable technical groups. */
+#camera-empty{display:flex;flex-direction:column;align-items:center}
+#camera-empty[hidden]{display:none}
+#camera-empty>#camera-upload{position:static;inset:auto;display:block;margin:12px auto 0;transform:none}
+:is(#component-list,#technical-component-list) .component-explanation-group button{width:100%;margin-top:8px;text-align:start;white-space:normal}
+@media(min-width:900px){
+ #technical-component-list button,#component-list button,.component-explanation-group>summary{font-size:17px;line-height:1.5}
+ body:has(#job-progress-dock[hidden]):has(#camera-action-bar[hidden])>.waiting-facts[data-facts-for=photo]{display:none}
+ body:has(#preparation-status:not([hidden])) #camera-action-bar.minimized{bottom:calc(var(--bottom-status-height) + 28px)}
+}

@@ -11,13 +11,14 @@ const words=s=>normalizeName(s).split(' ').filter(Boolean);
 export const identityWords=s=>words(String(s||'').replace(/\b(?:revision|rev|r)\s*[.-]?\s*(\d+(?:\.\d+)*)\b/gi,' revision$1 '));
 export const compatibleProductHeading=(name,heading)=>{const requested=new Set(identityWords(name)),actual=identityWords(heading.replace(/\s+(?:data\s*sheet|technical specifications|technical reference)\s*$/i,''));return actual.length>=2&&actual.every(w=>requested.has(w));};
 export function documentedIdentityMatch(name,heading,context){
- const requested=identityWords(name),actual=identityWords(heading),missing=requested.filter(w=>!actual.includes(w)),contextTokens=new Set(identityWords(context));
+ const requested=identityWords(name),actual=identityWords(heading.replace(/\s+(?:data\s*sheet|technical specifications|technical reference)\s*$/i,'')),start=requested.indexOf(actual[0]),missing=requested.slice(0,start),contextTokens=new Set(identityWords(context));
  // Omitted manufacturer words must occur in the retrieved page/host. Missing
  // model/revision tokens containing digits can never be excused by footer text.
- return compatibleProductHeading(name,heading)&&missing.every(w=>!/[0-9]/.test(w)&&contextTokens.has(w));
+ return start>=0&&start+actual.length===requested.length&&actual.every((w,i)=>w===requested[start+i])&&compatibleProductHeading(name,heading)&&missing.every(w=>!/[0-9]/.test(w)&&contextTokens.has(w));
 }
 export const coverage=(name,text)=>{const tokens=words(name),hay=new Set(words(text));return tokens.filter(t=>hay.has(t)).length/tokens.length;};
 export function matchedModel(name,heading){
+  if(compatibleProductHeading(name,heading))return heading.replace(/\s+(?:data\s*sheet|technical specifications|technical reference)\s*$/i,'').trim();
   const tokens=name.trim().split(/\s+/),h=' '+normalizeName(heading)+' ';
   for(let length=tokens.length;length>=2;length--)for(let start=0;start<=tokens.length-length;start++){
     const phrase=tokens.slice(start,start+length).join(' ');if(h.includes(' '+normalizeName(phrase)+' '))return phrase;
@@ -39,12 +40,40 @@ export function mergeResourceEvidence(a,b){
  return {...a,...preferred,productScoped:!!(a.productScoped||b.productScoped),license:licenses.find(l=>l?.id)||preferred.license,licenses,provenance:{...preferred.provenance,origins},archiveLicenses:uniqueEvidence([...(a.archiveLicenses||[]),...(b.archiveLicenses||[])])};
 }
 function canonicalURL(html,base){for(const m of html.matchAll(/<link\b[^>]*>/gi)){if(!/\brel=["'][^"']*\bcanonical\b/i.test(m[0]))continue;try{return new URL(decode(m[0].match(/\bhref=["']([^"']+)/i)?.[1]||''),base).href;}catch{}}return null;}
-function pageAliases(html,name){return structuredData(html).filter(p=>[p['@type']].flat().includes('Product')&&compatibleProductHeading(name,p.name||'')).flatMap(p=>['name','alternateName','sku','mpn','productID'].flatMap(field=>[p[field]].flat().filter(x=>typeof x==='string'&&x.length>=3).map(value=>({value,field,basis:'publisher_product_metadata'}))));}
+function pageAliases(html,name,url){const product=documentProduct(html,name,url);return [product].filter(Boolean).flatMap(p=>['name','alternateName','sku','mpn','productID'].flatMap(field=>[p[field]].flat().filter(x=>typeof x==='string'&&x.length>=3).map(value=>({value,field,basis:'publisher_product_metadata'}))));}
+// A store may put Search before its product heading and append a functional
+// subtitle. Only structured Product metadata with the exact observed URL/model
+// slug can supply that shortened identity; it never overrides a variant URL.
+function documentProduct(html,name,url){
+ const context=plain(html)+' '+new URL(url).hostname.replaceAll('.',' ');
+ for(const p of structuredData(html).filter(p=>[p['@type']].flat().includes('Product'))){
+  if(compatibleProductHeading(name,p.name||''))return {...p,identityHeading:p.name};
+  const parts=String(p.name||'').split(/\s+[|–—-]\s+/),heading=parts[0];if(parts.length<2||!documentedIdentityMatch(name,heading,context))continue;
+  // Explicit revisions and one-word variant qualifiers are not subtitles.
+  if(parts.slice(1).some(s=>identityWords(s).length<2||/\b(?:rev(?:ision)?\s*\d|[rv]\d)/i.test(s)))continue;
+  try{const u=new URL(p.url);if(u.search||documentURL(u.href)!==documentURL(url)||normalizeName(decodeURIComponent(u.pathname.split('/').filter(Boolean).at(-1)))!==normalizeName(heading))continue;}catch{continue;}
+  return {...p,identityHeading:heading,identityBasis:'structured_product_title_and_exact_model_url'};
+ }
+ return null;
+}
 const technicalLink=s=>/cad|schematic|pinout|mechanic|design|download|3d|eagle|kicad|layout|board files|hardware files/i.test(s||'');
 const accessoryLink=s=>/accessor|add.on|replacement|enclosure|template/i.test(s||'');
+function observedURLs(client,requested,final){
+ const urls=new Set([requested].filter(Boolean));
+ for(let pass=0;pass<5;pass++)for(const row of client.log||[])if(row.redirect&&urls.has(row.url))urls.add(row.redirect);
+ if(final===requested||urls.has(final))urls.add(final);
+ return [...urls];
+}
 export function publisherDocument(discovery,page){
  if(!hasPublisherEvidence(discovery)||!page?.url)return false;
- try{const host=new URL(discovery.authority.homepage||discovery.selectedPage).hostname.replace(/^www\./,'');const actual=new URL(page.url).hostname;return actual===host||actual.endsWith('.'+host);}catch{return false;}
+ try{
+  if((discovery.authority.documentURLs||[]).some(u=>documentURL(u)===documentURL(page.url)))return true;
+  const host=new URL(discovery.authority.requestedHomepage||discovery.authority.homepage||discovery.selectedPage).hostname.replace(/^www\./,''),trusted=url=>{const actual=new URL(url).hostname;return actual===host||actual.endsWith('.'+host);};
+  if(trusted(page.url))return true;
+  // Only an observed redirect from the verified publisher grants this exact document.
+  const chain=page.observedURLs||[];
+  return !!page.requestedUrl&&trusted(page.requestedUrl)&&chain.includes(page.requestedUrl)&&chain.includes(page.url);
+ }catch{return false;}
 }
 function qualifyPages(discovery){
  const primary=discovery.pages.find(p=>p.url===discovery.selectedPage);if(!primary)return;
@@ -58,11 +87,11 @@ function qualifyPages(discovery){
   const genericHeading=!p.h1||/^(?:technical |hardware |product )?(?:documentation|downloads?|resources?|design files|technical specifications)$/i.test(p.h1);
   const supported=publisherDocument(discovery,p)&&(identityMatch||(equivalent&&genericHeading&&linkedBack)||(p.relatedFrom===primary.url&&scopedPath&&linkedBack&&genericHeading));
   p.productScope={status:supported?'supported':'undetermined',basis:identityMatch?'documented_product_identity':equivalent?'observed_equivalent_page':'product_scoped_document_links',productPage:primary.url,documentURL:p.url,documentSHA256:p.sha256,physicalRevision:discovery.identity.hardwareRevision??null};
-  p.aliases=pageAliases(p.html||'',name);
+  p.aliases=pageAliases(p.html||'',name,p.url);
  }
 }
 export function scopeTechnicalResource(resource,discovery){
- const kind=resource.kind||assetKind(resource.url,resource.text),parents=discovery.pages?.filter(p=>[p.url,p.requestedUrl,p.canonicalURL].filter(Boolean).some(u=>documentURL(u)===documentURL(resource.parent)))||[],parent=parents.find(p=>p.productScope?.status==='supported')||parents[0];
+ const kind=resource.kind||assetKind(resource.url,resource.text),parents=discovery.pages?.filter(p=>[p.url,p.requestedUrl,p.canonicalURL].filter(Boolean).some(u=>[resource.parent,resource.publisherDocumentURL].filter(Boolean).some(v=>documentURL(u)===documentURL(v))))||[],parent=parents.find(p=>p.productScope?.status==='supported')||parents[0];
  const aliases=[discovery.identity?.model,...(parent?.aliases||[]).map(x=>x.value)].filter(Boolean);
  const label=resource.text||'',context=resource.context||label;
  const aliasInLink=aliases.some(alias=>normalizeName(alias).length>=3&&coverage(alias,decodeURIComponent(resource.url)+' '+label)===1);
@@ -71,15 +100,21 @@ export function scopeTechnicalResource(resource,discovery){
  return {...resource,kind,productScoped:!!supported,correspondence:{status:supported?'supported':'undetermined',basis:supported?'observed_technical_link_in_verified_product_document':'product_document_or_link_scope_missing',parent:resource.parent,parentSHA256:resource.parentSHA256,productScope:parent?.productScope||resource.parentProductScope,linkText:label,linkContext:resource.context,aliases:parent?.aliases||[],commercialIdentity:discovery.identity,physicalRevision:discovery.identity?.hardwareRevision??null}};
 }
 export function links(text,base){
+  // Script templates are not observed document links. Nested <img> elements
+  // are scanned independently so an enclosing gallery anchor cannot swallow them.
+  text=text.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,' ');
   const items=[];
-  for(const m of text.matchAll(/<a\b[^>]*?href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>|<img\b[^>]*?src=["']([^"']+)["'][^>]*>/gi)){
-    try{const url=new URL(decode(m[1]||m[3]),base);if(url.protocol==='https:')items.push({url:url.href,text:plain(m[2]||m[0].match(/alt=["']([^"']*)/)?.[1]||''),context:plain(text.slice(Math.max(0,m.index-240),m.index+m[0].length+100)),type:m[3]?'img':'a'});}catch{}
+  for(const m of text.matchAll(/<a\b[^>]*?href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)){
+    try{const url=new URL(decode(m[1]),base);if(url.protocol==='https:')items.push({url:url.href,text:plain(m[2]||''),context:plain(text.slice(Math.max(0,m.index-240),m.index+m[0].length+100)),type:'a',documentOffset:m.index});}catch{}
   }
-  for(const m of text.matchAll(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g))items.push({url:m[2],text:m[1],type:'a'});
-  for(const m of text.matchAll(/https:\/\/[^\s)<>"\]]+/g))if(!items.some(x=>x.url===decode(m[0])))items.push({url:decode(m[0]),text:'',type:'a'});
+  for(const m of text.matchAll(/<img\b[^>]*?src=["']([^"']+)["'][^>]*>/gi)){
+    try{const url=new URL(decode(m[1]),base);if(url.protocol==='https:')items.push({url:url.href,text:plain(m[0].match(/alt=["']([^"']*)/i)?.[1]||''),type:'img',documentOffset:m.index});}catch{}
+  }
+  for(const m of text.matchAll(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g))items.push({url:m[2],text:m[1],type:'a',documentOffset:m.index});
+  for(const m of text.matchAll(/https:\/\/[^\s)<>"\]]+/g))if(!items.some(x=>x.url===decode(m[0])))items.push({url:decode(m[0]),text:'',type:'a',documentOffset:m.index});
   // Preserve differently labelled occurrences: a footer link must not replace a
   // well documented download link to the same URL.
-  return uniqueEvidence(items.map(x=>({...x,url:x.url.split('#')[0]})));
+  return uniqueEvidence(items.sort((a,b)=>a.documentOffset-b.documentOffset).map(({documentOffset,...x})=>({...x,url:x.url.split('#')[0]})));
 }
 export function assetKind(url,label=''){
   const s=decodeURIComponent(new URL(url).pathname),context=s+' '+label;
@@ -90,24 +125,29 @@ export function assetKind(url,label=''){
 }
 export function resourceRole(resource,identity){
  if(resource.kind==='image'||resource.kind==='pinout')return 'linked_document'; // A product gallery suffix is not a hardware revision.
- const file=decodeURIComponent(new URL(resource.url).pathname.split('/').at(-1)),base=normalizeName(file.replace(/\.[^.]+$/,''));
+ const file=decodeURIComponent(new URL(resource.url).pathname.split('/').at(-1)),base=normalizeName(file.replace(/\.[^.]+$/,'').replace(/([a-z0-9])([A-Z])/g,'$1 $2'));
  const model=normalizeName(identity.model),manufacturer=normalizeName(identity.manufacturer||'');
  let remainder=base.replace(model,' ').replace(manufacturer||/^$/,' ').trim();
  remainder=remainder.replace(/\b(cad|altium|schematic|schematics|layout|datasheet|pinout|files|model|models|3d|pcb|gerber)\b/g,'').replace(/\s+/g,' ').trim();
  if(/\/(3dmodels|footprints|parts|components|templates)\//i.test(resource.url))return 'part_or_template';
- if(resource.productScoped&&['step','glb','cad','schematic','pinout'].includes(resource.kind))return 'requested_board';
+ if(resource.productScoped&&['step','glb','cad','schematic','pinout'].includes(resource.kind)){
+  // Publisher scope authorizes a source, not every accessory/variant in its folder.
+  const tail=base.includes(model)?base.slice(base.indexOf(model)+model.length).replace(/\b(cad|altium|schematic|schematics|layout|datasheet|pinout|files|model|models|3d|pcb|gerber)\b/g,'').trim():'';
+  if(tail||/\b(case|enclosure|accessory|accessories|add[ -]?on|template)\b/i.test(base))return 'related_variant';
+  return 'requested_board';
+ }
  if(base.includes(model))return remainder?'related_variant':'requested_board';
  return 'linked_document';
 }
 export const structuredData=html=>[...html.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)].flatMap(m=>{try{const j=JSON.parse(m[1]);return Array.isArray(j)?j:j['@graph']||[j];}catch{return[];}});
 // A publisher/repository can document somebody else's hardware. Domain links
 // prove who publishes a page, not who manufactures its subject.
-function manufacturerEvidence(html,url,product,hint,lead){
+function manufacturerEvidence(html,url,product,hint,lead,observed=[]){
  const brand=product?.manufacturer?.name||product?.manufacturer||product?.brand?.name||product?.brand;
  const expected=hint?.manufacturer,compact=v=>normalizeName(v).replaceAll(' ','');
  const matches=(a,b)=>a&&b&&compact(a)===compact(b);
  const host=new URL(url).hostname.replace(/^www\./,'');
- const hostMatches=name=>name&&host.split('.').some(label=>compact(label)===compact(name));
+ const hostMatches=name=>name&&[url,...observed].some(u=>new URL(u).hostname.split('.').some(label=>compact(label)===compact(name)));
  if(typeof brand==='string'&&(!expected||matches(brand,expected)))return {status:'supported',manufacturer:brand,basis:'product_structured_manufacturer_or_brand'};
  if(expected&&hostMatches(expected)&&coverage(expected,plain(html))===1)return {status:'supported',manufacturer:expected,basis:'visual_manufacturer_corroborated_by_publisher_domain_and_page'};
  if(lead?.status==='proposed'&&lead.homepage&&(!expected||matches(expected,lead.manufacturer))){
@@ -116,7 +156,7 @@ function manufacturerEvidence(html,url,product,hint,lead){
  return {status:'undetermined',reason:typeof brand==='string'&&expected?'manufacturer_conflicts_with_visual_evidence':'page_publisher_is_not_product_manufacturer',observedBrand:typeof brand==='string'?brand:null};
 }
 const repoURL=url=>{const u=new URL(url),p=u.pathname.split('/').filter(Boolean);return u.hostname==='github.com'&&p.length>=2?{owner:p[0],repo:p[1],path:p.slice(4).join('/'),ref:p[3]||null}:null;};
-export async function discoverByName(name,client,onProgress=()=>{},{propose=null,webSearch=searchPublicWeb,identityHint=null}={}){
+export async function discoverByName(name,client,onProgress=()=>{},{propose=null,webSearch=searchPublicWeb,identityHint=null,inspectDocument=null}={}){
   if(typeof name!=='string'||name.trim().length<4||name.length>140||/[<>\r\n]/.test(name))throw Error('invalid_board_name');
   const evidence={input:name,provider:discoveryPolicy.searchProvider,search:[],candidates:[],pages:[],repositories:[],resources:[],errors:[],authority:{status:'unverified'}};
   const request=async url=>{try{return await client.get(url,8*1024*1024);}catch(e){evidence.errors.push({url,error:e.message});return null;}};
@@ -133,7 +173,7 @@ export async function discoverByName(name,client,onProgress=()=>{},{propose=null
   }
   const unique=[...new Map(seeds.sort((a,b)=>b.score-a.score).map(x=>[x.url,x])).values()].filter(x=>x.score>=.5).slice(0,discoveryPolicy.maxCandidatePages);
   onProgress('authority');
-  const pendingPages=[...unique],visited=new Set();let linkedIdentityPages=0;
+  const pendingPages=[...unique],visited=new Set(),preliminaryLinks=[],retrievedPages=[];let linkedIdentityPages=0;
   let proposalUsed=false;
   for(let pageIndex=0;pageIndex<pendingPages.length||(!evidence.pages.some(p=>p.manufacturerEvidence?.status==='supported')&&propose&&!proposalUsed);pageIndex++){
     if(pageIndex>=pendingPages.length){
@@ -143,19 +183,20 @@ export async function discoverByName(name,client,onProgress=()=>{},{propose=null
     }
     const seed=pendingPages[pageIndex];
     if(visited.has(seed.url))continue;visited.add(seed.url);
-    const page=await request(seed.url);if(!page)continue;const html=page.bytes.toString(),title=plain(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]||''),h1=plain(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1]||'');
-    const product=structuredData(html).find(p=>[p['@type']].flat().includes('Product')&&compatibleProductHeading(name,p.name||''));
-    const heading=compatibleProductHeading(name,h1)?h1:product?.name||title.split(/\s+[|–—]\s+/)[0];
+    const page=await request(seed.url);if(!page)continue;const html=page.bytes.toString(),title=plain(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]||''),markup=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,''),headings=[...markup.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)].map(m=>plain(m[1])),h1=headings.find(h=>documentedIdentityMatch(name,h,plain(html)))||headings[0]||'';
+    const product=documentProduct(html,name,page.url);
+    const heading=compatibleProductHeading(name,h1)?h1:product?.identityHeading||title.split(/\s+[|–—]\s+/)[0];
     const score=coverage(name,title+' '+heading),ls=links(html,page.url);
-    const manufacturer=manufacturerEvidence(html,page.url,product,identityHint,evidence.cloudProposal);
-    const candidate={manufacturerEvidence:manufacturer,...seed,requestedUrl:seed.url,url:page.url,canonicalURL:canonicalURL(html,page.url),title,h1,heading,nameCoverage:score,sha256:page.sha256,file:page.file,hasProductResources:ls.some(l=>assetKind(l.url)||/schematic|datasheet/i.test(l.text)),html,links:ls};
-    evidence.candidates.push({...candidate,html:undefined,links:undefined});
+    const redirects=observedURLs(client,seed.url,page.url),manufacturer=manufacturerEvidence(html,page.url,product,identityHint,evidence.cloudProposal,redirects);
+    const candidate={manufacturerEvidence:manufacturer,...seed,requestedUrl:seed.url,url:page.url,observedURLs:redirects,canonicalURL:canonicalURL(html,page.url),title,h1,heading,nameCoverage:score,sha256:page.sha256,file:page.file,hasProductResources:ls.some(l=>assetKind(l.url)||/schematic|datasheet/i.test(l.text)),html,links:ls};
+    retrievedPages.push(candidate);evidence.candidates.push({...candidate,html:undefined,links:undefined});
     // Follow observed publisher links to a precise datasheet within a fixed
     // budget. Candidate ranking uses the full requested identity; variants
     // still need the strict product-heading check below.
-    for(const l of ls.filter(l=>{const context=identityWords(decodeURIComponent(l.url)+' '+l.text);return l.type==='a'&&new URL(l.url).origin===new URL(page.url).origin&&!assetKind(l.url)&&identityWords(name).filter(w=>/[0-9]/.test(w)).every(w=>context.includes(w))&&identityWords(name).filter(w=>context.includes(w)).length/identityWords(name).length>=.66;}).sort((a,b)=>coverage(name,decodeURIComponent(b.url)+' '+b.text)-coverage(name,decodeURIComponent(a.url)+' '+a.text))){
+    let navigationOffset=1;
+    for(const l of ls.filter(l=>{const context=identityWords(decodeURIComponent(l.url)+' '+l.text);return l.type==='a'&&!accessoryLink(l.text)&&!assetKind(l.url)&&(new URL(l.url).origin===new URL(page.url).origin||/datasheet|technical specifications|design files/i.test(l.text))&&identityWords(name).filter(w=>/[0-9]/.test(w)).every(w=>context.includes(w))&&identityWords(name).filter(w=>context.includes(w)).length/identityWords(name).length>=.66;}).sort((a,b)=>Number(/datasheet|specifications|design files/i.test(b.url+' '+b.text))-Number(/datasheet|specifications|design files/i.test(a.url+' '+a.text))||coverage(name,decodeURIComponent(b.url)+' '+b.text)-coverage(name,decodeURIComponent(a.url)+' '+a.text))){
       if(linkedIdentityPages>=(discoveryPolicy.maxLinkedIdentityPages||0))break;
-      if(!pendingPages.some(p=>p.url===l.url)){pendingPages.push({...l,via:page.url,parentSHA256:page.sha256});linkedIdentityPages++;}
+      if(!pendingPages.some(p=>p.url===l.url)){pendingPages.splice(pageIndex+navigationOffset++,0,{...l,via:page.url,parentSHA256:page.sha256});linkedIdentityPages++;}
     }
     if(identityHint?.manufacturer)for(const link of ls){
       const host=new URL(link.url).hostname.split('.'),brand=normalizeName(identityHint.manufacturer).replaceAll(' ','');
@@ -166,27 +207,80 @@ export async function discoverByName(name,client,onProgress=()=>{},{propose=null
     Object.assign(evidence.candidates.at(-1),{identityMatch,decision:identityMatch&&candidate.hasProductResources&&manufacturer.status==='supported'?'candidate':'rejected',rejectionReason:!identityMatch?'heading_identity_or_revision_not_corroborated':!candidate.hasProductResources?'product_resources_missing':manufacturer.status!=='supported'?manufacturer.reason:null});
     if(identityMatch&&candidate.hasProductResources&&!evidence.pages.some(p=>p.url===candidate.url))evidence.pages.push(candidate);
   }
+  // Preserve actual navigation from a publisher migration to an exact product page.
+  for(const candidate of evidence.pages){
+   const chain=[],seen=new Set([candidate.url]);let current=candidate;
+   while(current.via){
+    const parent=retrievedPages.find(p=>p.url===current.via||p.requestedUrl===current.via);
+    const link=parent?.links.find(l=>documentURL(l.url)===documentURL(current.requestedUrl));
+    if(!parent||!link||seen.has(parent.url))break;
+    chain.push({url:parent.url,requestedUrl:parent.requestedUrl,sha256:parent.sha256,observedURLs:parent.observedURLs,link:{url:link.url,text:link.text,context:link.context}});seen.add(parent.url);current=parent;
+   }
+   candidate.navigationEvidence=chain;
+  }
+  // A confirmed product wrapper can link a PDF containing the design links.
+  // Inspect that existing document reader before deciding publisher authority;
+  // this is provenance research, not permission to use its CAD resources.
+  let inspectedDocuments=0;
+  if(inspectDocument)for(const candidate of evidence.pages){
+   candidate.technicalDocuments=[];
+   for(const link of candidate.links.filter(l=>['documentation','schematic','pinout'].includes(assetKind(l.url,l.text)))){
+    if(inspectedDocuments>=discoveryPolicy.maxDocumentPages)break;
+    inspectedDocuments++;
+    try{
+     const response=await request(link.url);if(!response||response.bytes.subarray(0,5).toString()!=='%PDF-')continue;
+     const document=await inspectDocument(response);
+     if(document.type!=='pdf'||document.sha256!==response.sha256)throw Error('document_inspection_hash_mismatch');
+     const source={url:response.url,requestedUrl:link.url,sha256:response.sha256,parent:candidate.url,parentSHA256:candidate.sha256,linkText:link.text};
+     const extracted=(document.links||[]).filter(l=>{try{return new URL(l.url).protocol==='https:';}catch{return false;}});
+     candidate.technicalDocuments.push({...source,links:extracted});
+     candidate.links.push(...extracted.map(l=>({...l,type:'a',documentSource:source,documentPage:l.page})));
+    }catch(error){evidence.errors.push({url:link.url,error:error.message,stage:'provenance_document_inspection'});}
+   }
+  }
   // Reconsider earlier candidate pages after receiving the existing AI proposal;
   // it is a lead checked against retrieved content, never authority by itself.
   for(const candidate of evidence.pages)if(candidate.manufacturerEvidence?.status!=='supported'){
-    const product=structuredData(candidate.html).find(p=>[p['@type']].flat().includes('Product')&&compatibleProductHeading(name,p.name||''));
-    candidate.manufacturerEvidence=manufacturerEvidence(candidate.html,candidate.url,product,identityHint,evidence.cloudProposal);
+    const product=documentProduct(candidate.html,name,candidate.url);
+    candidate.manufacturerEvidence=manufacturerEvidence(candidate.html,candidate.url,product,identityHint,evidence.cloudProposal,candidate.observedURLs);
+  }
+  // A product with an explicit publisher and a reciprocal homepage can establish
+  // provenance without a repository or an AI manufacturer hint.
+  for(const candidate of evidence.pages){
+   const org=structuredData(candidate.html).find(p=>[p['@type']].flat().some(t=>['Organization','Corporation'].includes(t)));
+   const brand=candidate.manufacturerEvidence.manufacturer||candidate.manufacturerEvidence.observedBrand||org?.name;
+   const homeLink=candidate.links.find(l=>{const u=new URL(l.url),host=new URL(candidate.requestedUrl).hostname;return u.pathname==='/'&&!u.search&&(host===u.hostname||host.endsWith('.'+u.hostname.replace(/^www\./,'')));});
+   if(!brand||typeof brand!=='string'||!homeLink)continue;
+   const home=await request(homeLink.url);
+   if(home&&coverage(brand,plain(home.bytes.toString()))===1&&links(home.bytes.toString(),home.url).some(l=>[candidate.url,candidate.requestedUrl].some(u=>documentURL(l.url)===documentURL(u)))){
+    candidate.manufacturerEvidence={status:'supported',manufacturer:brand,basis:'explicit_publisher_and_reciprocal_product_homepage'};
+    evidence.authority={status:'publisher_page_links',publisher:brand,homepage:home.url,requestedHomepage:homeLink.url,homepageSHA256:home.sha256,productPage:candidate.url,productSHA256:candidate.sha256,documentURLs:candidate.observedURLs};break;
+   }
+  }
+  // Research reciprocal publication before requiring manufacturer authority.
+  // These metadata/tree reads do not authorize downloading or using CAD assets.
+  for(const candidate of evidence.pages){
+   evidence.selectedPage=candidate.url;evidence.identity={model:matchedModel(name,candidate.heading)||name,manufacturer:candidate.manufacturerEvidence.manufacturer||candidate.manufacturerEvidence.observedBrand||identityHint?.manufacturer||null};
+   const incoming=candidate.links.filter(l=>repoURL(l.url)).map(l=>({...l,parent:candidate.url}));
+   const preliminary=await repositoryResources(evidence,client,incoming);
+   if(hasPublisherEvidence(evidence)&&publisherDocument(evidence,candidate))candidate.manufacturerEvidence={...candidate.manufacturerEvidence,status:'supported',manufacturer:candidate.manufacturerEvidence.manufacturer||candidate.manufacturerEvidence.observedBrand||evidence.authority.publisher,basis:'product_identity_and_reciprocal_publisher_relationship',publisher:evidence.authority.publisher};
+   if(hasPublisherEvidence(evidence)&&publisherDocument(evidence,candidate)){preliminaryLinks.push(...preliminary);break;}
   }
   evidence.unverifiedPages=evidence.pages.filter(p=>p.manufacturerEvidence?.status!=='supported').map(({html,links,...p})=>p);
   evidence.pages=evidence.pages.filter(p=>p.manufacturerEvidence?.status==='supported');
   // Prefer the product page over tutorials, without making the first search result authoritative.
   evidence.pages.sort((a,b)=>Number(/\/products?\/|\/hardware\//i.test(b.url))-Number(/\/products?\/|\/hardware\//i.test(a.url))||b.nameCoverage-a.nameCoverage);
-  const page=evidence.pages[0];if(!page){evidence.reason=evidence.unverifiedPages.length?'manufacturer_relationship_not_verified':'no_matching_documented_product_page';return evidence;}
+  const page=evidence.pages[0];if(!page){delete evidence.identity;delete evidence.selectedPage;evidence.reason=evidence.unverifiedPages.length?'manufacturer_relationship_not_verified':'no_matching_documented_product_page';return evidence;}
   const structured=[...page.html.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)].flatMap(m=>{try{const j=JSON.parse(m[1]);return Array.isArray(j)?j:j['@graph']||[j];}catch{return[];}});
-  const product=structured.find(p=>[p['@type']].flat().includes('Product')&&compatibleProductHeading(name,p.name||''));
-  const titleParts=page.title.split(/\s+[|–—]\s+/);evidence.identity={model:compatibleProductHeading(name,page.heading)?page.heading:matchedModel(name,page.h1)||matchedModel(name,page.title)||page.heading,manufacturer:page.manufacturerEvidence.manufacturer,hardwareRevision:null,basis:'name_matches_document_heading',probability:null};
+  const product=documentProduct(page.html,name,page.url);
+  const titleParts=page.title.split(/\s+[|–—]\s+/);evidence.identity={model:matchedModel(name,page.heading)||matchedModel(name,page.h1)||matchedModel(name,page.title)||page.heading,manufacturer:page.manufacturerEvidence.manufacturer,hardwareRevision:null,basis:'name_matches_document_heading',probability:null};
   const origin=new URL(page.url).origin;const candidateRepoLinks=page.links.filter(l=>repoURL(l.url));
   const scope=new URL(page.url).pathname.split('/').filter(Boolean).find(part=>coverage(evidence.identity.model,part)===1);
   evidence.documentScope=scope;
   // One bounded related-document crawl; all resource downloads retain their parent link.
   const homeHost=page.links.map(l=>new URL(l.url)).find(u=>u.pathname==='/'&&!u.search&&new URL(page.url).hostname.endsWith('.'+u.hostname.replace(/^www\./,'')))?.hostname.replace(/^www\./,'')||new URL(page.url).hostname;
   const more=[...new Map(page.links.filter(l=>{const u=new URL(l.url);return (u.origin===origin||u.hostname===homeHost||u.hostname.endsWith('.'+homeHost))&&!assetKind(l.url)&&!accessoryLink(l.text)&&/doc|spec|design|download|started/i.test(l.url+' '+l.text);}).sort((a,b)=>Number(/datasheet|design|schematic/i.test(b.url+' '+b.text))-Number(/datasheet|design|schematic/i.test(a.url+' '+a.text))).map(l=>[documentURL(l.url),l])).values()].slice(0,discoveryPolicy.maxDocumentPages);
-  for(const link of more){if(evidence.pages.some(p=>documentURL(p.url)===documentURL(link.url)))continue;const p=await request(link.url);if(!p||evidence.pages.some(v=>v.url===p.url))continue;const html=p.bytes.toString(),title=plain(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]||''),h1=plain(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1]||'');evidence.pages.push({url:p.url,requestedUrl:link.url,canonicalURL:canonicalURL(html,p.url),relatedFrom:page.url,title,h1,heading:h1||title.split(/\s+[|–—]\s+/)[0],sha256:p.sha256,file:p.file,html,links:links(html,p.url)});}
+  for(const link of more){if(evidence.pages.some(p=>documentURL(p.url)===documentURL(link.url)))continue;const p=await request(link.url);if(!p||evidence.pages.some(v=>v.url===p.url))continue;const html=p.bytes.toString(),title=plain(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]||''),h1=plain(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1]||'');evidence.pages.push({url:p.url,requestedUrl:link.url,observedURLs:observedURLs(client,link.url,p.url),canonicalURL:canonicalURL(html,p.url),relatedFrom:page.url,title,h1,heading:h1||title.split(/\s+[|–—]\s+/)[0],sha256:p.sha256,file:p.file,html,links:links(html,p.url)});}
   const allLinks=evidence.pages.flatMap(p=>p.links.map(l=>({...l,parent:p.url,parentSHA256:p.sha256})));
   candidateRepoLinks.push(...allLinks.filter(l=>repoURL(l.url)&&/schematic|layout|mechanic|design|hardware|electrical|cad/i.test(l.text+' '+l.url)));
   evidence.selectedPage=page.url;
@@ -203,7 +297,7 @@ export async function discoverByName(name,client,onProgress=()=>{},{propose=null
     evidence.identity.manufacturer=brand;evidence.authority={status:'publisher_page_links',publisher:brand,homepage:home.url,homepageSHA256:home.sha256,productPage:page.url,productSHA256:page.sha256,basis:'retrieved_brand_and_reciprocal_domain_links'};
    }
   }
-  allLinks.push(...await repositoryResources(evidence,client,candidateRepoLinks));
+  allLinks.push(...preliminaryLinks,...await repositoryResources(evidence,client,candidateRepoLinks));
   if(!hasPublisherEvidence(evidence)&&!evidence.cloudProposal&&propose)evidence.cloudProposal=await (client.withoutDeadline?client.withoutDeadline(propose):propose());
   // A primary product page need not publish a GitHub repository. Corroborate a
   // proposed publisher through actually fetched homepage links and brand metadata.
@@ -222,7 +316,7 @@ export async function discoverByName(name,client,onProgress=()=>{},{propose=null
 
   const productImages=new Set([product?.image].flat().filter(Boolean).map(i=>typeof i==='string'?i:i.url).filter(Boolean));
   for(const image of productImages)try{const u=new URL(image,page.url);allLinks.push({url:u.href,text:page.heading,parent:page.url,parentSHA256:page.sha256,type:'img'});}catch{}
-  const relevant=allLinks.filter(l=>l.kind==='license'||assetKind(l.url)).filter(l=>assetKind(l.url,l.text)!=='image'||productImages.has(l.url)||coverage(name,l.text)>=discoveryPolicy.minimumNameCoverage||(l.type==='img'&&l.parent===page.url&&!/logo|icon|avatar|badge/i.test(l.url+' '+l.text)));
+  const relevant=allLinks.filter(l=>l.kind==='license'||assetKind(l.url)).filter(l=>assetKind(l.url,l.text)!=='image'||productImages.has(l.url)||coverage(name,l.text)>=discoveryPolicy.minimumNameCoverage||(l.parent===page.url&&/dimension(?:al|s)?|mechanical drawing/i.test(l.text))||(l.type==='img'&&l.parent===page.url&&!/logo|icon|avatar|badge/i.test(l.url+' '+l.text)));
   qualifyPages(evidence);
   const resources=new Map();
   for(const link of relevant){const resource=scopeTechnicalResource({...link,license:{id:link.repositoryLicense==='NOASSERTION'?null:link.repositoryLicense||null,status:link.repositoryLicense&&link.repositoryLicense!=='NOASSERTION'?'repository_declaration':'undetermined',redistributionAuthorized:false}},evidence);resources.set(resource.url,resources.has(resource.url)?mergeResourceEvidence(resources.get(resource.url),resource):resource);}
@@ -247,10 +341,24 @@ export async function repositoryResources(evidence,client,incoming){
     const treeResponse=await request(`https://api.github.com/repos/${key}/git/trees/${commit}?recursive=1`);if(!treeResponse)continue;const tree=JSON.parse(treeResponse.bytes);
     const repository={name:key,via:link.url,linkedFrom:link.parent||evidence.selectedPage,defaultBranch:meta.default_branch,requestedRef,commit,treeResponseSHA:tree.sha,license:meta.license,treeTruncated:!!tree.truncated,treeSHA256:treeResponse.sha256,files:tree.tree.filter(x=>x.type==='blob').map(x=>({path:x.path,sha:x.sha,size:x.size}))};
     evidence.repositories.push(repository);
-    const ownerResponse=await request(`https://api.github.com/users/${r.owner}`);if(ownerResponse){const owner=JSON.parse(ownerResponse.bytes),blog=owner.blog?.replace(/\/$/,'');if(blog){const blogURL=blog.startsWith('http')?blog.replace(/^http:/,'https:'):'https://'+blog,orgHome=await request(blogURL);const sourceHost=new URL(evidence.selectedPage).hostname;const redirectedSource=client.log.some(row=>new URL(row.url).hostname===new URL(blogURL).hostname&&(row.redirect===evidence.selectedPage||evidence.candidates.some(c=>c.url===row.redirect&&c.nameCoverage>=discoveryPolicy.minimumNameCoverage&&new URL(c.url).hostname===sourceHost)));if(owner.type==='Organization'&&orgHome&&normalizeName(owner.name||owner.login)===normalizeName(evidence.identity.manufacturer)&&(new URL(orgHome.url).hostname===sourceHost||redirectedSource||links(orgHome.bytes.toString(),orgHome.url).some(l=>new URL(l.url).hostname===sourceHost)||[...orgHome.bytes.toString().matchAll(/(?:document|window)\.location\s*=\s*["'](https?:\/\/[^"']+)["']/g)].some(m=>new URL(m[1]).hostname===sourceHost))){evidence.authority={status:'reciprocal_publisher_links',publisher:owner.name||owner.login,organization:owner.html_url,homepage:orgHome.url,organizationSHA256:ownerResponse.sha256,note:'Document links repository; organization links source domain, including recorded publisher redirects. Provenance evidence, not a universal authenticity certificate.'};}}}
+    const ownerResponse=await request(`https://api.github.com/users/${r.owner}`);
+    if(ownerResponse){
+     const owner=JSON.parse(ownerResponse.bytes),blog=owner.blog?.replace(/\/$/,'');
+     if(owner.type==='Organization'&&blog){
+      const blogURL=blog.startsWith('http')?blog.replace(/^http:/,'https:'):'https://'+blog,orgHome=await request(blogURL);
+      const source=evidence.pages.find(p=>p.url===(link.parent||evidence.selectedPage))||evidence.pages.find(p=>p.url===evidence.selectedPage);
+      const documentURLs=[...new Set([...(source?.observedURLs||[source?.requestedUrl,source?.url].filter(Boolean)),...(source?.navigationEvidence||[]).flatMap(p=>p.observedURLs||[p.requestedUrl,p.url])])],sourceHosts=new Set(documentURLs.map(u=>new URL(u).hostname));
+      const returnLinks=orgHome?links(orgHome.bytes.toString(),orgHome.url):[];
+      const returnsToSource=orgHome&&(sourceHosts.has(new URL(orgHome.url).hostname)||sourceHosts.has(new URL(blogURL).hostname)||returnLinks.some(l=>sourceHosts.has(new URL(l.url).hostname)));
+      const linkedRepository=source?.links?.some(l=>{const v=repoURL(l.url);return v&&v.owner===r.owner&&v.repo===r.repo;});
+      if(returnsToSource&&linkedRepository){
+       evidence.authority={status:'reciprocal_publisher_links',publisher:owner.name||owner.login,organization:owner.html_url,homepage:orgHome.url,requestedHomepage:blogURL,organizationSHA256:ownerResponse.sha256,homepageSHA256:orgHome.sha256,documentURLs,productPage:source.url,productSHA256:source.sha256,repository:key,note:'Observed product-to-repository and organization-to-publisher links; brand and publishing organization need not have identical names. Redirect destinations are authorized as exact documents, not as entire external hosts.'};
+      }
+     }
+    }
     const folder=r.path;
     const files=repository.files.filter(x=>assetKind('https://placeholder.example/'+x.path)&&(folder?(x.path===folder||x.path.startsWith(folder+'/')):coverage(evidence.identity.model,x.path)>=.5));
-    for(const file of files)allLinks.push({url:`https://raw.githubusercontent.com/${key}/${commit}/${file.path}`,text:file.path,parent:link.url,parentContext:link.context||link.text,parentSHA256:treeResponse.sha256,repository:key,commit,repositoryLicense:meta.license?.spdx_id||null,gitBlob:file.sha});
+    for(const file of files)allLinks.push({url:`https://raw.githubusercontent.com/${key}/${commit}/${file.path}`,text:file.path,parent:link.url,parentContext:link.context||link.text,publisherDocumentURL:link.parent||evidence.selectedPage,parentProductScope:link.parentProductScope,parentSHA256:treeResponse.sha256,repository:key,commit,repositoryLicense:meta.license?.spdx_id||null,gitBlob:file.sha});
     // Save license links as evidence; repository-level declarations are not applied to unrelated assets.
     for(const file of repository.files.filter(x=>/^(license|copying|notice)(\.|$)/i.test(x.path)))allLinks.push({url:`https://raw.githubusercontent.com/${key}/${commit}/${file.path}`,text:file.path,parent:link.url,kind:'license',repository:key});
   }

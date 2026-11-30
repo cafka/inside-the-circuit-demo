@@ -2,11 +2,12 @@
 const delays=[750,1500,3000,6000];
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 export const transientCommunication=error=>[408,429,500,502,503,504].includes(error?.http?.status)||error?.http?.status===200&&error?.code==='unexpected_api_response'||!error?.http?.status&&['TypeError','TimeoutError','AbortError'].includes(error?.name);
-const running=j=>j.status==='running';
+const running=j=>['running','cancelling'].includes(j.status);
 const completed=j=>['complete','completed'].includes(j.status);
 
-export async function followExistingJob(job,{api,execute,onProgress=()=>{},onRecovery=()=>{},active=()=>true}){
- const results=new Map();
+export async function followExistingJob(job,{api,execute,onProgress=()=>{},onRecovery=()=>{},active=()=>true,transport={}}){
+ // This state belongs to one job, not to a screen or connection attempt.
+ const results=transport.results??=new Map(),claims=transport.claims??=new Map();
  const read=async evidenceId=>{
   for(let attempt=0;;attempt++){
    if(!active())return null;
@@ -40,7 +41,7 @@ export async function followExistingJob(job,{api,execute,onProgress=()=>{},onRec
   const j=next||await read();next=null;if(!j||!active())return;
   onProgress(j);
   if(!running(j)){
-   if(completed(j))return j;
+   if(completed(j)||j.status==='cancelled')return j;
    // Never substitute a prior board version for the result of this job.
    if(j.boardId&&j.persistence?.status==='persisted'){
     try{const saved=await api('/api/boards/'+j.boardId,undefined,{timeoutMs:20000});if(saved.run?.id===j.id){onRecovery('persisted_job_result_recovered',{jobId:j.id,boardId:j.boardId,originalStatus:j.status,modelAvailable:saved.modelAvailable!==false});return {...j,status:'complete',recovered:true,originalStatus:j.status,modelAvailable:saved.modelAvailable!==false,preparationStatus:saved.preparationStatus};}}
@@ -48,16 +49,19 @@ export async function followExistingJob(job,{api,execute,onProgress=()=>{},onRec
    }
    throw Object.assign(Error(j.error||j.status),{stage:j.persistence?.status==='pending'?'persistence':'preparation',jobId:j.id});
   }
+  if(j.status==='cancelling'){await wait(350);continue;}
   const state=j.evidenceState;
-  if(state?.id&&!state.claimed){
-   const claimId=crypto.randomUUID(),claim=await exchange('claim',state,{claimId,workId:state.id});
+  if(state?.id&&(!state.claimed||claims.has(state.id))){
+   const claimId=claims.get(state.id)||crypto.randomUUID();claims.set(state.id,claimId);
+   const claim=await exchange('claim',state,{claimId,workId:state.id});
    if(!claim||!active())return;
    if(claim.job&&!running(claim.job)){next=claim.job;continue;}
    const work=claim.value;
    if(work){
     // A lost acknowledgement may repeat delivery of this result, never its computation.
     if(!results.has(work.id))results.set(work.id,await execute(work,j));
-    const delivered=await exchange('result',work,{id:work.id,result:results.get(work.id)});
+    if(!active())return;const delivered=await exchange('result',work,{id:work.id,result:results.get(work.id)});
+    if(delivered){claims.delete(work.id);results.delete(work.id);}
     if(delivered?.job)next=delivered.job;
    }
   }

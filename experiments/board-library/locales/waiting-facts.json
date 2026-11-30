@@ -1,0 +1,205 @@
+{
+  "schema": "itc-waiting-facts/1",
+  "facts": [
+    {
+      "id": "fact-01",
+      "es": "¿Por qué un condensador puede evitar que un chip se reinicie? Almacena energía en un campo eléctrico y puede suministrar corriente brevemente cuando la demanda cambia de golpe. Por eso se colocan condensadores cerca de los chips.",
+      "en": "Why can a capacitor help prevent a chip from resetting? It stores energy in an electric field and can briefly supply current when demand changes suddenly. That is why capacitors are placed near chips."
+    },
+    {
+      "id": "fact-02",
+      "es": "Una estufa y una radio aprovechan la resistencia eléctrica de maneras distintas. En la estufa interesa el calor producido por la corriente; en la radio, las resistencias también sirven para ajustar corrientes, tensiones y condiciones de funcionamiento.",
+      "en": "A heater and a radio use electrical resistance in different ways. A heater makes use of the heat produced by current, while resistors in a radio also help set currents, voltages and operating conditions."
+    },
+    {
+      "id": "fact-03",
+      "es": "¿Por qué existen LED de diferentes colores? Al recombinarse electrones y huecos, un semiconductor puede emitir fotones. La energía de esos fotones depende del material y determina el color de la luz.",
+      "en": "Why do LEDs come in different colors? When electrons and holes recombine, a semiconductor can emit photons. Their energy depends on the material and determines the color of the light."
+    },
+    {
+      "id": "fact-04",
+      "es": "Las pistas de cobre no son simples dibujos. Su ancho, longitud y espesor influyen en la resistencia eléctrica y en el calentamiento. Una pista de alimentación suele necesitar otras dimensiones que una de señal.",
+      "en": "Copper traces are not merely drawings. Their width, length and thickness affect electrical resistance and heating. A power trace often needs different dimensions from a signal trace."
+    },
+    {
+      "id": "fact-05",
+      "es": "¿Cómo puede un botón pequeño controlar un motor potente? Un transistor permite que una señal de control gobierne una corriente mayor procedente de otra fuente de energía. El mismo principio permite construir amplificadores e interruptores electrónicos.",
+      "en": "How can a small button control a powerful motor? A transistor allows a control signal to govern a larger current supplied by another energy source. The same principle enables electronic switches and amplifiers."
+    },
+    {
+      "id": "fact-06",
+      "es": "Un procesador ejecuta operaciones complejas combinando transistores en puertas lógicas. Miles de millones de esos pequeños dispositivos pueden cooperar para realizar cálculos, almacenar estados temporales o tomar decisiones binarias.",
+      "en": "A processor performs complex operations by combining transistors into logic gates. Billions of these tiny devices can work together to perform calculations, store temporary states or make binary decisions."
+    },
+    {
+      "id": "fact-07",
+      "es": "El cuarzo es piezoeléctrico: puede deformarse al aplicarle una tensión y generar carga al deformarlo. Un circuito oscilador aprovecha su resonancia mecánica para obtener una referencia de frecuencia estable, útil en relojes y microcontroladores.",
+      "en": "Quartz is piezoelectric: it can deform when voltage is applied and generate charge when deformed. An oscillator uses its mechanical resonance to obtain a stable frequency reference, useful in clocks and microcontrollers."
+    },
+    {
+      "id": "fact-08",
+      "es": "El color verde de muchas placas no corresponde al cobre. Es la máscara antisoldante, una capa aislante que protege las pistas y deja expuestas las zonas donde se necesita soldar. También existen máscaras de otros colores.",
+      "en": "The green color of many circuit boards is not the copper itself. It is the solder mask, an insulating layer that protects traces while leaving areas exposed for soldering. Solder masks also come in other colors."
+    },
+    {
+      "id": "fact-09",
+      "es": "Las letras R, C y U impresas en muchas placas suelen identificar resistencias, condensadores y circuitos integrados. Esas referencias permiten encontrar la misma pieza en el esquema eléctrico, en el diseño de la placa y durante una reparación.",
+      "en": "The letters R, C and U printed on many circuit boards usually identify resistors, capacitors and integrated circuits. These references help locate the same part in the schematic, the board layout and during a repair."
+    },
+    {
+      "id": "fact-10",
+      "es": "¿Cómo se conecta una pista que está arriba con otra que está abajo? Una vía metalizada es un pequeño orificio cuyo interior conductor une capas de cobre. Algunas vías incluso terminan dentro de la placa y no llegan a la superficie opuesta.",
+      "en": "How does a trace on top connect to one below? A plated via is a small hole with a conductive interior that connects copper layers. Some vias even end inside the board rather than reaching the opposite surface."
+    },
+    {
+      "id": "fact-11",
+      "es": "El voltaje no es una cantidad de electrones. Es una diferencia de energía potencial eléctrica por unidad de carga. Por eso dos terminales pueden tener tensión entre ellos sin que circule corriente, como una batería desconectada.",
+      "en": "Voltage is not a quantity of electrons. It is a difference in electric potential energy per unit of charge. That is why two terminals can have voltage between them without current flowing, as in a disconnected battery."
+    },
+    {
+      "id": "fact-12",
+      "es": "Un amperio representa un culombio de carga que atraviesa una sección por segundo. En un cable metálico, equivale al valor absoluto de la carga de aproximadamente 6,24 × 10¹⁸ electrones cada segundo, aunque cada electrón se desplace lentamente.",
+      "en": "One ampere represents one coulomb of charge passing through a cross section per second. In a metal wire, this equals the magnitude of the charge of about 6.24 × 10¹⁸ electrons per second, even though individual electrons drift slowly."
+    },
+    {
+      "id": "fact-13",
+      "es": "La ley de Ohm permite predecir la corriente de una resistencia óhmica a partir de la tensión aplicada. Pero no todos los componentes mantienen una resistencia constante: un LED o el filamento caliente de una lámpara se comportan de otra manera.",
+      "en": "Ohm’s law predicts the current through an ohmic resistor from the applied voltage. But not every component maintains constant resistance: an LED or a hot lamp filament behaves differently."
+    },
+    {
+      "id": "fact-14",
+      "es": "Un diodo no es una válvula ideal que deja pasar corriente solamente en un sentido. Los diodos reales presentan una pequeña corriente inversa y tienen límites de tensión. Esa diferencia entre sentidos permite rectificar la corriente alterna.",
+      "en": "A diode is not an ideal valve that passes current only one way. Real diodes have a small reverse current and voltage limits. Their different behavior in each direction makes it possible to rectify alternating current."
+    },
+    {
+      "id": "fact-15",
+      "es": "Una bobina se opone a cambios rápidos de corriente porque almacena energía en un campo magnético. Al interrumpir la corriente de un relé o motor puede aparecer un pico de tensión; por eso se emplean circuitos de protección adecuados.",
+      "en": "An inductor opposes rapid changes in current because it stores energy in a magnetic field. Interrupting current through a relay or motor can produce a voltage spike, which is why suitable protection circuits are used."
+    },
+    {
+      "id": "fact-16",
+      "es": "Un transformador puede cambiar el nivel de una tensión alterna sin unir eléctricamente sus dos bobinados, si estos están aislados. La energía se transfiere mediante un campo magnético variable; una tensión continua constante no produce esa transferencia sostenida.",
+      "en": "A transformer can change an AC voltage level without electrically joining its two windings when they are insulated. Energy is transferred through a changing magnetic field; a constant DC voltage does not produce sustained transfer."
+    },
+    {
+      "id": "fact-17",
+      "es": "Un fusible protege frente a sobrecorrientes mediante un elemento que se funde al calentarse demasiado. No todos actúan instantáneamente: se eligen según la corriente, la tensión y el tiempo que el circuito puede soportar.",
+      "en": "A fuse protects against overcurrent through an element that melts when it gets too hot. Not all fuses act instantly: they are selected according to current, voltage and how long the circuit can withstand an overload."
+    },
+    {
+      "id": "fact-18",
+      "es": "Las aletas de un disipador aumentan la superficie en contacto con el aire. Así ayudan a transferir calor desde el chip al ambiente. El disipador no produce frío: facilita la salida del calor que ya se está generando.",
+      "en": "A heat sink’s fins increase the surface area in contact with air. This helps transfer heat from a chip to its surroundings. A heat sink does not produce cold: it helps remove the heat already being generated."
+    },
+    {
+      "id": "fact-19",
+      "es": "Aunque un chip y su disipador parezcan lisos, entre ellos quedan pequeñas bolsas de aire. La pasta térmica rellena esas irregularidades y mejora el contacto térmico. Una capa excesiva puede perjudicar la transferencia de calor.",
+      "en": "Even when a chip and heat sink look smooth, tiny air pockets remain between them. Thermal paste fills these irregularities and improves thermal contact. An excessively thick layer can make heat transfer worse."
+    },
+    {
+      "id": "fact-20",
+      "es": "Un microcontrolador reúne procesador, memoria y periféricos para controlar un sistema. En un lavarropas, por ejemplo, puede interpretar sensores y gestionar tiempos y actuadores sin necesitar una computadora de propósito general.",
+      "en": "A microcontroller combines a processor, memory and peripherals to control a system. In a washing machine, for example, it can interpret sensors and manage timing and actuators without a general-purpose computer."
+    },
+    {
+      "id": "fact-21",
+      "es": "Un pin GPIO configurado como entrada puede leer un pulsador; configurado como salida puede controlar un LED mediante una resistencia adecuada. Pero sus límites eléctricos impiden alimentar directamente muchas cargas, como motores o relés.",
+      "en": "A GPIO pin configured as an input can read a push button; as an output it can control an LED through a suitable resistor. But its electrical limits prevent it from directly powering many loads, such as motors or relays."
+    },
+    {
+      "id": "fact-22",
+      "es": "La modulación PWM puede regular el brillo de un LED sin cambiar continuamente su tensión. Lo enciende y apaga muy rápido, variando la fracción de tiempo encendido. A suficiente frecuencia, percibimos un brillo medio en lugar de parpadeos.",
+      "en": "Pulse-width modulation can control an LED’s brightness without continuously changing its voltage. It switches the LED on and off rapidly, varying the fraction of time it is on. At a sufficient frequency, we perceive average brightness instead of flickering."
+    },
+    {
+      "id": "fact-23",
+      "es": "Un conversor analógico-digital no mide una tensión con precisión infinita. Un ADC ideal de 10 bits distingue 1.024 niveles. Su referencia de tensión y el ruido del circuito influyen en lo que realmente puede medir.",
+      "en": "An analog-to-digital converter does not measure voltage with infinite precision. An ideal 10-bit ADC distinguishes 1,024 levels. Its reference voltage and circuit noise influence what it can actually measure."
+    },
+    {
+      "id": "fact-24",
+      "es": "Un fotodiodo responde a la luz porque los fotones pueden generar pares de electrones y huecos en el semiconductor. Ese fenómeno permite detectar señales luminosas, desde un sensor de proximidad hasta receptores de comunicaciones por fibra óptica.",
+      "en": "A photodiode responds to light because photons can generate electron-hole pairs in a semiconductor. This phenomenon enables detection of light signals, from proximity sensors to fiber-optic communication receivers."
+    },
+    {
+      "id": "fact-25",
+      "es": "Un micrófono MEMS puede tener una membrana microscópica que se mueve con la presión sonora y cambia una capacitancia. Un circuito convierte esas variaciones en una señal útil para grabar voz o reconocer sonidos.",
+      "en": "A MEMS microphone can have a microscopic membrane that moves with sound pressure and changes a capacitance. A circuit converts those variations into a signal useful for recording speech or recognizing sounds."
+    },
+    {
+      "id": "fact-26",
+      "es": "En muchos altavoces, una corriente variable atraviesa una bobina situada en un campo magnético. La fuerza resultante mueve una membrana que desplaza el aire. Así una señal eléctrica se convierte en una onda sonora.",
+      "en": "In many loudspeakers, a varying current passes through a coil in a magnetic field. The resulting force moves a diaphragm that displaces air. This converts an electrical signal into a sound wave."
+    },
+    {
+      "id": "fact-27",
+      "es": "Una antena impresa puede ocupar apenas una esquina de una placa. Su geometría está relacionada con la frecuencia de trabajo y con el entorno electromagnético. Colocar metal demasiado cerca puede alterar su rendimiento.",
+      "en": "A printed antenna may occupy only a corner of a circuit board. Its geometry is related to the operating frequency and electromagnetic surroundings. Placing metal too close can change its performance."
+    },
+    {
+      "id": "fact-28",
+      "es": "En I²C, varios circuitos integrados comparten dos líneas: datos y reloj. Cada dispositivo responde a una dirección y las resistencias de pull-up ayudan a establecer el nivel alto de las señales. Así se reducen las conexiones necesarias.",
+      "en": "In I²C, several integrated circuits share two lines: data and clock. Each device responds to an address, and pull-up resistors help establish the high signal level. This reduces the number of connections needed."
+    },
+    {
+      "id": "fact-29",
+      "es": "La memoria flash puede conservar bits sin alimentación almacenando carga eléctrica en estructuras aisladas o de atrapamiento de carga. Escribir y borrar modifica ese estado, y el desgaste de esas estructuras limita los ciclos de programación.",
+      "en": "Flash memory can retain bits without power by storing electric charge in insulated or charge-trapping structures. Writing and erasing change that state, and wear in those structures limits the number of programming cycles."
+    },
+    {
+      "id": "fact-30",
+      "es": "La memoria DRAM almacena información como carga en pequeños condensadores que pierden carga con el tiempo. Por eso un controlador debe refrescarla periódicamente. Otras memorias RAM, como la SRAM, almacenan sus estados mediante circuitos distintos.",
+      "en": "DRAM stores information as charge in tiny capacitors that gradually lose their charge. A controller therefore has to refresh it periodically. Other RAM, such as SRAM, stores its states using different circuits."
+    },
+    {
+      "id": "fact-31",
+      "es": "Un regulador lineal reduce una tensión disipando energía como calor. Un regulador conmutado transfiere energía mediante pulsos y elementos de almacenamiento. Ambos pueden ofrecer una salida estable, pero difieren en eficiencia, ruido y complejidad.",
+      "en": "A linear regulator reduces voltage by dissipating energy as heat. A switching regulator transfers energy using pulses and energy-storage elements. Both can provide a stable output, but they differ in efficiency, noise and complexity."
+    },
+    {
+      "id": "fact-32",
+      "es": "Cuando un microcontrolador conmuta muchas señales a la vez, su consumo puede cambiar bruscamente. Los condensadores de desacoplo próximos a sus pines de alimentación ofrecen un camino local para esas corrientes transitorias y ayudan a estabilizar la tensión.",
+      "en": "When a microcontroller switches many signals at once, its power demand can change abruptly. Decoupling capacitors close to its power pins provide a local path for transient currents and help stabilize voltage."
+    },
+    {
+      "id": "fact-33",
+      "es": "Una señal necesita un camino de ida y otro de retorno. En una placa, un plano continuo de masa puede mantener ese retorno cerca de la pista. Esto ayuda a reducir interferencias y problemas de integridad de señal.",
+      "en": "A signal needs an outgoing path and a return path. On a circuit board, a continuous ground plane can keep that return close to the trace. This helps reduce interference and signal-integrity problems."
+    },
+    {
+      "id": "fact-34",
+      "es": "Una placa multicapa parece una sola lámina, pero puede contener varias capas de cobre separadas por material aislante. Las internas se utilizan para conexiones y planos de alimentación o masa que no son visibles desde el exterior.",
+      "en": "A multilayer board looks like a single sheet, but it can contain several copper layers separated by insulating material. Inner layers carry connections and power or ground planes that are not visible from the outside."
+    },
+    {
+      "id": "fact-35",
+      "es": "La chispa que a veces sentimos al tocar metal es una descarga electrostática. Una descarga mucho menor puede dañar las estructuras microscópicas de un chip sin que la persona la perciba. Por eso se aplican medidas antiestáticas al manipular componentes.",
+      "en": "The spark we sometimes feel when touching metal is an electrostatic discharge. A much smaller discharge can damage microscopic chip structures without being noticed. That is why anti-static precautions are used when handling components."
+    },
+    {
+      "id": "fact-36",
+      "es": "Una batería no contiene una reserva de electrones que se va vaciando. Durante la descarga, reacciones químicas sostienen una diferencia de potencial y permiten que circule carga por un circuito externo, transformando energía química en eléctrica.",
+      "en": "A battery does not contain a stock of electrons that gradually empties out. During discharge, chemical reactions sustain a potential difference and allow charge to circulate through an external circuit, converting chemical energy into electrical energy."
+    },
+    {
+      "id": "fact-37",
+      "es": "Al accionar un interruptor, la lámpara responde rápidamente aunque los electrones individuales de un cable se desplacen lentamente. Lo que se propaga a gran velocidad es el cambio del campo electromagnético, no el viaje de un electrón desde el interruptor.",
+      "en": "When a switch is operated, a lamp responds quickly even though individual electrons in a wire drift slowly. What propagates at high speed is the change in the electromagnetic field, not an electron traveling from the switch."
+    },
+    {
+      "id": "fact-38",
+      "es": "Dos chips pueden parecer iguales por fuera y realizar funciones totalmente distintas. El encapsulado protege el circuito y organiza sus conexiones; su forma por sí sola no permite conocer el pinout ni la función eléctrica de la pieza.",
+      "en": "Two chips can look identical from the outside and perform completely different functions. The package protects the circuit and organizes its connections; its shape alone cannot reveal the part’s pinout or electrical function."
+    },
+    {
+      "id": "fact-39",
+      "es": "Un archivo ECAD puede indicar dónde está cada componente, cómo se orienta y qué conexiones eléctricas tiene, incluso si no contiene su forma tridimensional. Esa información permite reconstruir una placa con evidencia técnica en lugar de adivinar posiciones.",
+      "en": "An ECAD file can indicate where each component is located, how it is oriented and what electrical connections it has, even if it does not contain its three-dimensional shape. This allows a board to be reconstructed using technical evidence instead of guessing positions."
+    },
+    {
+      "id": "fact-40",
+      "es": "Un modelo CAD puede mostrar con precisión la carcasa y los pines de un chip sin decir qué hace eléctricamente. Para explicar su funcionamiento hacen falta otras fuentes, como el esquema, la hoja de datos y la identificación del componente.",
+      "en": "A CAD model can precisely show a chip’s package and pins without explaining what it does electrically. Explaining its operation requires other sources, such as the schematic, datasheet and component identification."
+    }
+  ]
+}

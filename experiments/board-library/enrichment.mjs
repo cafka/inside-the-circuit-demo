@@ -60,9 +60,10 @@ export async function enrichCAD(directory,inventory,resources,{authority,onEvent
    const file=path.join(directory,asset.file),bytes=fs.readFileSync(file);if(hash(bytes)!==asset.sha256)throw Error('source_hash_mismatch');
    if(asset.normalizedECAD){
     // Preserve the richer original Altium reader when both describe the same source.
-    if(ecad.some(e=>e.asset.sha256===asset.normalizedFrom?.sourceSHA256))continue;
     const data=JSON.parse(bytes);if(!['kicad-normalized/1','delivered-ecad/1'].includes(data.adapter)||data.geometry?.units!=='mm')throw Error('invalid_normalized_ecad');
-    if(!seen.has(data.sha256)){seen.add(data.sha256);ecad.push({asset,data});}
+    const originalSHA=asset.normalizedFrom?.sha256||data.sha256;
+    if(ecad.some(e=>e.sourceDesignSHA256===originalSHA)){audit.candidates.push({sourceSHA256:asset.sha256,originalSourceSHA256:originalSHA,reason:'equivalent_normalization_richer_original_reader_preserved'});continue;}
+    if(!seen.has(originalSHA)){seen.add(originalSHA);ecad.push({asset,data,sourceDesignSHA256:originalSHA});}
     continue;
    }
    if(bytes.subarray(0,2).toString()!=='PK'){audit.errors.push({url:asset.url,reason:'ecad_format_not_supported',kind:asset.kind});continue;}
@@ -73,7 +74,9 @@ export async function enrichCAD(directory,inventory,resources,{authority,onEvent
    if(seen.has(asset.sha256))continue;seen.add(asset.sha256);
    if(ecad.length>=enrichmentPolicy.maxECADCandidates){audit.errors.push({reason:'ecad_candidate_budget'});break;}
    const target=path.join(directory,'ecad-'+asset.sha256+'.json');await subprocess('python',[path.join(DIR,'inspect-ecad.py'),file,target]);
-   ecad.push({asset:{...asset,archiveLicenses:inspection.licenses||[]},data:JSON.parse(fs.readFileSync(target))});
+   const data=JSON.parse(fs.readFileSync(target));
+   if(ecad.some(e=>e.sourceDesignSHA256===data.sha256)){audit.candidates.push({sourceSHA256:asset.sha256,originalSourceSHA256:data.sha256,reason:'same_original_design_in_another_container'});continue;}
+   seen.add(data.sha256);ecad.push({asset:{...asset,archiveLicenses:inspection.licenses||[]},data,sourceDesignSHA256:data.sha256});
   }catch(e){audit.errors.push({url:asset.url,reason:e.message});}
  }
  if(!ecad.length){audit.errors.push({reason:'no_supported_source_ECAD'});return finish();}

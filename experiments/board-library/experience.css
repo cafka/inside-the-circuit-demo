@@ -60,7 +60,6 @@ body:not([data-screen=explorer]) #minimize-card{display:none}
 /* Real onboarding progress stays visible from every entry screen. */
 #preparation-status{position:fixed;z-index:20;top:auto;bottom:max(24px,env(safe-area-inset-bottom));max-width:calc(100vw - 24px);white-space:normal;box-sizing:border-box}
 #preparation-status .text-button{white-space:nowrap}
-body[data-screen="camera"] #preparation-status{bottom:max(124px,calc(env(safe-area-inset-bottom) + 124px))}
 
 /* Consolidated photo flow: readable status, actions and proportional image bounds. */
 #photo-actions{position:absolute;z-index:5;left:12px;right:12px;bottom:125px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:10px;border-radius:16px;background:var(--panel,#1b2a3a);max-height:30vh;overflow:auto}

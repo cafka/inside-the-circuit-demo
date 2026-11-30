@@ -1,0 +1,40 @@
+import {chromium} from '@playwright/test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {ROOT} from './catalog.mjs';
+const out=path.join(ROOT,'.local/selection-fixed-camera/gestures');fs.mkdirSync(out,{recursive:true});
+const browser=await chromium.launch({channel:'chrome',headless:true}),report={checks:[],errors:[],timings:[]};
+const pose=s=>JSON.stringify([s.camera,s.target,s.cameraQuaternion,s.cameraZoom,s.cameraProjection,s.modelMatrix,s.controlLimits]);
+async function state(p){return p.evaluate(()=>boardLibraryDiagnostic.state());}
+async function open(p){p.on('pageerror',e=>report.errors.push(e.message));await p.goto('http://127.0.0.1:4188/?view=explorer');await p.locator('#catalog-toggle').click();await p.locator('[data-board-id="discovered-303d5ef190ffa846"]').click();await p.waitForFunction(()=>boardLibraryDiagnostic.state().ready);await p.waitForTimeout(150);}
+async function largest(p){return p.evaluate(()=>{const d=boardLibraryDiagnostic;return d.selectionAudit().bindings.map(c=>({id:c.id,point:d.componentScreen(c.id),bounds:d.componentBounds(c.id),nodes:c.nodes})).filter(c=>c.nodes.includes(d.hit(c.point.x,c.point.y))&&document.elementFromPoint(c.point.x,c.point.y)?.id==='viewer').sort((a,b)=>(b.bounds.right-b.bounds.left)*(b.bounds.bottom-b.bounds.top)-(a.bounds.right-a.bounds.left)*(a.bounds.bottom-a.bounds.top))[0];});}
+try{
+ for(const mobile of [false,true]){
+  const context=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1366,height:768},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:mobile?2:1,locale:'es-UY'}),p=await context.newPage();await open(p);const initial=pose(await state(p)),target=await largest(p),cdp=await context.newCDPSession(p),point=target.point;
+  // Slight finger/mouse motion must remain a tap without any camera delta.
+  if(mobile){await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...point,id:1}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:point.x+2,y:point.y+1,id:1}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
+  else{await p.mouse.move(point.x,point.y);await p.mouse.down();await p.mouse.move(point.x+2,point.y+1);await p.mouse.up();}
+  let s=await state(p);assert.equal(s.selection,target.id);assert.equal(pose(s),initial);report.checks.push({mobile,name:'2px tap motion preserves full camera and selects correct card',id:target.id});
+  assert.equal(await p.locator('#model-warning').isVisible(),false);assert.equal(await p.locator('#selection-legend').isVisible(),false);
+  await p.locator('#component-info').click();assert.ok(await p.locator('#selection-legend').isVisible());assert.equal(pose(await state(p)),initial);await p.screenshot({path:path.join(out,`${mobile?'mobile':'desktop'}-info.png`)});
+  await p.locator('#component-info').click();await p.locator('#expand-card').click();assert.equal(pose(await state(p)),initial);await p.locator('#minimize-card').click();assert.ok(await p.locator('#card').evaluate(n=>n.classList.contains('minimized')));assert.equal(pose(await state(p)),initial);await p.screenshot({path:path.join(out,`${mobile?'mobile':'desktop'}-minimized.png`)});
+  await p.locator('#details-toggle').click();assert.match(await p.locator('#board-education').innerText(),/degeneradas/);await p.screenshot({path:path.join(out,`${mobile?'mobile':'desktop'}-board-info.png`)});await p.locator('#board-dialog [data-open-admin]').click();assert.match(await p.locator('#provenance').innerText(),/ShapeFix_Face/);await p.locator('#details-dialog [data-close]').click();assert.equal(pose(await state(p)),initial);
+  await p.locator('[data-language="en"]').click();await p.locator('#component-info').click();assert.match(await p.locator('#selection-legend').innerText(),/Solid yellow/);assert.equal(pose(await state(p)),initial);await p.locator('#component-info').click();await p.locator('#details-toggle').click();assert.match(await p.locator('#board-education').innerText(),/degenerate faces/);await p.locator('#board-dialog [data-close]').click();report.checks.push({mobile,name:'Explanation moved to component/board info and Administration, ES/EN; camera unchanged'});
+  await p.locator('#close-card').click();assert.equal(pose(await state(p)),initial);
+  // Unbound real CAD must clear the previous component card, never keep its identity.
+  await (mobile?p.touchscreen.tap(point.x,point.y):p.mouse.click(point.x,point.y));const unbound=await p.evaluate(()=>{const d=boardLibraryDiagnostic,nodes=new Set(d.selectionAudit().bindings.flatMap(b=>b.nodes)),r=document.querySelector('#viewer').getBoundingClientRect();for(let y=r.y+180;y<r.bottom-90;y+=10)for(let x=r.x+20;x<r.right-20;x+=10){const node=d.hit(x,y);if(node&&!nodes.has(node)&&document.elementFromPoint(x,y)?.id==='viewer')return {x,y,node};}});assert.ok(unbound);const start=performance.now();await (mobile?p.touchscreen.tap(unbound.x,unbound.y):p.mouse.click(unbound.x,unbound.y));const after=await state(p);report.timings.push({mobile,operation:'unbound pick including browser roundtrip',ms:performance.now()-start});assert.equal(after.selection,null);assert.equal(await p.locator('#card').isVisible(),false);assert.match(await p.locator('#viewer-message').innerText(),/no verified electrical association/);assert.equal(pose(after),initial);report.checks.push({mobile,name:'Unbound pick clears old card and preserves camera',node:unbound.node});
+  if(await p.locator('#close-nearby').isVisible())await p.locator('#close-nearby').click();
+  // Deliberate drag/pinch are the only camera changes, and never selections.
+  await (mobile?p.touchscreen.tap(point.x,point.y):p.mouse.click(point.x,point.y));assert.equal((await state(p)).selection,target.id);
+  const beforeGesture=await state(p);if(mobile){await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:90,y:650,id:1},{x:260,y:650,id:2}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:70,y:630,id:1},{x:280,y:670,id:2}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}else {await p.mouse.move(1150,550);await p.mouse.down();await p.mouse.move(1100,420,{steps:12});await p.mouse.up();}
+  const afterGesture=await state(p);assert.equal(afterGesture.selection,beforeGesture.selection);assert.notEqual(pose(afterGesture),pose(beforeGesture));report.checks.push({mobile,name:mobile?'Native pinch changes camera only by user gesture':'Native drag changes camera only by user gesture'});
+  const userView=pose(afterGesture),next=await p.evaluate(selected=>boardLibraryDiagnostic.selectionAudit().bindings.find(c=>c.id!==selected).id,target.id);await p.locator('#components-toggle').click();await p.locator(`[data-component-id="${next}"]`).click();assert.equal((await state(p)).selection,next);assert.equal(pose(await state(p)),userView);report.checks.push({mobile,name:'Menu selection preserves the arbitrary view reached by user gesture'});
+  await context.close();
+ }
+ // Negative control: unresolved geometric losses remain visible. Response fixture only; catalogue unchanged.
+ const p=await browser.newPage();await p.route('**/api/boards/discovered-303d5ef190ffa846',async route=>{const response=await route.fetch(),r=await response.json();r.cadAudit=null;r.conversion={...r.conversion,geometryComplete:false,unresolvedMissingFaces:1,justifiedDegenerateFaces:1};await route.fulfill({response,json:r});});await open(p);assert.ok(await p.locator('#model-warning').isVisible());report.checks.push({name:'Unresolved CAD loss stays visible (response fixture, not catalogue mutation)'});await p.close();
+ assert.deepEqual(report.errors,[]);report.passed=true;
+}catch(e){report.passed=false;report.error=e.message;report.stack=e.stack;process.exitCode=1;await browser.contexts().at(-1)?.pages().at(-1)?.screenshot({path:path.join(out,'failure.png')}).catch(()=>{});}
+finally{await browser.close();fs.writeFileSync(path.join(out,'gestures.json'),JSON.stringify(report,null,2));}
+console.log(JSON.stringify(report));

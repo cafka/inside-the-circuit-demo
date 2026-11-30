@@ -8,6 +8,7 @@
   "maxImages": 7,
   "maxPDFs": 3,
   "maxObjects": 100,
+  "coverageRecovery": {"enabled": true, "batchSize": 12},
   "textureLongSide": 1024,
   "inputPerMillionUSD": 2.0,
   "outputPerMillionUSD": 12.0,

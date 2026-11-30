@@ -96,7 +96,7 @@ def read_glb(file):
    for p in g['meshes'][node['mesh']]['primitives']:
     a=accessor(p['attributes']['POSITION']);world=(np.c_[a,np.ones(len(a))]@matrix.T)[:,:3]*1000
     idx=accessor(p['indices']).reshape(-1,3) if 'indices' in p else np.arange(len(a)).reshape(-1,3)
-    points.extend(world.tolist());triangles.extend((idx+offset).tolist());offset+=len(a)
+    points.extend(world.tolist());triangles.extend((idx.astype(np.int64)+offset).tolist());offset+=len(a)
    points=np.array(points);nodes.append(dict(index=index,name=node.get('name'),chain=chain,min=points.min(0).tolist(),max=points.max(0).tolist(),points=points,triangles=np.array(triangles)))
   for c in node.get('children',[]):visit(c,matrix,chain)
  for index in g['scenes'][g.get('scene',0)]['nodes']:visit(index,np.eye(4))

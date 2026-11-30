@@ -1,3 +1,4 @@
+import {recoverProposalShape} from './photo-conflicts.mjs';
 import {validVisiblePolygon} from './photo-shape.mjs';
 import {JSON_SCHEMA,parseIdentity,firebaseResponseSchema} from '../../src/identity/schema.mjs';
 import {normalizeTerm,documentTerms,matchesDocumentTerm,termPolicy} from './component-terms.mjs';
@@ -28,8 +29,13 @@ export function parseScene(raw,{maximumComponents=512}={}){
  try{const text=raw.trim().replace(/^```(?:json)?\s*\n([\s\S]*?)\n```$/i,'$1'),v=normalizeScene(JSON.parse(text)),identity=parseIdentity(JSON.stringify(v.identity));if(!identity.valid)return {...identity,components:[]};
   if(Object.keys(v).filter(k=>k!=='identityEvidence').sort().join(',')!=='boardPresence,components,identity'||!['present','absent','uncertain'].includes(v.boardPresence)||!Array.isArray(v.components)||v.components.length>maximumComponents)throw Error('scene_fields');
   if(v.boardPresence!=='present'&&(v.identity.status!=='unknown'||v.components.length))throw Error('presence_identity_contradiction');
-  const ids=new Set();for(const c of v.components){if(Object.keys(c).filter(k=>k!=='visiblePolygon').sort().join(',')!=='box,evidence,id,marking,name,status'||typeof c.id!=='string'||!c.id||c.id.length>80||ids.has(c.id)||typeof c.name!=='string'||!c.name.trim()||c.name.length>160||!(c.marking===null||typeof c.marking==='string'&&c.marking.length<=160)||typeof c.evidence!=='string'||!c.evidence.trim()||c.evidence.length>800||!['proposed','ambiguous'].includes(c.status)||!Array.isArray(c.box)||c.box.length!==4||c.box.some(n=>!Number.isFinite(n)||n<0||n>1000)||c.box[0]>=c.box[2]||c.box[1]>=c.box[3])throw Error('invalid_component_proposal');ids.add(c.id);}
-  const warnings=[];const components=v.components.map(c=>{if(c.visiblePolygon===undefined||c.visiblePolygon===null)return c;const shape=c.visiblePolygon;const points=Array.isArray(shape)&&shape.every(p=>p&&typeof p==='object'&&!Array.isArray(p)&&Object.keys(p).sort().join(',')==='x,y')?shape.map(p=>[p.x,p.y]):undefined;if(points&&validVisiblePolygon(points,c.box))return {...c,visiblePolygon:points};warnings.push({id:c.id,reason:'invalid_visible_polygon_ignored',rawPolygon:shape});return {...c,visiblePolygon:null};});
+  const ids=new Set(),warnings=[],components=[];
+  for(const [index,rawComponent] of v.components.entries()){
+   const c={...rawComponent};
+   if(Object.keys(c).filter(k=>k!=='visiblePolygon').sort().join(',')!=='box,evidence,id,marking,name,status'||typeof c.name!=='string'||!c.name.trim()||c.name.length>160||!(c.marking===null||typeof c.marking==='string'&&c.marking.length<=160)||typeof c.evidence!=='string'||!c.evidence.trim()||c.evidence.length>800||!['proposed','ambiguous'].includes(c.status)||!Array.isArray(c.box)||c.box.length!==4||c.box.some(n=>!Number.isFinite(n)||n<0||n>1000)||c.box[0]>=c.box[2]||c.box[1]>=c.box[3]){warnings.push({index,id:c.id,reason:'invalid_component_proposal_isolated',original:rawComponent});continue;}
+   if(typeof c.id!=='string'||!c.id||c.id.length>80||ids.has(c.id)){c.originalId=c.id;c.id='observation-'+index;while(ids.has(c.id))c.id+='-n';warnings.push({index,id:c.id,originalId:c.originalId,reason:'instance_identifier_normalized_not_physical_merge'});}ids.add(c.id);
+   const recovered=recoverProposalShape(c);components.push(recovered.proposal);warnings.push(...recovered.trace);
+  }
   return {...identity,boardPresence:v.boardPresence,components,warnings,identityEvidence:v.identityEvidence??null};
  }catch(e){return {valid:false,identity:null,components:[],errors:[e.message]};}
 }

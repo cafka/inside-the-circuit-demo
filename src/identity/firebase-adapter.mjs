@@ -37,7 +37,7 @@ export function createFirebaseAdapter(config,{sdkLoader=loadFirebaseSDK,hasLangu
     async appCheckToken(){
       return (await context()).token();
     },
-    async infer({lane,capture,signal,onTiming=()=>{}}) {
+    async infer({lane,capture,signal,onTiming=()=>{},beforeGenerate=()=>{}}) {
       const logContext=operationContext(),callId=crypto.randomUUID();
       validateConfig(settings); signal.throwIfAborted();
       // SDK 13.4.0 creates no Chrome adapter when LanguageModel is absent.
@@ -73,7 +73,7 @@ export function createFirebaseAdapter(config,{sdkLoader=loadFirebaseSDK,hasLangu
         // generateContent. Initializing Nano is cancellable via createOptions.
         // Cloud transport keeps its SDK timeout. The local deadline is also
         // forwarded to the native prompt and ignores any late response.
-        let result;const parts=[{text:prompt},{inlineData:{mimeType:capture.mimeType,data:capture.base64}}];const generate=()=>{logEvent('gemini','inference_request',{callId,source:lane==='nano'?'on_device':'in_cloud',model:lane==='cloud'?cloudModel:null,parts,sections:inputSections(parts),responseSchema:jsonSchema},'INFO',logContext);logModelCall({callId,source:lane==='nano'?'on_device':'in_cloud',model:lane==='cloud'?cloudModel:null},logContext);return model.generateContent([prompt,{type:'inlineData',inlineData:{mimeType:capture.mimeType,data:capture.base64}}]);};
+        let result;const parts=[{text:prompt},{inlineData:{mimeType:capture.mimeType,data:capture.base64}}];const generate=async()=>{await beforeGenerate();signal.throwIfAborted();logEvent('gemini','inference_request',{callId,source:lane==='nano'?'on_device':'in_cloud',model:lane==='cloud'?cloudModel:null,parts,sections:inputSections(parts),responseSchema:jsonSchema},'INFO',logContext);logModelCall({callId,source:lane==='nano'?'on_device':'in_cloud',model:lane==='cloud'?cloudModel:null},logContext);return model.generateContent([prompt,{type:'inlineData',inlineData:{mimeType:capture.mimeType,data:capture.base64}}]);};
         try {result=await (deadline?deadline.run(generate):generate());}
         finally {onTiming('inferenceMs',performance.now()-inferStart);}
         signal.throwIfAborted();

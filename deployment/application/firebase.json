@@ -1,0 +1,9 @@
+{
+  "hosting": {
+    "site": "itc-nano-lab-20261121",
+    "public": "hosting-public",
+    "ignore": ["**/.*"],
+    "headers": [{"source":"/**","headers":[{"key":"Cache-Control","value":"no-store"},{"key":"X-Content-Type-Options","value":"nosniff"}]}],
+    "rewrites": [{"source":"**","run":{"serviceId":"itc-application","region":"us-central1"}}]
+  }
+}

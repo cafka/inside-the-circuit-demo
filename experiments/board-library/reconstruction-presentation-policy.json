@@ -1,5 +1,5 @@
 {
-  "version": "educational-relief/2",
+  "version": "photographic-surface/3",
   "allowApproximateSubstrate": true,
   "approximateThicknessMm": 1.6,
   "basis": "User-authorized educational representation; not a measurement or manufacturer dimension",
@@ -8,6 +8,6 @@
   "foregroundOccupancy": 0.7,
   "maxBackAspectError": 0.05,
   "maxHoleRegistrationErrorMm": 1.5,
-  "minimumComponentReliefMm": 0.6,
-  "reliefBasis": "User-authorized minimum educational relief. Actual component heights remain unknown."
+  "minimumComponentReliefMm": 0,
+  "reliefBasis": "Unknown component heights remain photographic surfaces; no illustrative component volume is generated."
 }

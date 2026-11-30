@@ -4,6 +4,11 @@ import {auditHeights} from '../experiments/board-library/reconstruction-height-e
 import assert from 'node:assert/strict';import test from 'node:test';
 const sources=[{id:'s',mimeType:'image/png'}];
 const sample=()=>({referenceImageId:'s',board:{corners:[[0,0],[1000,0],[1000,1000],[0,1000]],outline:[[0,0],[1000,0],[1000,1000],[0,1000]],widthMm:40,depthMm:20,dimensionsEvidence:{sourceId:'s',basis:'documented',quote:'40 x 20 mm'},thicknessMm:null,thicknessEvidence:{basis:'unknown'},colourSamplePoint:[500,500],holes:[]},objects:[],contacts:[]});
+test('a source explicitly labelled a technical drawing is dimensional evidence, never a photograph texture',()=>{
+ const drawing={id:'s',mimeType:'image/png',caption:'Dimensional drawing',referenceEligible:false};
+ assert.ok(validateReconstruction(sample(),[drawing]).errors.includes('reference_is_technical_illustration'));
+ assert.ok(validateReconstruction({...sample(),referenceImageId:'photo'},[drawing,{id:'photo',mimeType:'image/png',referenceEligible:true}]).valid);
+});
 test('unknown heights remain acceptable; invented scale and unsupported heights rejected',()=>{const a=sample();assert.ok(validateReconstruction(a,sources).valid);a.board.dimensionsEvidence.sourceId='invented';assert.equal(validateReconstruction(a,sources).valid,false);a.board.dimensionsEvidence.sourceId='s';a.board.thicknessMm=1.6;assert.equal(validateReconstruction(a,sources).valid,false);});
 test('out of image coordinates rejected',()=>{const a=sample();a.board.corners[0]=[-5,0];assert.equal(validateReconstruction(a,sources).valid,false);});
 test('photo suffix does not imply another hardware variant; CAD variant protection stays',()=>{const id={model:'Test Board',manufacturer:'Maker'};assert.equal(resourceRole({url:'https://example.org/test-board-2_ab123.jpg',kind:'image'},id),'linked_document');assert.equal(resourceRole({url:'https://example.org/test-board-pro.step',kind:'step'},id),'related_variant');});

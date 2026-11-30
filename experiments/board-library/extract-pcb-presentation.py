@@ -187,20 +187,20 @@ def build(config, data, out):
     output=out/'pcb-details.glb';writer=RWGltf_CafWriter(TCollection_AsciiString(str(output)),True);writer.SetMergeFaces(True)
     c=writer.ChangeCoordinateSystemConverter();c.SetInputLengthUnit(.001);c.SetOutputLengthUnit(1);c.SetInputCoordinateSystem(RWMesh_CoordinateSystem_Zup);c.SetOutputCoordinateSystem(RWMesh_CoordinateSystem_Yup)
     assert writer.Perform(doc,TColStd_IndexedDataMapOfStringString(),Message_ProgressRange())
-    width=max(x for x,y in data['outlineMm']);height=max(y for x,y in data['outlineMm']);scale=config['textureWidth']/width
+    minx=min(x for x,y in data['outlineMm']);miny=min(y for x,y in data['outlineMm']);width=max(x for x,y in data['outlineMm'])-minx;height=max(y for x,y in data['outlineMm'])-miny;scale=config['textureWidth']/width
     artwork=[]
     for layer in config['silkLayers']:
         im=Image.new('RGBA',(config['textureWidth'],round(height*scale)))
         for region in data['regions']:
             if region['layer']!=layer:continue
-            mask=Image.new('RGBA',im.size);draw=ImageDraw.Draw(mask);pt=lambda p:(p[0]*scale,(height-p[1])*scale)
+            mask=Image.new('RGBA',im.size);draw=ImageDraw.Draw(mask);pt=lambda p:((p[0]-minx)*scale,(height+miny-p[1])*scale)
             draw.polygon([pt(p) for p in region['outer']],fill=(245,247,245,255))
             for hole in region['holes']:draw.polygon([pt(p) for p in hole],fill=(0,0,0,0))
             im.alpha_composite(mask)
         # Artwork is ink on the substrate, never a sheet across an open drill.
         draw=ImageDraw.Draw(im)
         for hole in holes:
-            x,y=hole['xy'];r=hole['hole']/2
+            x,y=hole['xy'];x-=minx;y-=miny;r=hole['hole']/2
             draw.ellipse([(x-r)*scale,(height-y-r)*scale,(x+r)*scale,(height-y+r)*scale],fill=(0,0,0,0))
         file=out/('silk-'+str(layer)+'.png');im.save(file,optimize=True)
         artwork.append(dict(file=file.name,sha256=sha(file.read_bytes()),bytes=file.stat().st_size,size=list(im.size),sourceRegions=sum(r['layer']==layer for r in data['regions'])))

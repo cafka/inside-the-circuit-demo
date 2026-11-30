@@ -10,7 +10,7 @@ import {subprocess} from './pipeline.mjs';
 const readerVersion=()=>hash(Buffer.concat(fs.readdirSync(path.join(DIR,'ecad-readers')).filter(n=>n.endsWith('.py')).sort().map(n=>fs.readFileSync(path.join(DIR,'ecad-readers',n)))));
 export async function readDeliveredECAD(directory,candidate,{run=subprocess}={}){
  const start=performance.now(),input=path.join(directory,candidate.file),version=readerVersion();
- const out=path.join(directory,'technical-readers',candidate.sha256),receiptFile=path.join(out,'receipt.json');
+ const out=path.join(directory,'r',candidate.sha256.slice(0,24)),receiptFile=path.join(out,'receipt.json');
  fs.mkdirSync(out,{recursive:true});
  let receipt;try{receipt=JSON.parse(fs.readFileSync(receiptFile));}catch{}
  // Gerber companions affect the result: hash every regular sibling, not just the profile.

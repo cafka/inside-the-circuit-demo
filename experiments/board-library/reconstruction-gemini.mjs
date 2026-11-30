@@ -11,7 +11,7 @@ export const reconstructionPolicy=JSON.parse(fs.readFileSync(path.join(DIR,'reco
 const clean=e=>String(e.message).replace(/key=[^&\s)]+/g,'key=[REDACTED]').replace(/AIza[\w-]+/g,'[REDACTED]');
 
 // Consent/configuration is provisioned outside the app. This adapter can never enable billing.
-export async function analyseReconstruction(parts,directory,{name="gemini-reconstruction",schema=reconstructionSchema,model=reconstructionPolicy.model,maxOutputTokens=reconstructionPolicy.maxOutputTokens,onEvent=()=>{}}={}){
+export async function analyseReconstruction(parts,directory,{name="gemini-reconstruction",schema=reconstructionSchema,model=reconstructionPolicy.model,maxOutputTokens=reconstructionPolicy.maxOutputTokens,onEvent=()=>{},stage="reconstruction_inference"}={}){
  const output=path.join(directory,name+".json"),requestSHA256=hash(JSON.stringify(parts));
  const browser=browserInference();
  if(browser){
@@ -22,14 +22,15 @@ export async function analyseReconstruction(parts,directory,{name="gemini-recons
   const startedUTC=new Date().toISOString();
   const result={schema:reconstructionPolicy.version,startedUTC,requestSHA256,modelRequested:browser.model,status:'running',requests:0,inputParts:parts.map(x=>x.inlineData?{mimeType:x.inlineData.mimeType,sha256:hash(Buffer.from(x.inlineData.data,'base64'))}:x)};
   saveJSON(output,result);
-  const event={stage:'reconstruction_inference',status:'running',route:'hybrid_pending',model:null,algorithm:'Firebase_AI_Logic'};
+  const event={stage,status:'running',route:'hybrid_pending',model:null,algorithm:'Firebase_AI_Logic'};
   onEvent(event);browser.onEvent?.(event);
   try{
-   const response=await browser.requestWork({type:'infer',kind:'reconstruction',model:browser.model,parts,responseSchema:JSON.parse(JSON.stringify(schema)),maxOutputTokens});
+   const response=await browser.requestWork({type:'infer',kind:'reconstruction',stage,model:browser.model,parts,responseSchema:JSON.parse(JSON.stringify(schema)),maxOutputTokens});
    Object.assign(result,response,{requests:response.cloudGenerationAttempts??(response.inferenceSource==='on_device'?0:response.generationAttempts??null),evidenceKind:'firebase_ai_logic_browser',requestSHA256});
    if(result.status!=='completed'||!['on_device','in_cloud'].includes(result.inferenceSource))throw Error(result.error||'unexpected_inference_source');
   }catch(e){result.status='failed';result.error=clean(e);if(result.cloudGenerationAttempts===undefined)result.requests=null;}
   saveJSON(output,result);
+  const terminal={stage,status:result.status==='completed'?'complete':'failed',route:result.inferenceSource,model:result.modelVersion||result.modelRequested,detail:result.error||null};onEvent(terminal);browser.onEvent?.(terminal);
   if(result.status!=='completed')throw Object.assign(Error(result.error),{inferenceRecord:result});
   return result;
  }
@@ -62,12 +63,13 @@ export async function analyseReconstruction(parts,directory,{name="gemini-recons
    if(!r.ok)throw Error('AppCheck HTTP '+r.status);const v=await r.json();return{token:v.token,expireTimeMillis:Date.now()+parseFloat(v.ttl)*1000};
   }})});await getToken(check,true);
   const ai=getAI(app,{backend:new GoogleAIBackend()}),generativeModel=getGenerativeModel(ai,{mode:InferenceMode.ONLY_IN_CLOUD,inCloudParams:{model:p.model,generationConfig:{maxOutputTokens:p.maxOutputTokens,responseMimeType:'application/json',responseSchema:schema}}},{timeout:300000});
-  onEvent({stage:'reconstruction_inference',status:'running',route:'in_cloud',model:p.model,algorithm:'Firebase_AI_Logic'});
+  onEvent({stage,status:'running',route:'in_cloud',model:p.model,algorithm:'Firebase_AI_Logic'});
   result.initializationMs=performance.now()-start;const at=performance.now(),response=(await generativeModel.generateContent(parts)).response;
   result.inferenceMs=performance.now()-at;result.inferenceSource=response.inferenceSource;result.outputLiteral=response.text();result.responseOriginal=JSON.parse(JSON.stringify(response));
   result.usageMetadata=response.usageMetadata??result.transport.body.usageMetadata;result.modelVersion=response.modelVersion??result.transport.body.modelVersion;
   const u=result.usageMetadata;result.estimatedCostUSD=u&&p.model===reconstructionPolicy.model?((u.promptTokenCount||0)*p.inputPerMillionUSD+((u.candidatesTokenCount||0)+(u.thoughtsTokenCount||0))*p.outputPerMillionUSD)/1e6:null;
   persist();result.parsed=JSON.parse(result.outputLiteral);if(!['on_device','in_cloud'].includes(result.inferenceSource))throw Error('unexpected_inference_source');result.status='completed';
  }catch(e){result.status='failed';result.error=clean(e);}finally{globalThis.fetch=originalFetch;if(app)await deleteApp(app);result.totalMs=performance.now()-start;persist();}
+ onEvent({stage,status:result.status==='completed'?'complete':'failed',route:result.inferenceSource,model:result.modelVersion||result.modelRequested,detail:result.error||null});
  if(result.status!=='completed')throw Object.assign(Error(result.error),{inferenceRecord:result});return result;
 }

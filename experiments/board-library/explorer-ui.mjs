@@ -5,6 +5,12 @@ export function createExplorerUI({getSelectedBounds,getBoardBounds,onCloseCard,o
   // Preparation also starts from Home and Camera; keep its live status outside
   // the explorer screen, which is hidden until the model is ready.
   document.body.append($('#preparation-status'));
+  const dock=document.createElement('section');dock.id='job-progress-dock';dock.hidden=true;dock.setAttribute('aria-label',t('ui.preparation'));
+  const minimize=document.createElement('button');minimize.type='button';minimize.className='icon-button';minimize.id='minimize-job-progress';minimize.textContent='−';minimize.setAttribute('aria-label',t('flow.minimizePanel'));minimize.title=t('flow.minimizePanel');
+  dock.append(minimize,$('#preparation-panel'));document.body.append(dock);
+  function showProgress(){if(!$('#preparation-panel').hidden){closeMenus();dock.hidden=false;$('#show-preparation').setAttribute('aria-expanded','true');}}
+  function minimizeProgress(){dock.hidden=true;$('#show-preparation').setAttribute('aria-expanded','false');}
+  minimize.onclick=minimizeProgress;$('#show-preparation').setAttribute('aria-controls','job-progress-dock');
   const card=$('#card'),activeStage=()=>document.body.dataset.screen==='camera'?$('#camera-stage'):$('#stage');
   function tab(button) {
     const dialog=button.closest('dialog');
@@ -32,7 +38,7 @@ export function createExplorerUI({getSelectedBounds,getBoardBounds,onCloseCard,o
   $('#components-toggle').onclick=()=>open('components-dialog');
   $('#details-toggle').onclick=()=>open('board-dialog');
   for(const b of document.querySelectorAll('[data-open-admin]'))b.onclick=()=>{onAdminOpen?.();open('details-dialog',b.dataset.openAdmin||'tab-info');};
-  $('#show-preparation').onclick=()=>open('details-dialog','tab-diagnostics');
+  $('#show-preparation').onclick=showProgress;
   $('#minimize-card').onclick=()=>{const small=card.classList.toggle('minimized');$('#minimize-card').setAttribute('aria-expanded',String(!small));$('#minimize-card').title=$('#minimize-card').ariaLabel=t(small?'selection.restoreCard':'selection.minimizeCard');placeCard();};
   $('#read-more').onclick=$('#expand-card').onclick=()=>{card.classList.remove('minimized');$('#minimize-card').setAttribute('aria-expanded','true');const expanded=card.classList.toggle('expanded');$('#card-details').hidden=!expanded;$('#read-more').textContent=t(expanded?'review.showLess':'review.readMore');$('#expand-card').setAttribute('aria-expanded',expanded);$('#expand-card').setAttribute('aria-label',expanded?t('collapse'):t('ui.expand_card'));$('#expand-card').title=expanded?t('collapse'):t('ui.expand_card');placeCard();};
   $('#component-info').onclick=()=>{card.classList.remove('minimized');const panel=$('#component-diagnostic'),open=panel.hidden;card.classList.toggle('diagnostic-open',open);panel.hidden=!open;$('#component-info').setAttribute('aria-expanded',String(open));placeCard();if(open)panel.scrollIntoView({block:'nearest',behavior:'smooth'});};
@@ -43,22 +49,23 @@ export function createExplorerUI({getSelectedBounds,getBoardBounds,onCloseCard,o
     if(card.hidden)return;
     const stage=activeStage(),isCamera=document.body.dataset.screen==='camera',W=stage.clientWidth,H=stage.clientHeight;
     if(!W||!H)return;
-    const top=isCamera?(H<450?150:228):(H<450?76:88),width=Math.min(W-24,H<450?330:390),bottom=isCamera?(H<450?12:125):(H<450?12:95);
-    const wanted=card.classList.contains('expanded')||!$('#component-diagnostic').hidden?560:430,maxHeight=Math.max(94,Math.min(wanted,H-top-bottom));
+    const desktop=window.matchMedia('(min-width:900px)').matches;
+    const top=isCamera?(H<450?150:228):(H<450?76:88),width=Math.min(W-24,H<450?330:desktop?480:390),bottom=isCamera?(H<450?12:125):(H<450?12:95);
+    const wanted=card.classList.contains('expanded')||!$('#component-diagnostic').hidden?desktop?660:560:desktop?540:430,maxHeight=Math.max(94,Math.min(wanted,H-top-bottom));
     const left=12; // Fixed viewport position; orbit, pan and zoom never move the card.
     card.style.left=left+'px';card.style.top=top+'px';card.style.width=width+'px';card.style.maxHeight=maxHeight+'px';card.dataset.placement='top';
   }
-  onLocaleChange(()=>{const expanded=card.classList.contains('expanded');$('#read-more').textContent=t(expanded?'review.showLess':'review.readMore');$('#expand-card').setAttribute('aria-label',t(expanded?'collapse':'ui.expand_card'));$('#expand-card').title=t(expanded?'collapse':'ui.expand_card');placeCard();});
+  onLocaleChange(()=>{minimize.title=minimize.ariaLabel=t('flow.minimizePanel');dock.setAttribute('aria-label',t('ui.preparation'));const expanded=card.classList.contains('expanded');$('#read-more').textContent=t(expanded?'review.showLess':'review.readMore');$('#expand-card').setAttribute('aria-label',t(expanded?'collapse':'ui.expand_card'));$('#expand-card').title=t(expanded?'collapse':'ui.expand_card');placeCard();});
 
   const observer=new ResizeObserver(placeCard);observer.observe($('#stage'));observer.observe($('#camera-stage'));
   return {
-    open,closeMenus,placeCard,
+    open,closeMenus,placeCard,showProgress,minimizeProgress,
     selected(){closeMenus();if(document.body.dataset.screen!=='explorer')card.classList.remove('minimized');card.classList.remove('diagnostic-open');$('#component-diagnostic').hidden=true;$('#component-info').setAttribute('aria-expanded','false');$('.card-scroll').scrollTop=0;card.classList.remove('expanded');$('#card-details').hidden=true;$('#read-more').textContent=t('review.readMore');$('#expand-card').setAttribute('aria-expanded','false');$('#expand-card').setAttribute('aria-label',t('ui.expand_card'));$('#expand-card').title=t('ui.expand_card');lastLayout='';placeCard();},
     loading(){closeMenus();$('#empty-state').hidden=true;$('#loading-state').hidden=false;},
     loaded(){ $('#loading-state').hidden=true;$('.board-heading').hidden=false;$('#view-controls').hidden=false;$('#viewer-message').hidden=false;$('#components-toggle').disabled=false;},
     loadFailed(hasModel){$('#loading-state').hidden=true;$('#empty-state').hidden=hasModel;},
-    progress(status){if(status==='running'&&!preparing)closeMenus();preparing=status==='running';$('#preparation-panel').hidden=false;$('#preparation-status').hidden=!preparing;},
-    settle(){preparing=false;$('#preparation-status').hidden=true;const progress=$('#progress');if(!progress.hasAttribute('value'))progress.value=0;},
+    progress(status){preparing=status==='running';$('#preparation-panel').hidden=false;$('#preparation-status').hidden=false;$('#preparation-status .spinner').hidden=!preparing;},
+    settle(){preparing=false;$('#preparation-status .spinner').hidden=true;const progress=$('#progress');if(!progress.hasAttribute('value'))progress.value=0;},
     error(message){for(const p of document.querySelectorAll('.panel-error'))p.textContent=message;}
   };
 }

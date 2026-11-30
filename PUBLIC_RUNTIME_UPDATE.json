@@ -1,0 +1,1321 @@
+{
+  "sourceCommit": "219f4df2e87f4de99b872cd2c8b93f83ab286af0",
+  "sourceBranch": "integration/functional-delivery-consolidation",
+  "historyCopied": false,
+  "savedModelsCopiedOrModified": false,
+  "secretsPatternFindings": [],
+  "files": [
+    {
+      "path": "config/firebase.example.json",
+      "sha256": "7828c57dba93d1d7934166a83a646d4ad0da2d2650b41734d55c6e43d4e9a63c"
+    },
+    {
+      "path": "config/identity.example.json",
+      "sha256": "a86de04e2bbb9065f6e8aa5045ea152921fc29df0a7183947566b30b0e7f712f"
+    },
+    {
+      "path": "config/library-lock.json",
+      "sha256": "24815c81943cecc57af901f63243abb6ab4f08dbd36f9f2769a9be620e495087"
+    },
+    {
+      "path": "config/library.json",
+      "sha256": "759566fb6c45cdc0e633bbf7e817577f3851e4f2f0ede816e33bf9f6f10f3466"
+    },
+    {
+      "path": "config/runtime.example.json",
+      "sha256": "1eb4f03646b402cd0cef8e55fd033784b2e43176b8979a91b687b1ea83d71bab"
+    },
+    {
+      "path": "deployment/application/Dockerfile",
+      "sha256": "1dfc693ee6864117a91930af3df978d3deae5a73275df62d7a028f6a056437f9"
+    },
+    {
+      "path": "deployment/application/cloudbuild.yaml",
+      "sha256": "6609a73f7d11d24922238d9fae74a6dbdda4b745392791e9b8dacd5bbf7253a1"
+    },
+    {
+      "path": "deployment/application/deploy.sh",
+      "sha256": "70260f138933477ed2d3be7a77ce03e5d9bb9d56e8a8f7d4634a672fe0ad050f"
+    },
+    {
+      "path": "deployment/application/firebase.json",
+      "sha256": "1fc131df2cea4447c7acdb7239f85be5c853adac6a07dd8cb69e1e29436c1040"
+    },
+    {
+      "path": "deployment/application/gateway.mjs",
+      "sha256": "765d00e42a5b588a8f0926651e8644e376d449c6a6b81f74bc434637e13a98ea"
+    },
+    {
+      "path": "deployment/application/install-cad-tools.sh",
+      "sha256": "898319b257f84187dd3c20a8d4ded89300ac6242d792298ae0d6535206198b14"
+    },
+    {
+      "path": "deployment/verification/Dockerfile",
+      "sha256": "0b19d6593b8306cd5e3d30c91b640d54b6be1a52bbd913323eeea40f8d81b971"
+    },
+    {
+      "path": "deployment/verification/cloudbuild.yaml",
+      "sha256": "d7643ed665bc5995ca23e3dc282c6cf3f402a6246cc0b555205ed31096bcec48"
+    },
+    {
+      "path": "deployment/verification/package-lock.json",
+      "sha256": "90638dfb64fbe866897d2eae5c1afc26eeefef40d2be87540443e4b6c1f4c19b"
+    },
+    {
+      "path": "deployment/verification/package.json",
+      "sha256": "170c3c51a59b773a96d576b4ef9ecd4ff64ab8c53b475c151ebc7cd7fc0220d8"
+    },
+    {
+      "path": "deployment/verification/server.mjs",
+      "sha256": "dff8611a74eff22aeb8ea3a541c39950a17dee84f9e08cee240fb1b9fbfe91dd"
+    },
+    {
+      "path": "docs/GENERIC_RECOVERY_REGRESSION_20261129.md",
+      "sha256": "ab9a2b0a3a2e56d9871af25cfc4708889af8a28315f9aabab0a16bdc11156aeb"
+    },
+    {
+      "path": "docs/evidence/generic-recovery-20261129.json",
+      "sha256": "d899052934e7164c3ef55e90301636d6a4e495f2dc82dc5878c5a1041ce55cbd"
+    },
+    {
+      "path": "experiments/board-library/abort-work.mjs",
+      "sha256": "0fccfdfe93be8a5312ae0c6edc136c76bbcad7b909dd54b18c07e59f72e8b236"
+    },
+    {
+      "path": "experiments/board-library/adaptive-education-policy.json",
+      "sha256": "4682807c83ac6315f41b5a073aa31bbc77238923aa7bfa290cc2b8f054f3b294"
+    },
+    {
+      "path": "experiments/board-library/adaptive-education.mjs",
+      "sha256": "3b845d508a9944e7cc3e44a20073cbcf56599f8e2ed3e437023d70df87ceb407"
+    },
+    {
+      "path": "experiments/board-library/admin-auth.mjs",
+      "sha256": "2de912389586507483acb210889dc3bcc543b227885d1c5ef790d95884edefe5"
+    },
+    {
+      "path": "experiments/board-library/admin-session.mjs",
+      "sha256": "d36fbeccbd27b3af8bd8e9503fb67b1a06c86c00021bfe4adf9f6de38cdf120f"
+    },
+    {
+      "path": "experiments/board-library/app.mjs",
+      "sha256": "3218c416c48417305c0e7e81b58849ec938448c1f9feeb372245ab4720cae387"
+    },
+    {
+      "path": "experiments/board-library/appearance.mjs",
+      "sha256": "e2fe9b54fc66497e20fec81fcc10f7abe88cd463955843ff1cdeb472b25e2a90"
+    },
+    {
+      "path": "experiments/board-library/assemble-ecad.py",
+      "sha256": "1ab8927c242e0955f825dc14de5601fca3b1a943d8c832605dd28f657c1b6105"
+    },
+    {
+      "path": "experiments/board-library/assemble-local-components.py",
+      "sha256": "72058a0cd7af6195daba56633920048cc664e3db407d92e9123669f5bff4978c"
+    },
+    {
+      "path": "experiments/board-library/assets/README.md",
+      "sha256": "e98ab8abbe233743e4d5205afb715287c8b8710fe4b93e3aca18ac1bce113b0b"
+    },
+    {
+      "path": "experiments/board-library/assets/Roboto-OFL.txt",
+      "sha256": "ee94f8704aa81e9a3bf4271e8320e99d975a3ee08ea45a088b494b918476ec12"
+    },
+    {
+      "path": "experiments/board-library/assets/presentation-geometry/Arduino-PCB-LICENSE.txt",
+      "sha256": "adb3f6d1e494d669bbd0419d8f60ba8ba4fd90f5f9c342b20038fac465cefe10"
+    },
+    {
+      "path": "experiments/board-library/assets/presentation-geometry/pcb-6d7a2cb42f4c.glb",
+      "sha256": "6d7a2cb42f4cdceebfda3d70ef11d186b2e4538bdf877fd42e4aa528b1595c1c"
+    },
+    {
+      "path": "experiments/board-library/assets/roboto-latin.woff2",
+      "sha256": "1404ca348bd75ef836f4dd8b6f2cc719458642d1237c368296b2fc652dca47dc"
+    },
+    {
+      "path": "experiments/board-library/assets/surface-markings/Arduino-PCB-LICENSE.txt",
+      "sha256": "adb3f6d1e494d669bbd0419d8f60ba8ba4fd90f5f9c342b20038fac465cefe10"
+    },
+    {
+      "path": "experiments/board-library/assets/surface-markings/LICENSE.txt",
+      "sha256": "4ca2d350552b24137e55587e13fb09a249b757c6af49652ff02ea524d154c7fc"
+    },
+    {
+      "path": "experiments/board-library/assets/surface-markings/official-marks-7a6c2b1fb3a6-0.png",
+      "sha256": "6f90c655f4324c87db2418bf6577c2aed9b8d447bef9c415cb0d9b0a23e2042d"
+    },
+    {
+      "path": "experiments/board-library/assets/surface-markings/official-marks-7a6c2b1fb3a6-1.png",
+      "sha256": "8b88611d92b28fd231990993d5fe3f2f25a2b256a1d213b54c646fc171198a1f"
+    },
+    {
+      "path": "experiments/board-library/assets/surface-markings/official-pcb-1896abb11f48.png",
+      "sha256": "1896abb11f48fb16d7790a66eab48c09d79dfc721a12ead678ac45a6a34b3d31"
+    },
+    {
+      "path": "experiments/board-library/assets/surface-markings/official-pcb-ee5ce107d40e.png",
+      "sha256": "ee5ce107d40e714bc80064f855cda4a10a925c735fc0c21a30e2ae8bc152d448"
+    },
+    {
+      "path": "experiments/board-library/audit-missing-cad-faces.py",
+      "sha256": "7fce97f4b25c613f2bd522d36fc0ad61cec4dd6611d142fb97c96551f830e74d"
+    },
+    {
+      "path": "experiments/board-library/backside-contract.mjs",
+      "sha256": "8d2e006585f74f5c93992bb2ef096daab61d947ac5f6dff0023e132173f4712b"
+    },
+    {
+      "path": "experiments/board-library/backside-firebase-browser.mjs",
+      "sha256": "f1b90fee613b3fce2f2bcb390f0d408525f26464a9ce86fec6125ba9461562ea"
+    },
+    {
+      "path": "experiments/board-library/backside-selection.mjs",
+      "sha256": "244532269ebb7dc6e239b38ec9882c5bae4a597df139dc654410f32ee356b94a"
+    },
+    {
+      "path": "experiments/board-library/backside_technical_frame.py",
+      "sha256": "9623e9e5e294f1fc0c0d81258c36f1561883d69c2948f3fba4d5278c6da72458"
+    },
+    {
+      "path": "experiments/board-library/base-representation.json",
+      "sha256": "4757f6b895c50aebd0894d1c98789923e5b0cdbf39de6efca9f1acf96607c98d"
+    },
+    {
+      "path": "experiments/board-library/board-education.json",
+      "sha256": "a97ed361b9614034f6cbe3e7f5ba59b483fbf525d490efa8da50736578e10212"
+    },
+    {
+      "path": "experiments/board-library/build-ecad-base.py",
+      "sha256": "4d101efbb8d79ab34a9a3a5a91829bbb6402d0511ff54b238f530ade8a8471ea"
+    },
+    {
+      "path": "experiments/board-library/build.mjs",
+      "sha256": "6d97c18a239792c2a4a44cb41b68d2fe72b1c73f845638f7eadca82110038f07"
+    },
+    {
+      "path": "experiments/board-library/cad-graphics-enrichment.mjs",
+      "sha256": "b9f9c432bd55dd46b7bc63b7e449a350b836ed2055bde38d5dd028cde2741fc0"
+    },
+    {
+      "path": "experiments/board-library/cad-query-context.mjs",
+      "sha256": "1c185cd99dd7b73b38b8e890af56e442534fd710814901eb3c1727891e5ca3ef"
+    },
+    {
+      "path": "experiments/board-library/cad_face_diagnostics.py",
+      "sha256": "50afbaaeaa40f424a8e5c3563348f48b92037e39e83e21cbde8b2cc8d61c3eb1"
+    },
+    {
+      "path": "experiments/board-library/camera-experience.mjs",
+      "sha256": "03049e94697637d6cbbf95f5324e5caab2658585d1c11f414d19828857ec1fd3"
+    },
+    {
+      "path": "experiments/board-library/camera-profiles.json",
+      "sha256": "31c42e7faf698c60e69d4d381dcb07fe741cdf3ae0813c910d22e09448bc8142"
+    },
+    {
+      "path": "experiments/board-library/capture-store.mjs",
+      "sha256": "239d2c8e7fa401b48a4fbcce3ce5ceb97eae51d3b639e797d7221c2adfa10c4c"
+    },
+    {
+      "path": "experiments/board-library/catalog-deletion.mjs",
+      "sha256": "789b3fa071ecfb195cdb44b76eccbb9b3e8461103e1dfd09e761bd2c9228cb14"
+    },
+    {
+      "path": "experiments/board-library/catalog-enrichment.json",
+      "sha256": "d9b0d839f0630e399bd4952d78b8fbd514d7e5caf16739737823b4533603ffae"
+    },
+    {
+      "path": "experiments/board-library/catalog-enrichment.mjs",
+      "sha256": "d54808e6a1938a2f5596821e61fb5ab005db7c8449d3f8ebd9842dfafd10c60e"
+    },
+    {
+      "path": "experiments/board-library/catalog-persistence.mjs",
+      "sha256": "1517f295d755dfb3d9c612765a67aef03fa581fd8ccead5cb29a6eb19884f363"
+    },
+    {
+      "path": "experiments/board-library/catalog-reuse.mjs",
+      "sha256": "815f73252389f3fa34047c91be67b9db4310e1470e423381768963f0cd7d1d11"
+    },
+    {
+      "path": "experiments/board-library/catalog.mjs",
+      "sha256": "9f6ab042bbc594cce99f4ed8d8934ab86bcef837c48ae1d0248d2f0badffcef7"
+    },
+    {
+      "path": "experiments/board-library/cloud-budget-ledger.mjs",
+      "sha256": "4b24430c6f5d66d9b801c1d300b3ba845e4768d08cb3fbb7797f1aa4b5c65d4e"
+    },
+    {
+      "path": "experiments/board-library/cloud-call-budget.mjs",
+      "sha256": "c3a6d908921d8bd253cfc682b0285b2a11590c4d13712f8016c2332e513a3927"
+    },
+    {
+      "path": "experiments/board-library/component-availability.mjs",
+      "sha256": "b4f0ff8c5a3f2fa32258f0b0681d5894a41dc824544bb00eb3c34dce5ec8497f"
+    },
+    {
+      "path": "experiments/board-library/component-hover.mjs",
+      "sha256": "de1e68547897dfb0fa99c1bad7ef83afc1b8e724b3d430e2764f7882c0433f8c"
+    },
+    {
+      "path": "experiments/board-library/component-terms.mjs",
+      "sha256": "5417bd9b68890737a6cd55aa91e81d6975f88612cf96e15f78f83007873faf51"
+    },
+    {
+      "path": "experiments/board-library/convert-step.py",
+      "sha256": "97a668c5f1102b3bf2bf05e0cd4231c5e63d8e67a8f8c37ad69ab22f37a969f3"
+    },
+    {
+      "path": "experiments/board-library/diagnostic-export-worker.mjs",
+      "sha256": "2b51e288be4623fe6c17f744de70baea420bcf5faeb6cdb0bc19c9c3e0aaaf91"
+    },
+    {
+      "path": "experiments/board-library/diagnostic-export.mjs",
+      "sha256": "f2ab25b69d4b2b0ea9e0f6a6a63eb4cb12fdfddd3c3101ff14f8c9b82d76ec6f"
+    },
+    {
+      "path": "experiments/board-library/diagnostic-store.mjs",
+      "sha256": "3dcaf94ab43c3e600c050e2bfcde47e29cc69ba2ff6e7fa2fbf2b1f17c7e1574"
+    },
+    {
+      "path": "experiments/board-library/diagnostics-entry.mjs",
+      "sha256": "1fabf0ccceb7d2dc691f7a07e4c89b24ae213270e2a499a963dff362cdcdf437"
+    },
+    {
+      "path": "experiments/board-library/diagnostics-format-worker.mjs",
+      "sha256": "08fb84aadc273e11bb725eaf03f584ad6929f01b8a4676bfd3f7a5993ff1567b"
+    },
+    {
+      "path": "experiments/board-library/discovery-policy.json",
+      "sha256": "a8dae521c88eaf2b27afd6d4c1285a5021044de6bf3c453816cc8777bf3eb9a3"
+    },
+    {
+      "path": "experiments/board-library/discovery-proposal.mjs",
+      "sha256": "d02749757ca2a815812f23e728baa13ec162e0f3c6ef20c23b24097333619465"
+    },
+    {
+      "path": "experiments/board-library/discovery.mjs",
+      "sha256": "d0a2bb98301b10d1d145bcd411581a88b689e7d0b695b6dcccce517906411e5c"
+    },
+    {
+      "path": "experiments/board-library/display-text.mjs",
+      "sha256": "2ecb43893f508df9503e7383ccd498d8d3a54f6d1f01a9fefc647ba80f5c7a7b"
+    },
+    {
+      "path": "experiments/board-library/document-binding.mjs",
+      "sha256": "07354a82e140ea0ccc2581384c165ffbe46dff0a057e4148712da48deb6915d1"
+    },
+    {
+      "path": "experiments/board-library/document-context.mjs",
+      "sha256": "d3e0b8b3f7c9409eee5849d9265f48681054946028f04d1815aa76618ff110a7"
+    },
+    {
+      "path": "experiments/board-library/document-fragments.mjs",
+      "sha256": "b0d634899fccbd0bcb4f052d927b58220b2da250882ebd3d6ae4e2af43f9baf3"
+    },
+    {
+      "path": "experiments/board-library/documented-components.mjs",
+      "sha256": "53e3802af688c328da3fc0d58b99ca7a7cb6f95797ce3cec2b62cd2322ac8f63"
+    },
+    {
+      "path": "experiments/board-library/ecad-geometry.py",
+      "sha256": "04ccee4f7ae15fc08a8619ce8b9678a8bef6da73c9ccea9d092b55efb784ad11"
+    },
+    {
+      "path": "experiments/board-library/ecad-integration-check.mjs",
+      "sha256": "8d0cf354f126cb4e67f5e9fc06fd1a10c7ce02c7923514f04c951c340628bbaa"
+    },
+    {
+      "path": "experiments/board-library/ecad-reader-pipeline.mjs",
+      "sha256": "83906bbefa749e66b4ecb25386f024fc660f00f8339e3a48387ffe9954356fa7"
+    },
+    {
+      "path": "experiments/board-library/ecad-readers/altium.py",
+      "sha256": "4c2400a27726030334fa86778a82e5ecb797de9581273fdd07f472291c957f09"
+    },
+    {
+      "path": "experiments/board-library/ecad-readers/common.py",
+      "sha256": "012b259b4f43cd57d7e3a40241dd1016ad82ae8cc44fc84228ef3458d0484c9c"
+    },
+    {
+      "path": "experiments/board-library/ecad-readers/compose.py",
+      "sha256": "b61ae0308877796cf8cecdb2bbe17a0538633ba0b8c34fc37ed0aee597b5023b"
+    },
+    {
+      "path": "experiments/board-library/ecad-readers/eagle.py",
+      "sha256": "0c5c5b61b41caca437e8eeb6c4951b1279c822eb269a5e4bedffddef8c764944"
+    },
+    {
+      "path": "experiments/board-library/ecad-readers/excellon.py",
+      "sha256": "42b7d9951d283027c768fd68b2966dd84f430d405cf7de8a0b411c1cb1bdb64d"
+    },
+    {
+      "path": "experiments/board-library/ecad-readers/gerber.py",
+      "sha256": "1a8df5bb7b164a14e14d77294caadeda3327218ac7ffefbbc09671a78ec5c332"
+    },
+    {
+      "path": "experiments/board-library/ecad-readers/kicad.py",
+      "sha256": "54c3ee34c8cbfd60a364571a11da43208c0cd6482a6d8cce849040c56abefdb7"
+    },
+    {
+      "path": "experiments/board-library/ecad-readers/provenance.json",
+      "sha256": "780ae943304adc38299c44648725030831c04cc04ff452b200a80b9736f6d222"
+    },
+    {
+      "path": "experiments/board-library/ecad-substrate-artwork.py",
+      "sha256": "89d82a4c9e380ede80d14cab10fb225cfaa696c298cdafe3bb0d062f81856fc4"
+    },
+    {
+      "path": "experiments/board-library/ecad-surface-artwork.py",
+      "sha256": "f2d85f9cf2f643548a34c25bf021009aef6af724263bf8e1ad87aa047aa7992c"
+    },
+    {
+      "path": "experiments/board-library/ecad_coordinates.py",
+      "sha256": "17ea5c46c7b4e97473347cd23f70058d7d661482141b960fc080a9b748314600"
+    },
+    {
+      "path": "experiments/board-library/education-group.mjs",
+      "sha256": "b4209402f80b5724512156671cfc954a5b74b06fcf267b4b98d90e4a50916d35"
+    },
+    {
+      "path": "experiments/board-library/education-profile.mjs",
+      "sha256": "6aa8f4d5a6711ceed17c140a578d3aa76ab7a283433ededca2c6e43f19cb9b36"
+    },
+    {
+      "path": "experiments/board-library/education-receipt.mjs",
+      "sha256": "ccb9f5ef37908fe5c15746a86e53b66755dcd979b80516ec210f0667d87c61f0"
+    },
+    {
+      "path": "experiments/board-library/education-rules.json",
+      "sha256": "3654e2a620d4d78ecc767d0628aa546c9b531e70e972df557753068c8bf58ff2"
+    },
+    {
+      "path": "experiments/board-library/education.mjs",
+      "sha256": "f851e7b60e0c2deb9d0871cf8db798976ad4605d9cf88ca3afd116bc29368239"
+    },
+    {
+      "path": "experiments/board-library/educational-evidence-adapter.mjs",
+      "sha256": "2d9089f3d45f7ab22772147ed905ff1f02617674e6487046866b161d86ec8279"
+    },
+    {
+      "path": "experiments/board-library/educational-outline.mjs",
+      "sha256": "39e95a926e5b7e8be9ecfb8a7ea9a11c06897cd8055d3d691042b155e5c40f75"
+    },
+    {
+      "path": "experiments/board-library/educational-surfaces.mjs",
+      "sha256": "4b0f42df9616e2014ee4c749bc4b0cf77c0b6d2e683ca65206f44d89770d1c2e"
+    },
+    {
+      "path": "experiments/board-library/enrichment-policy.json",
+      "sha256": "2c97c2b10b19601d79675131d3ed7ade4e7ea601931856124743962a434d2d5a"
+    },
+    {
+      "path": "experiments/board-library/enrichment.mjs",
+      "sha256": "8b0e90aac5846c30498e7be1f160cb741abbf97fc7249566e17ae09ee244acee"
+    },
+    {
+      "path": "experiments/board-library/evidence-queue.mjs",
+      "sha256": "94b02929f6c8fe652f2b16f4d0c3b162346e71b5ddc1f7cadc036362ce0ab19d"
+    },
+    {
+      "path": "experiments/board-library/evidence-renderer.mjs",
+      "sha256": "8f3717e18eba05f0dcdccd959105e062d0edeb084b031c5032185da819049536"
+    },
+    {
+      "path": "experiments/board-library/evidence-worker.mjs",
+      "sha256": "6c63458b370bbec17f1020a6a3c9106acc56dd9426090a89d7d87edf299e2c4f"
+    },
+    {
+      "path": "experiments/board-library/experience.css",
+      "sha256": "0cd4ae87e0e42a3ab7c28a4fbbb4baf9b18039d851d69ab1756505f548125a4d"
+    },
+    {
+      "path": "experiments/board-library/explorer-ui.mjs",
+      "sha256": "157816db481ffb81a622b23e0773eec95648d315e331998a8c92ec19112d7765"
+    },
+    {
+      "path": "experiments/board-library/extract-graphics-source.py",
+      "sha256": "aa2ad901c09dd86bbf08892fd2c04e452ae311be01fb789c0801a87403d28d82"
+    },
+    {
+      "path": "experiments/board-library/extract-pcb-presentation.py",
+      "sha256": "2bfb5af2dc680a60ce2bdbc303e40d78a7aa3f48cb5aff5a1eb57b5f69b31c8b"
+    },
+    {
+      "path": "experiments/board-library/extract-step.py",
+      "sha256": "92e96728ff56799ac29ab9d5252885c13286a92f804c9385d70ed9ad9774f62c"
+    },
+    {
+      "path": "experiments/board-library/extract-surface-markings.py",
+      "sha256": "3026a5b2a2413e0b7a6096144e22026bd165613ff63c8c3d39468da74c408ef8"
+    },
+    {
+      "path": "experiments/board-library/generate-photo-model.py",
+      "sha256": "10a615e9945b26935d4a6f48a345a4cf8c315e1fa05e090d395506a717e8808d"
+    },
+    {
+      "path": "experiments/board-library/generation-limitations.mjs",
+      "sha256": "1a90261bc49aa30761fcb32203afb50c26760b09d62ca537e0affc008d0d1efa"
+    },
+    {
+      "path": "experiments/board-library/geometry-partitions.mjs",
+      "sha256": "16b582627934d848fce99f830b83e893121b19ac75233df7524366bd718944d6"
+    },
+    {
+      "path": "experiments/board-library/glb.mjs",
+      "sha256": "ce5c31121031400372e165e97b8d6f59036524702bc7cdc9c7e1a7d8bb471bda"
+    },
+    {
+      "path": "experiments/board-library/hosted-catalog.mjs",
+      "sha256": "ef783b2d4359e7404639401cd8bdd38a3e6995a8b58a5ab1b9143176776540f0"
+    },
+    {
+      "path": "experiments/board-library/hybrid-inference.mjs",
+      "sha256": "baefd022725655e2c1b95702e41278b866a13b147ca15f234c8d131f7ad716b5"
+    },
+    {
+      "path": "experiments/board-library/i18n.mjs",
+      "sha256": "55f13d37a27594c6a899fdbf3cd71a3ff76e9d3e6a66780e993be827de8eda3d"
+    },
+    {
+      "path": "experiments/board-library/identity-research.mjs",
+      "sha256": "91aab06420a058179d6cb71322df495572b00d2c11453cb80b0cf083eee16bb6"
+    },
+    {
+      "path": "experiments/board-library/index.html",
+      "sha256": "8bcf56ba48ff148f2c6ee90a55cb6fae31187f46634c2dcde17ddd9170be83dd"
+    },
+    {
+      "path": "experiments/board-library/inference-cache.mjs",
+      "sha256": "49ab7abea61ee4de3191b08448ff429f09eb9ec3b7fdbebc714bb87cc873b6fa"
+    },
+    {
+      "path": "experiments/board-library/inference-context.mjs",
+      "sha256": "6c119d48106ca9f78a17ee8bfa050eabeedc24a5df9e71915580f8ea46a39d35"
+    },
+    {
+      "path": "experiments/board-library/inference-routes.mjs",
+      "sha256": "8e8b64275b04fb3e2b551b02f1bb5611f6949831fc5840abc772b40499c9a4cc"
+    },
+    {
+      "path": "experiments/board-library/inference-usage.mjs",
+      "sha256": "f5d860ad931c601dbc5a181f89bb26a9d788797b153d1bf198fdf94972275f7a"
+    },
+    {
+      "path": "experiments/board-library/inspect-documents.py",
+      "sha256": "58944a23df843048309d0822eb2e7a5b20032e421c8eca8f5da23ec011bb1278"
+    },
+    {
+      "path": "experiments/board-library/inspect-ecad.py",
+      "sha256": "640fddeda8d860132214aa60db3aa00495d2e7790ff437533842378fdb5923b8"
+    },
+    {
+      "path": "experiments/board-library/inspect-technical.py",
+      "sha256": "201973d01d5471e31a00d5ac21058ea85ae57e4bb3089ac3e338d9e81123ae8a"
+    },
+    {
+      "path": "experiments/board-library/job-follow.mjs",
+      "sha256": "7341ea23560bda4ef6eedc8c07df901641c10e357b6a5fd8e7df9ff5be7f20a6"
+    },
+    {
+      "path": "experiments/board-library/kicad-data.py",
+      "sha256": "96c6d8d0ba1dfafd8684b1f25e77e92e61e3fab97e8d5662bb674828755b53de"
+    },
+    {
+      "path": "experiments/board-library/kicad-environment.mjs",
+      "sha256": "72f6d37320d0d48f5203e754e62138cd47021dc68d48b7fbf420203dac48384b"
+    },
+    {
+      "path": "experiments/board-library/library-patch.mjs",
+      "sha256": "fbd2a5e3714ff1824b31e970dd6359bf030e354bde82279e2b2da39e3ee76d13"
+    },
+    {
+      "path": "experiments/board-library/local-app-check.mjs",
+      "sha256": "596d6a4491e47d583ce3b80b5ca1e1cbad3bea61143c9f86b19cb5f36fdfde78"
+    },
+    {
+      "path": "experiments/board-library/local-ecad-components.py",
+      "sha256": "a19e0e5c32b2b7f927135c171be531536d3b9e1630cbff842a2f29da6510f618"
+    },
+    {
+      "path": "experiments/board-library/local-operator-credential.mjs",
+      "sha256": "457a0f69b068729a2f18a3d39eb5e30f97d3b7688e5ba06d695e8c7c9a76d5e4"
+    },
+    {
+      "path": "experiments/board-library/locales/content.json",
+      "sha256": "2ed109169ad462b36bcc1c4887d6c0f0cc7c94462c778e8f0b3cdccc71798264"
+    },
+    {
+      "path": "experiments/board-library/locales/diagnostic-patterns.json",
+      "sha256": "98eb1b9302085f09085fd41ca6fc9ef55c4cf918fa90983a193f9bb26914aff6"
+    },
+    {
+      "path": "experiments/board-library/locales/messages.json",
+      "sha256": "82b3293216872f66f203981f9faf0bfc8a39da7560216be9728f8fb462afd288"
+    },
+    {
+      "path": "experiments/board-library/locales/ui.json",
+      "sha256": "b2dd1162d5773d81b2ea639189913e85b231ff373f79bf0dccdf9c55e6133f18"
+    },
+    {
+      "path": "experiments/board-library/locales/waiting-facts.json",
+      "sha256": "3134ba8e6cad3635787c0e46aa1fdeadfa4b13332a9f744233536d8397c7161c"
+    },
+    {
+      "path": "experiments/board-library/material-library.json",
+      "sha256": "f4a0052a60c666c4e8ce59e8b61d27671513b7887bac5c130263ec223bbaa914"
+    },
+    {
+      "path": "experiments/board-library/material-library.mjs",
+      "sha256": "109cc21f45885e54a37315e22107d06baf8fedc4309256a65b4c4b343ceb2dec"
+    },
+    {
+      "path": "experiments/board-library/material-policy.json",
+      "sha256": "e3d6eab8abe92f949d43b427a2af9ec3608ec1583205b2fc5b6d4c9fb7600f3d"
+    },
+    {
+      "path": "experiments/board-library/mechanical-dimensions.mjs",
+      "sha256": "643841d74250d7a245db9d0093b8c568e330db0d94fd3137f547a395b39bca78"
+    },
+    {
+      "path": "experiments/board-library/mechanical-dimensions.py",
+      "sha256": "8a85ca17ff2e057063ad0040fcb13b4605f4d0b270d573b4db98c6bdfbd50ffc"
+    },
+    {
+      "path": "experiments/board-library/model-workspace.mjs",
+      "sha256": "b9c2629172ee3ff3d54dc3d15dc126360c6f055fca78a886e1095a7f53b78bd8"
+    },
+    {
+      "path": "experiments/board-library/name-onboarding-test.mjs",
+      "sha256": "77d5fd9182f9757210224ba42cf1db24fcaa9d87c40a59fa139aad45f0362794"
+    },
+    {
+      "path": "experiments/board-library/nano-education-mobile-timing.mjs",
+      "sha256": "93face1f3d95aa0ff4c56423168231bda0b421af97083bd6cd49905bbb36111a"
+    },
+    {
+      "path": "experiments/board-library/nano-pcb-source.json",
+      "sha256": "7ba34e402febc0f5d4fc2f9bb70bf601b327f788d5e6ace514568114890e26c2"
+    },
+    {
+      "path": "experiments/board-library/native-ecad-appearance.py",
+      "sha256": "bf18ce5420dcbc3849aadd454dea1f26531d045853245ea4c19cddb54c5cd14c"
+    },
+    {
+      "path": "experiments/board-library/native-ecad-frame.py",
+      "sha256": "4aa1d122da898483b824e0ce026a74afff5d05874514f1bbca225a3698a05ff7"
+    },
+    {
+      "path": "experiments/board-library/native-package-supplement.py",
+      "sha256": "1427cb2805d51cd8fd36500c7669742bf0f219b6fba1afb796c5077c7d30f098"
+    },
+    {
+      "path": "experiments/board-library/navigation.mjs",
+      "sha256": "0c02aaa0fe9953b112301a9939baaf7b2f30704bd42edbbf946e988dc7297b60"
+    },
+    {
+      "path": "experiments/board-library/node-gltf.mjs",
+      "sha256": "40567fe915637091aa569a0b296f6ec8e116bb39e3b38b0a978dc96c52a98b62"
+    },
+    {
+      "path": "experiments/board-library/observe-pcb-colour.py",
+      "sha256": "bcd3a565d0ffb57ee4d12517cd7698247f53cffb1661bcc827485711c20ce521"
+    },
+    {
+      "path": "experiments/board-library/onboard-name.mjs",
+      "sha256": "da331eb3990b13d3a022e26f2d80558395650ebb2451b1054645e3a34b98cfd7"
+    },
+    {
+      "path": "experiments/board-library/onboarding-ui.mjs",
+      "sha256": "ec42bef755ed8766387f23b241d2f8d17f7b9f7630abdecf2345ffd86751a8fe"
+    },
+    {
+      "path": "experiments/board-library/operation-control.mjs",
+      "sha256": "e0ced69bd63e6a090df7714ddc1229a8cf5f4cdfe5a8b87f2f9c395a5e7e48cc"
+    },
+    {
+      "path": "experiments/board-library/operation-documents.mjs",
+      "sha256": "2a885211605b88fdb27f27992744446537d2a07513cc7edc9c2c40ae433b0b18"
+    },
+    {
+      "path": "experiments/board-library/operation-registry.mjs",
+      "sha256": "44da349b6c037f8d6b9e47614e08f75cd67a4ab324a0e47588d8d237f3841ed8"
+    },
+    {
+      "path": "experiments/board-library/package_compatibility.py",
+      "sha256": "a3d95bfec5ff882d110e38ce7f0875030426bfeebd0ab3825657bf5643ff25e2"
+    },
+    {
+      "path": "experiments/board-library/package_index.py",
+      "sha256": "9a9642b91de44b24d17e8749dead7734d400cf673e70d3b8715fc99f14728bcc"
+    },
+    {
+      "path": "experiments/board-library/pad-trace-policy.json",
+      "sha256": "48549caadad0401718c7dd6b9e8f2e2e042c3a0948eb194c68f06b0f608c59af"
+    },
+    {
+      "path": "experiments/board-library/pad-trace-profile.json",
+      "sha256": "6f5db50cab45dc9b373836e25416498ba7b6c525a556cb48d923bd725bde1cc7"
+    },
+    {
+      "path": "experiments/board-library/pad-trace-sources.json",
+      "sha256": "1ee77994b2dfa0dad46781f5ad6b0042fbc3855237128ca163f4f67032db6d70"
+    },
+    {
+      "path": "experiments/board-library/pad-traces.mjs",
+      "sha256": "fc5d64517731098531dc7a7d7b3b761d833e411133dc68b96bebdee45865595c"
+    },
+    {
+      "path": "experiments/board-library/pcb-decoration-policy.json",
+      "sha256": "0ac4bd61105d165e2cd37151692b9ec242fe033a24145fbbf6c9bf310689000d"
+    },
+    {
+      "path": "experiments/board-library/pcb-decoration.mjs",
+      "sha256": "c8eb639773e0d4274a3e47d3d43332300747ac66bbba75dbc9d95fb1150941fc"
+    },
+    {
+      "path": "experiments/board-library/photo-conflicts.mjs",
+      "sha256": "add34cc2a2aac444a7665435ab54d2d5049f106355478329b897f5c110f2d8dc"
+    },
+    {
+      "path": "experiments/board-library/photo-document-research.mjs",
+      "sha256": "287f5c554793e5c6721f998b1ec853ebf59928a95ab949ae40587c5f233f1f06"
+    },
+    {
+      "path": "experiments/board-library/photo-evidence-trace.mjs",
+      "sha256": "bfe3a182f64151dee89cb48f5d92568d855a499ec27abb75bb780408485bebce"
+    },
+    {
+      "path": "experiments/board-library/photo-hybrid.mjs",
+      "sha256": "f582f26640918f5b04eeac76bc1abbd51d40af078eb6524be38a7f24cd1281ab"
+    },
+    {
+      "path": "experiments/board-library/photo-identity-evidence.mjs",
+      "sha256": "daa15f44ab040a3991abada296a4ff02459595e045744d458715eae2ae6f59e3"
+    },
+    {
+      "path": "experiments/board-library/photo-onboarding-final-smoke.mjs",
+      "sha256": "49617f787e0f04663ee0642fb7e39087d441560c851a580612772c05e739424b"
+    },
+    {
+      "path": "experiments/board-library/photo-onboarding-review.mjs",
+      "sha256": "af746a54987f2cdb556bc4c69057aa6d46834128da9a463fe57114526f587ff7"
+    },
+    {
+      "path": "experiments/board-library/photo-onboarding-test.mjs",
+      "sha256": "1cc5ae85b2f7f67b18e2979f72f37e75dbbea733eb6dbd816cf93c8fe52a34d7"
+    },
+    {
+      "path": "experiments/board-library/photo-onboarding.mjs",
+      "sha256": "b110ae5ea5fe6297d300f0f070dbac4d51ca7115e27ad0dedf22c5558672f2ea"
+    },
+    {
+      "path": "experiments/board-library/photo-outcome.mjs",
+      "sha256": "5316857f4647fec3553d576e14e99ce2356389076e963530dc9e5977bdce0dca"
+    },
+    {
+      "path": "experiments/board-library/photo-regions.mjs",
+      "sha256": "74343beef9aa4c4fd4a62242a7c7e7072ffeab32694546d22a5654a2b09dae9f"
+    },
+    {
+      "path": "experiments/board-library/photo-scene.mjs",
+      "sha256": "5bf53de78417d230ce7dd04b3a170934075263400f38a2f7e021890502b3227b"
+    },
+    {
+      "path": "experiments/board-library/photo-shape.mjs",
+      "sha256": "d9d27163acd2bacba0311310872f548015c5d04b9a302b49a58a150e3c911d69"
+    },
+    {
+      "path": "experiments/board-library/photo-verification-policy.json",
+      "sha256": "9c0b23902fafe1d1bb00046ba5b68ff7c37c1efa8d04e76d0a13fff21d93347f"
+    },
+    {
+      "path": "experiments/board-library/photo-verification-server.mjs",
+      "sha256": "1d21b561da3b2a4552c45568eafd642e038a83b1064b78c900004fd253d60bde"
+    },
+    {
+      "path": "experiments/board-library/photo_polygons.py",
+      "sha256": "a3f1bfa06191dd84c23cead27c1a53aeaae20d83c7d3243bf120f24015dd1d3d"
+    },
+    {
+      "path": "experiments/board-library/physical-binding.mjs",
+      "sha256": "4a12dd4df798b91558cc6b98bc15e8c96b906aeb3e28584105f9e6a6383e1414"
+    },
+    {
+      "path": "experiments/board-library/physical-entity.mjs",
+      "sha256": "0de4b8d3dc707a4be5b01d9302993ef4b2fbe689e1e014e6b087e5bec1089f8c"
+    },
+    {
+      "path": "experiments/board-library/physical-recovery.py",
+      "sha256": "0ebe6da21a84ec6bb9e81c21a911027566ad2c60b2e4cf9707677a31b11978a8"
+    },
+    {
+      "path": "experiments/board-library/physical-registration-policy.json",
+      "sha256": "b0232e73b872898565b7f692cfaf4e91de10f7eb2f2c2e96967d962f22a4c402"
+    },
+    {
+      "path": "experiments/board-library/physical_recovery/boundary.py",
+      "sha256": "32a23763a32a69acec3ae030e773413f981fc4e6e73bc28ef6b79a3389ef65b9"
+    },
+    {
+      "path": "experiments/board-library/physical_recovery/dimension-registry-provenance.json",
+      "sha256": "293151de563fba1555b913eb6b4d226b16b655cf4cd8f11ea98d01f6fe30a7ec"
+    },
+    {
+      "path": "experiments/board-library/physical_recovery/dimension_candidates.py",
+      "sha256": "4055f55b463f1bb945dfce47f906fdd8a37a401ded231c233ab7b4c9475d30f4"
+    },
+    {
+      "path": "experiments/board-library/physical_recovery/dimension_index.py",
+      "sha256": "8e05b85bee7b459c60bf5b96147ab0edffe79fa4b5aa209c708164839a255537"
+    },
+    {
+      "path": "experiments/board-library/physical_recovery/dimensiones.json",
+      "sha256": "4accd8a7cbb40bcf18c656f104ceb5b60c118a03cda8eb70f7899737df3f67ca"
+    },
+    {
+      "path": "experiments/board-library/physical_recovery/extract_dimensions.py",
+      "sha256": "df16ee4a7831e1c2957aaa2abb841a3aa7fe38c42fb62e9b1b7b2251b660bd72"
+    },
+    {
+      "path": "experiments/board-library/physical_recovery/outline_alternative.py",
+      "sha256": "2bbedf76645ba58faa2889e546d47161409d1596d47da33ea7d8870ae41b59e6"
+    },
+    {
+      "path": "experiments/board-library/physical_recovery/pdf_adapter.py",
+      "sha256": "73a424f6b8ada11a4ddae92a9220f9b8af384beaf675b007b64879748100ced7"
+    },
+    {
+      "path": "experiments/board-library/physical_recovery/provenance.json",
+      "sha256": "765631ebaa541527ebacb7df0297f66fe791611fb4db6adf1ac03227dc74ea5c"
+    },
+    {
+      "path": "experiments/board-library/physical_recovery/registration.py",
+      "sha256": "b1c612c6132992d9651d1f2b3f6375eed81328b2dd7475cd27b4a93308845732"
+    },
+    {
+      "path": "experiments/board-library/physical_recovery/requirements.txt",
+      "sha256": "ba8cdb52a4d71547625aea81e6026eae21666728813c6641d7186cd1a9c73c82"
+    },
+    {
+      "path": "experiments/board-library/pipeline.mjs",
+      "sha256": "e9bf767c10b95e0bc131594dc54161d63fbe5ce58073e78f60d260f76ed6feef"
+    },
+    {
+      "path": "experiments/board-library/prepare-board-surfaces.py",
+      "sha256": "5df74d40a93651f79e97ea78d4e9fda74c34e5e9332768a754be806cc901105a"
+    },
+    {
+      "path": "experiments/board-library/prepare-pad-traces.py",
+      "sha256": "f2197a22c4630d6eeed5fb0ea647fac1bed75967b73866041c56a10aefc5ff95"
+    },
+    {
+      "path": "experiments/board-library/prepare-physical-details.py",
+      "sha256": "eb3928372d234a905985e8737e6267de6e8d17818d2226a2183285f800d27fcc"
+    },
+    {
+      "path": "experiments/board-library/prepare-reconstruction-back.py",
+      "sha256": "591c6b3734a895a5c523166dcc488f62a3fbcafa944d96adbe83e690edb4fc2e"
+    },
+    {
+      "path": "experiments/board-library/presentation-geometry-test.mjs",
+      "sha256": "c6e65c5f8a0f9392a8dabb325ecc2ccef6296f2042bf2c57284b21b90286cde4"
+    },
+    {
+      "path": "experiments/board-library/presentation-geometry.json",
+      "sha256": "9e151cd92732daf02f52b2fd8b7f5e37b3a5aeeb3077d0b58ffbf9d709d4a6c4"
+    },
+    {
+      "path": "experiments/board-library/presentation-geometry.mjs",
+      "sha256": "a34bc8aff37c1166f6b7b8c0d902823481f57fa3ab0102531523b77a205f17dc"
+    },
+    {
+      "path": "experiments/board-library/profiles.json",
+      "sha256": "24866130a8ff6ed4f7d845e23271c68ca71a688eecd659c0b4ac2ca8f99c03ef"
+    },
+    {
+      "path": "experiments/board-library/public-fetch.mjs",
+      "sha256": "14ffbafa56095a34aa6982161f5bae09586511873b6c19f13666ae229d6f1d2b"
+    },
+    {
+      "path": "experiments/board-library/reconstruct-photo.mjs",
+      "sha256": "6f6974fab324349243b7a6d12b4d2bc1d7c9717e0b4b7bf86db6fb02e0f563c2"
+    },
+    {
+      "path": "experiments/board-library/reconstruction-backside.mjs",
+      "sha256": "d0651c9bee62dc1dd80155d1a1b1f4ac048a1e0ab11a52ca96a375087f5c72c7"
+    },
+    {
+      "path": "experiments/board-library/reconstruction-context.mjs",
+      "sha256": "447a3cd44cb56e7b5e4da9a269f329815c69ceb83a5419c5e9f057b992099e24"
+    },
+    {
+      "path": "experiments/board-library/reconstruction-coverage.mjs",
+      "sha256": "cd89cbd90d8875bba912ccfc7d9cad9f12e738e0571c0c9e458896f6052a8551"
+    },
+    {
+      "path": "experiments/board-library/reconstruction-gemini.mjs",
+      "sha256": "fe0bc9b32ea726c57ca29bcc4234232c4e42d84b9986be2c4cafcdddac00cc15"
+    },
+    {
+      "path": "experiments/board-library/reconstruction-height-evidence.mjs",
+      "sha256": "e2cb499dac27b62ec84f8ca44f5bcfd9e92b34b86e8b0d34ba9cd729d871e9ef"
+    },
+    {
+      "path": "experiments/board-library/reconstruction-policy.json",
+      "sha256": "1c4e056056d4c33acc5117de81ccf31f552cc4c66f50b79956ed81c1d494b783"
+    },
+    {
+      "path": "experiments/board-library/reconstruction-polygons.mjs",
+      "sha256": "d9a286230a579232de24fac03f6a401dbf895c33230a797e6c4b388a721d2ac7"
+    },
+    {
+      "path": "experiments/board-library/reconstruction-presentation-policy.json",
+      "sha256": "5b620136ea8cebb6b2e76677cd108b8f8a23c57678fdb9595c7fb124abc46a89"
+    },
+    {
+      "path": "experiments/board-library/reconstruction-prompt.txt",
+      "sha256": "36f5cb24f0026c88163dd1b63509cdc99c5a87c1a36f8c99c4a7490ac7bb4917"
+    },
+    {
+      "path": "experiments/board-library/reconstruction-schema.mjs",
+      "sha256": "3ffd469220d4e9fa2e86f3d68f32c8ebe7c13b34dc483e368a3e949f19faa688"
+    },
+    {
+      "path": "experiments/board-library/reconstruction-technical-evidence.mjs",
+      "sha256": "8efea6208166b6f3a3753cdcc3006e3dc9826d2fe1b32aa23d7dfcca572bf26f"
+    },
+    {
+      "path": "experiments/board-library/register-ecad.py",
+      "sha256": "f485b06d77c794edcdaad633bb3172b65364dffeca80d0a6d4c7387323381ccd"
+    },
+    {
+      "path": "experiments/board-library/register-named-ecad.py",
+      "sha256": "1b114754c4523dcf98f0fb6325a6c2afa0225d0e6d88c03e453bae94f93fc7f0"
+    },
+    {
+      "path": "experiments/board-library/register-pcb-presentation.mjs",
+      "sha256": "1df8199ce5342fa2c1eeedf81f8d2c9f5e962a748a13e04194951ed3fd99c938"
+    },
+    {
+      "path": "experiments/board-library/release-check.html",
+      "sha256": "4d62ef51909b95e1b0649a718b03b79e76ab1ead13abdc75313f8d33530219f5"
+    },
+    {
+      "path": "experiments/board-library/release-check.mjs",
+      "sha256": "07cdd34956544e6cb9d2b2528f233342cfa6ceff0c6da14aafa25507be2cafd7"
+    },
+    {
+      "path": "experiments/board-library/runtime-config.mjs",
+      "sha256": "c03d6d17559e522975aaad9fedd15b1b5f666b201d15785e7ab2448d79575681"
+    },
+    {
+      "path": "experiments/board-library/saved-update.mjs",
+      "sha256": "e51f067ca4fdce055bbe67eec1cfe13514fae6853125f50dffd6081fcf525ec9"
+    },
+    {
+      "path": "experiments/board-library/selection-fixed-gestures.mjs",
+      "sha256": "271a289923540eea5c3653636b352fe50f237d7b579a4409793f98a2d223210b"
+    },
+    {
+      "path": "experiments/board-library/selection-outline.mjs",
+      "sha256": "72b517f4d9ecfb1168ce7caecfe00c8b0ff1a152ee57962878ca4307d997aa18"
+    },
+    {
+      "path": "experiments/board-library/selection-pointer.mjs",
+      "sha256": "778171d56df7fda697e638cadb8b9be6d0f2e9cbc2a3f6788a2e82c1a723cf3b"
+    },
+    {
+      "path": "experiments/board-library/selection-state.mjs",
+      "sha256": "96ed70746e30f08430769614e6b57dc8ead032a3ff8195b2fd94b31111c45a06"
+    },
+    {
+      "path": "experiments/board-library/selection-whole-policy-test.mjs",
+      "sha256": "c629837b562a438b14ce23c79561c6758eca0e6256267a63f6240bd370d964ab"
+    },
+    {
+      "path": "experiments/board-library/semantic-fallback.mjs",
+      "sha256": "4fbdd0217eac24637f7e3e06ecd90c3e988dc8dc9a6ef48cd8b8ad1ade8e2fe5"
+    },
+    {
+      "path": "experiments/board-library/server-origin.mjs",
+      "sha256": "5046791e615f2858dd6e67b0732372d16032d1d6d601d7c299a2d9260ed27591"
+    },
+    {
+      "path": "experiments/board-library/server.mjs",
+      "sha256": "479af7cc84fca0b113b6a1b70a560d11f1837e9e8c2d16860bbe0e2e0f8f0a8b"
+    },
+    {
+      "path": "experiments/board-library/source-image-captions.mjs",
+      "sha256": "a72c958a4a0b8c9986a70611a8215b02b6a2087233e6fd4cd665b6d98971b751"
+    },
+    {
+      "path": "experiments/board-library/source-policy.json",
+      "sha256": "e046531a4872cac2172edf16a105b631d84a2a4970abe5052be259d8207922f9"
+    },
+    {
+      "path": "experiments/board-library/style.css",
+      "sha256": "bb0be9a21cfae7dcc690d0b416c42f56501c281169a5e9b2b6b7c94bc186956d"
+    },
+    {
+      "path": "experiments/board-library/supplement-ecad-regions.py",
+      "sha256": "0c16564e138cf7233d0696d62f7f515105f8f590ddc7e4888ac2a6b9992a734d"
+    },
+    {
+      "path": "experiments/board-library/surface-finish-profile.json",
+      "sha256": "844d79d4c6f6094ef68c79b05558eb4ae13c6647d9de719eb5f60c9514714863"
+    },
+    {
+      "path": "experiments/board-library/surface-finishes.mjs",
+      "sha256": "8a3ff1fc79539216732b8ddbfaf035e6214de7d38d653ac219a849d351895721"
+    },
+    {
+      "path": "experiments/board-library/surface-markings.json",
+      "sha256": "c953b5aa5dbbb14398ed72c135e632e45e7353753b6ae6a881cb7fb5294bf4f9"
+    },
+    {
+      "path": "experiments/board-library/surface-markings.mjs",
+      "sha256": "72278837916d130fdec7104f965a7f3ef8f68271810ecfd1f3cee3974a360a6d"
+    },
+    {
+      "path": "experiments/board-library/technical-education.mjs",
+      "sha256": "aa98b921cf457760c8aaad9a9fc07afdc4aa1d8e6ad8e8f553dc7d9e036893ff"
+    },
+    {
+      "path": "experiments/board-library/technical-geometry.py",
+      "sha256": "c24a1da28a16a883c29d41cc11ddd3e26a0f983d48aaae6cc1f44d2fe3b6ae50"
+    },
+    {
+      "path": "experiments/board-library/technical-model.mjs",
+      "sha256": "f960f8564d12a7653f915c437a23e92424bf31da3c0e10ec009a2aed12e36268"
+    },
+    {
+      "path": "experiments/board-library/technical-policy.json",
+      "sha256": "215c85cb40d37f79dddce5427ffa86fcd59ba3e25ec658408da4036a94e2bdb7"
+    },
+    {
+      "path": "experiments/board-library/technical-recovery.mjs",
+      "sha256": "14bdf07d226c6caf87ca62c9d5d338c5ee132cfe7d411ef3e6e12cf99ee1540e"
+    },
+    {
+      "path": "experiments/board-library/technical_paths.py",
+      "sha256": "f90e50c2cda11ed683b1c7f2bb34711bdbb4392d896d0aabf10330f24cfc3974"
+    },
+    {
+      "path": "experiments/board-library/tests/test_physical_recovery.py",
+      "sha256": "5fbf885b60552d7088817450321202c09170a258ad7cf508ebbc5d423c9d1e29"
+    },
+    {
+      "path": "experiments/board-library/theme.mjs",
+      "sha256": "483c697b489d4ea5c700c473960267e1f9d8063ed5812998d011f3ee811b5f32"
+    },
+    {
+      "path": "experiments/board-library/themes.css",
+      "sha256": "b3f3cc431126ff8df01439704781b533f65b618e8791ee27d5841984ce5df315"
+    },
+    {
+      "path": "experiments/board-library/trace-pixel-control.mjs",
+      "sha256": "eeff8f910ee306f3f3ce51285ee0fd46203abf12c58598feff0d773a96572be0"
+    },
+    {
+      "path": "experiments/board-library/verify-graphics-frame.py",
+      "sha256": "25a394678ac662ba61bb2852d5a94b85cd14a9b70e7e92b48b5ba201a41c100d"
+    },
+    {
+      "path": "experiments/board-library/verify-pad-traces.py",
+      "sha256": "52120f7f89db4ad682b01851b74acd2a63fa702051806f4beb3c0b11a0fc64ee"
+    },
+    {
+      "path": "experiments/board-library/verify-pcb-presentation.py",
+      "sha256": "d36fd52c17065a1c91a7e8d09b6e0b6f7dc1d572536025172236f202d15ff1a5"
+    },
+    {
+      "path": "experiments/board-library/verify-photo-proposals.py",
+      "sha256": "f21b7a0eec5df0509bbf7209dfa89913133827d6cd740f770bf24279afb46a2c"
+    },
+    {
+      "path": "experiments/board-library/verify-surface-evidence.py",
+      "sha256": "3dbfaddd7093c30ed53ae798f849602b556721e453dfdab7d388971db2892379"
+    },
+    {
+      "path": "experiments/board-library/viewer-depth.mjs",
+      "sha256": "ad267d51548e57889b7f6b045bfe3a27e503f9829ec904d2be453a70e04bbd74"
+    },
+    {
+      "path": "experiments/board-library/viewer-framing.mjs",
+      "sha256": "ce5c753ad66cf2cdf6f6e74cf3c277e557070feb9b75e7f00de303a4f98ad43d"
+    },
+    {
+      "path": "experiments/board-library/visible-outline.mjs",
+      "sha256": "566af7ae5004feef581370303f51fafb0bbf2b95ae89da6ad1689a40813cab2f"
+    },
+    {
+      "path": "experiments/board-library/visual-profile.json",
+      "sha256": "c37427185454a0972ad177219c44de2315a3e7bc0c4a243fa66cde846b957627"
+    },
+    {
+      "path": "experiments/board-library/waiting-facts.mjs",
+      "sha256": "e9fb44749c9da4db61cc5e5f597ef749bed64d858c9e2e461aa1b97b8eca0136"
+    },
+    {
+      "path": "experiments/board-library/web-discovery.mjs",
+      "sha256": "0194f946a2a42a9303fa9bce700ea06fe1ae2cf4fd2857b6cde71bda11cafac1"
+    },
+    {
+      "path": "experiments/cad-viewer/CAD_LICENSE.txt",
+      "sha256": "b8c5ff8793639891ff6a3102f0e7bfe6dd94c9df1892072e4db2d9e9884e1854"
+    },
+    {
+      "path": "experiments/cad-viewer/metal-materials.mjs",
+      "sha256": "34d8a28c501ac8a6ea3bfa93a08d0e2e7a9c3b50796da8f24611e7003900eace"
+    },
+    {
+      "path": "experiments/cad-viewer/metal-polished-profile.json",
+      "sha256": "31eb77b12bcc6910273604571a022d8a6b7aa0bd14649a74d64a7fcba32cb9a2"
+    },
+    {
+      "path": "experiments/cad-viewer/metal-profile.json",
+      "sha256": "82f63ec6dfe702e925816d38d0397215ac98679cf4ec0cd425234a3fa1073be6"
+    },
+    {
+      "path": "patches/library-entry-cover/README.md",
+      "sha256": "2d674dd881186e05987c73a4b27de3ef69bca05c6e56e47e63f4c62e38aef2d5"
+    },
+    {
+      "path": "patches/library-entry-cover/entry-cover.patch",
+      "sha256": "a4d63974f52632ab7e9a49faf5ee7cbc42d73ae015e0698715cb9371bab326f5"
+    },
+    {
+      "path": "patches/library-entry-cover/manifest.json",
+      "sha256": "080f877490a252d3f040a0345d629f800c279c4ffa39dce9f371d739c6a3f3f9"
+    },
+    {
+      "path": "requirements-release.txt",
+      "sha256": "a856980d96bb794eef8386ffc16f5d13671660877611d235309cb8bdb0e6d741"
+    },
+    {
+      "path": "scripts/configure-private-preview.mjs",
+      "sha256": "37113e236f992b7d0d6391ff4d37730a241ce62c59f1878d1f503dc258367c85"
+    },
+    {
+      "path": "scripts/export-deployment-seed.mjs",
+      "sha256": "497cc03999baeb1f787d68f8bd423f0a5df396110fcf3b1e3f0efecc0b31b02d"
+    },
+    {
+      "path": "scripts/package-application.py",
+      "sha256": "618b8f4d6313757e7647e883031f4cb1f80153222ea4a7635fd62816b588d74c"
+    },
+    {
+      "path": "scripts/package-private-preview.py",
+      "sha256": "14f6a71ca2ff07432c04c8000abe6340fd29688f935be0aae3137745b478e8d7"
+    },
+    {
+      "path": "scripts/start-cloudshell-preview.mjs",
+      "sha256": "bddeb98e24304ab6c546d0d8759d253afdfcbf5365fe5726ead555f8e54702b6"
+    },
+    {
+      "path": "scripts/start-configured-review.mjs",
+      "sha256": "925c19c683bbe89f0f939f98de98cbe1f69d80040c5704f0116ea269b50fffd6"
+    },
+    {
+      "path": "scripts/sync-library.mjs",
+      "sha256": "2e2f70f5380769466dd71836dab5d1c76d5f899db12a0d442ae1f0c3cfae2381"
+    },
+    {
+      "path": "src/diagnostics/audit-sanitize.mjs",
+      "sha256": "e2dffda0599dd5f553a9fed9057d8de3a6e5d4fb6195ae71bbf14a74b8ebcaab"
+    },
+    {
+      "path": "src/diagnostics/browser.mjs",
+      "sha256": "227d187eebbccc1755ca58334222b1cffbf17b6bd97ce54cfcbdd6457bea5c61"
+    },
+    {
+      "path": "src/diagnostics/outbox.mjs",
+      "sha256": "efa5fa1ff0085a245550b5d2c70791473c56fdecb9a893408d1bbd2535b3b556"
+    },
+    {
+      "path": "src/diagnostics/sanitize.mjs",
+      "sha256": "df48be0a8c62225a2cfdc41dbe9f32ec9909d6afd3b55e954c69a9ba1edd5666"
+    },
+    {
+      "path": "src/diagnostics/server.mjs",
+      "sha256": "4780987cd806fe22e4583a6c39d84e7152c0945cdc2a5cc5ec858ea090dd14e3"
+    },
+    {
+      "path": "src/diagnostics/zip.mjs",
+      "sha256": "5dad0871e0ddb10c7972dfb31a3b51e3fc67bce832b2b14ba452f6917b70484b"
+    },
+    {
+      "path": "src/experimental/kiro/geometry.js",
+      "sha256": "eae14a201b1a940c0db4684e10f332811162282454de932ed1636f41974c9900"
+    },
+    {
+      "path": "src/experimental/kiro/p1/calidad.js",
+      "sha256": "7d880c0ee5bd35494d6da27b2fee925110c5575a1e46c6a69753e771e87ddfc7"
+    },
+    {
+      "path": "src/experimental/kiro/p1/estrategias/anillos_dorados_rpi5.js",
+      "sha256": "8f817739ea31a03d283f6ef37f526cdc67014134e908c023e0f8470a8751d612"
+    },
+    {
+      "path": "src/experimental/kiro/p1/estrategias/registro.js",
+      "sha256": "ff4fe523671e7e851911cbd6b1d05eecf7bddf8e53b7d6a00ecd206fd6330e2a"
+    },
+    {
+      "path": "src/experimental/kiro/p1/geometria_independiente.js",
+      "sha256": "9f389c24c536f8029e2965ab7ddde7ce6226f4b8e1dc051858d31b99b8c54d11"
+    },
+    {
+      "path": "src/experimental/kiro/p1/motor.js",
+      "sha256": "a9816f9800901818c4c74bd09e2cbeaeb06aa9a2f916edffe50803289f6ae1d6"
+    },
+    {
+      "path": "src/experimental/kiro/p1/ncc_local.js",
+      "sha256": "d3c42df3633d70936b3993cf30870776ddc288375d8ae8cb237c93afb5b1b43a"
+    },
+    {
+      "path": "src/experimental/kiro/p1/ncc_macro.js",
+      "sha256": "eaf6fc4561e293455af2a34903cf7a65d1d342b9cb218ca11b1b866d8967394e"
+    },
+    {
+      "path": "src/experimental/kiro/p1/perfil.js",
+      "sha256": "90d505a27068941920eeadf62cf67787fbe136e060158ed0270e36510713e2b9"
+    },
+    {
+      "path": "src/experimental/kiro/p1/piel.js",
+      "sha256": "7fab9839a05f8605a60addedb3e97b84e859f59c64d2a0f73f5f08119ef3046a"
+    },
+    {
+      "path": "src/experimental/kiro/p1/preparar.js",
+      "sha256": "60d80d77c0c3876e50c5d52abc141213798873dbe66cc05e9a856e5ff77616a2"
+    },
+    {
+      "path": "src/experimental/kiro/p1/variante5.js",
+      "sha256": "42ef0c76ab0edc7255ef84ce3c8620c9086ec92bc866c85fdd843083be7b9041"
+    },
+    {
+      "path": "src/identity/capture.mjs",
+      "sha256": "fe720a216e57b0bf29e49f99efb527c53355ae788643eb0dc63cf6136e03ed32"
+    },
+    {
+      "path": "src/identity/catalog.mjs",
+      "sha256": "daeef858bc82c42ceb39327019b99e2b972a3840ce09d3ce3c4a73c0909aaf6a"
+    },
+    {
+      "path": "src/identity/controller.mjs",
+      "sha256": "76cf47f544bd944a63de66c23f1c34a070e78fa1f34df52be76381d8487c0c1c"
+    },
+    {
+      "path": "src/identity/environment.mjs",
+      "sha256": "739805ae4c88fdf25d552adbc97451fdbe8653120d899e16dd12eafe2ea398c1"
+    },
+    {
+      "path": "src/identity/firebase-adapter.mjs",
+      "sha256": "31e70163f55b21ab54cf2cb4debc1283adf7c4825bd7fafe2725842db53b064b"
+    },
+    {
+      "path": "src/identity/firebase-session.mjs",
+      "sha256": "590cdc7757daeb81bf790842dc639f3d11643b42672f0a93aeb02ff2eaec33c6"
+    },
+    {
+      "path": "src/identity/local-timeout.mjs",
+      "sha256": "21a7506ef92ba276fccad62e7f768885c8400c61a5bf5bcad87969b0173b0585"
+    },
+    {
+      "path": "src/identity/policy.mjs",
+      "sha256": "2ef4e7cf1fa8ee7860085df87008b8f77dc51cf0e9cc13be829127ba008aafc0"
+    },
+    {
+      "path": "src/identity/prompt.mjs",
+      "sha256": "1452ab1b2f7e93a168a38cee8ae774bfe00b07db0b35bdef9d288befcdc686ee"
+    },
+    {
+      "path": "src/identity/schema.mjs",
+      "sha256": "43b1d9d4e44df86df5446c4f8628dae633284fb58f412d6bea98498c6b6a103e"
+    },
+    {
+      "path": "src/identity/trace.mjs",
+      "sha256": "2b8da7e01db58b6ff26826c31c44097a455dba97617eaa201ba62fdaf2646969"
+    },
+    {
+      "path": "src/local/cards.mjs",
+      "sha256": "17e11710791a1c92cef5f35d53cbb568f8e399c8026ebbdce17c78732d7febf5"
+    },
+    {
+      "path": "src/local/coordinates.mjs",
+      "sha256": "63785914dd1d6b4c0aa9582f86ead7c6777281fef5e89d464162c83c37bdf256"
+    },
+    {
+      "path": "src/local/generated/geometry.js",
+      "sha256": "0af7cc596168cfb364ed5c6f7344d2720c7c017f7355bc2d4f418bf1849413b5"
+    },
+    {
+      "path": "src/local/generated/motor.js",
+      "sha256": "00a0ddfc00be92bdb619f4f82fe43a9357b08dbe6eebea1c618e9e09ded1651c"
+    },
+    {
+      "path": "src/local/generated/ncc.js",
+      "sha256": "b2d0d7bc1a6430e6a1b5fb08808f54cc5a36e8c591525827c23cd0fac19db9bb"
+    },
+    {
+      "path": "src/local/generated/profile.js",
+      "sha256": "7821b94e0ab92c7bf2ff365d88d422f3c53e37b88a29ecaf7472f635eb77a28d"
+    },
+    {
+      "path": "src/local/generated/strategy.js",
+      "sha256": "b180d9f8680c662f21c7b58dad96bdc0c1aa2fb4b9c3e191274c86cb845c2efb"
+    },
+    {
+      "path": "src/local/image-metadata.mjs",
+      "sha256": "13bfa73d0d26537604665cf26167f10b0487938d6e29063881da8e906628b14f"
+    },
+    {
+      "path": "src/local/statistics.mjs",
+      "sha256": "0c1cdd11ff92331923538a644f2ed06d83d368e22822666646469c6ac2d30099"
+    },
+    {
+      "path": "src/local/trace.mjs",
+      "sha256": "6ebfe6ece7d33a08ae8330f8c214e2b3d5936cf6910e763de9a0059cee708e14"
+    },
+    {
+      "path": "src/local/worker.mjs",
+      "sha256": "00c279193d75f0d72c582eacc96db52866dcbd9389dd793af9fb4d5657066bbb"
+    },
+    {
+      "path": "tests/automatic-backside.test.mjs",
+      "sha256": "cd71e3abe8362177d09c28e216284ccabd9fe07666ff2a9644855f3df3fc3faf"
+    },
+    {
+      "path": "tests/consolidation-recovery.test.mjs",
+      "sha256": "80304c49d33313bfffd0d357097543f03fede15ec2fa9f2ccdf0689e30c7d769"
+    },
+    {
+      "path": "tests/generic-recovery.test.mjs",
+      "sha256": "e3f65061ef99063cfa60d80286c35276a388d895b9e9fe4c896d3859c3dc373b"
+    },
+    {
+      "path": "tests/helpers/identity.mjs",
+      "sha256": "1300ec0286dd91ea4356824d7d2cfade69785d348ae75d187975d871debf27e2"
+    },
+    {
+      "path": "tests/inference-stage-events.test.mjs",
+      "sha256": "ff94978084479cea2e2b506a7142db29e82e3acb9efc9f738668b6227aed19c0"
+    },
+    {
+      "path": "tests/reconstruction.test.mjs",
+      "sha256": "18c9517cb830bcdc8dbaeb19fff060e476aeae4bdcb3c8de5b1156935974fb55"
+    },
+    {
+      "path": "tests/release-deployment.test.mjs",
+      "sha256": "f6fbf3286ea2c983c32de2d8a78108205e755cd17cad0b46aa0fea4a2d1cecc2"
+    },
+    {
+      "path": "tests/release.test.mjs",
+      "sha256": "22ae60c63685b19aabda25653f1cd84996b172df7b9165f1c2e28e0b296406db"
+    },
+    {
+      "path": "tests/unknown-board-abstention.test.mjs",
+      "sha256": "3b850f6714eb5351ec8eb8de34a12b83b09bebc46a194adc6b24a688c4a6368e"
+    }
+  ]
+}

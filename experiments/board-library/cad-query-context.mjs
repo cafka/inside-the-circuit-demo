@@ -1,0 +1,22 @@
+import {inferenceCode,noInferenceRoutes} from './inference-routes.mjs';
+import {selectDocumentContext} from './document-context.mjs';
+// Budgets bound a request's context, never candidate coverage or call count.
+export const queryContextPolicy={version:'cad-query-context/2',initialDocumentCharacters:12000,expandedDocumentCharacters:30000,targetContextCharacters:36000,localTextCharacters:16000,imageCharacterEstimate:1800};
+export function selectCADQuery(request,targetIds,index,{expanded=false,terms=[],localCompatible=false,documentBudget=null}={}){
+ const targets=(request.inventory?.candidates||[]).filter(c=>targetIds.includes(c.id));
+ const reduction=selectDocumentContext(index,terms,documentBudget??(expanded?queryContextPolicy.expandedDocumentCharacters:queryContextPolicy.initialDocumentCharacters),{categories:['dimensions','package','function']});
+ const unknownVisibility=targets.filter(c=>!c.visibleIn?.length).map(c=>c.id),views=new Set();
+ if(expanded||unknownVisibility.length)for(const i of request.images.filter(i=>i.role.startsWith('CAD_')))views.add(i.role.slice(4));
+ else{const remaining=new Set(targetIds);while(remaining.size){const scores=['front','back','oblique'].map(view=>({view,ids:targets.filter(c=>remaining.has(c.id)&&c.visibleIn.some(v=>v.view===view)).map(c=>c.id)})).sort((a,b)=>b.ids.length-a.ids.length);if(!scores[0]?.ids.length)break;views.add(scores[0].view);scores[0].ids.forEach(id=>remaining.delete(id));}}
+ const seenImages=new Set();const images=request.images.filter(i=>!i.role.startsWith('CAD_')||views.has(i.role.slice(4))).filter(i=>{const key=[i.sha256,i.region||'',i.orientation||''].join(':');if(seenImages.has(key))return false;seenImages.add(key);return true;});
+ const inventory=request.inventory?{...request.inventory,candidates:targets,neighbourGeometry:request.inventory.candidates.filter(c=>targets.includes(c)||targets.some(t=>{const distance=x=>Math.hypot(...x.centerMm.map((v,i)=>v-t.centerMm[i]));const ordered=request.inventory.candidates.filter(x=>x.side===t.side&&x!==t).sort((a,b)=>distance(a)-distance(b));const first=ordered[0]?distance(ordered[0]):0;return c.side===t.side&&distance(c)<=Math.max(first*3,Math.sqrt(t.footprintRatio||0)*Math.hypot(...request.inventory.board?.sizeMm||[0]));})).map(c=>({id:c.id,centerMm:c.centerMm,side:c.side,footprintRatio:c.footprintRatio}))}:null;
+ const out={...request,documents:reduction.documents,inventory,images,targetIds,prompt:request.prompt+'\nReturn ONLY these candidate IDs: '+targetIds.join(', ')+'. Missing recorded CAD visibility is unknown, not physical absence. Other IDs are global spatial context, not requested identifications.',contextPrepared:true,contextAudit:{...reduction.audit,policy:queryContextPolicy.version,level:expanded?'expanded':'initial',targetIds,unknownVisibility,selectedImages:images.map(i=>({name:i.name,sha256:i.sha256,role:i.role})),globalGeometryPreservedForVerifier:true,neighbourContext:inventory?.neighbourGeometry?.length}};
+ out.contextAudit.textCharacters=JSON.stringify({documents:out.documents,inventory,targetIds}).length+out.prompt.length+images.reduce((n,i)=>n+i.role.length,0);
+ if(localCompatible&&documentBudget===null&&out.contextAudit.textCharacters>queryContextPolicy.localTextCharacters&&reduction.audit.selectedCharacters){return selectCADQuery(request,targetIds,index,{expanded,terms,localCompatible,documentBudget:Math.max(0,reduction.audit.selectedCharacters-(out.contextAudit.textCharacters-queryContextPolicy.localTextCharacters))});}
+ out.contextAudit.localCompatibilityTarget=localCompatible?queryContextPolicy.localTextCharacters:null;
+ out.contextAudit.estimatedContextCharacters=out.contextAudit.textCharacters+images.length*queryContextPolicy.imageCharacterEstimate;return out;
+}
+export function* adaptiveCADBatches(request,ids,index,termsFor,{localCompatible=false}={}){
+ let batch=[];for(const id of ids){const next=[...batch,id],query=selectCADQuery(request,next,index,{terms:termsFor(next),localCompatible});const exceeds=localCompatible?query.contextAudit.textCharacters>queryContextPolicy.localTextCharacters:query.contextAudit.estimatedContextCharacters>queryContextPolicy.targetContextCharacters;if(batch.length&&exceeds){yield batch;batch=[id];}else batch=next;}if(batch.length)yield batch;
+}
+export const inferenceLimitReached=error=>error?.routeState?noInferenceRoutes(error.routeState):!!inferenceCode(error);

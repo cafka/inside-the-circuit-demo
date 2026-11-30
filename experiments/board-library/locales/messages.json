@@ -724,8 +724,8 @@
     "en": "Partial CAD preview: {count} original faces could not be triangulated. They were not reconstructed."
   },
   "onboard.reason.incomplete_cad_preview": {
-    "es": "La geometría disponible se exportó sin reparaciones; algunas caras inválidas del STEP no pudieron triangularse. Modelo incompleto.",
-    "en": "Available geometry was exported without repairs; some invalid STEP faces could not be triangulated. Incomplete model."
+    "es": "Modelo técnico parcial. Se conserva la geometría recuperada; los detalles o cuerpos pendientes se indican en el diagnóstico.",
+    "en": "Partial technical model. Recovered geometry is preserved; missing details or bodies are listed in the diagnostic."
   },
   "onboard.partialSaved": {
     "es": "Modelo y expediente guardados en {time} s. La incorporación sigue incompleta.",
@@ -1515,6 +1515,10 @@
     "en": "Inspecting and converting technical geometry",
     "es": "Inspeccionando y convirtiendo geometría técnica"
   },
+  "onboard.detail.technical_component_assembly": {
+    "en": "Matching package geometry and assembling available component models",
+    "es": "Comprobando encapsulados y ensamblando los modelos disponibles"
+  },
   "onboard.detail.technical_ecad_import": {
     "en": "Importing the electrical design and its physical layers",
     "es": "Importando el diseño eléctrico y sus capas físicas"
@@ -1611,9 +1615,18 @@
     "es": "Esta operación: {local} llamadas locales · {cloud} llamadas Cloud · {completed} completadas · {failed} fallidas · {pending} sin resultado final. Costo estimado: {cost}.",
     "en": "This operation: {local} local calls · {cloud} Cloud calls · {completed} completed · {failed} failed · {pending} without final result. Estimated cost: {cost}."
   },
-  "usage.unavailable": {"es": "No disponible", "en": "Not available"},
-  "usage.details": {"es": "Inferencias de esta operación", "en": "Inferences in this operation"},
-  "usage.localModel": {"es": "Gemini Nano (versión no verificada)", "en": "Gemini Nano (version unverified)"},
+  "usage.unavailable": {
+    "es": "No disponible",
+    "en": "Not available"
+  },
+  "usage.details": {
+    "es": "Inferencias de esta operación",
+    "en": "Inferences in this operation"
+  },
+  "usage.localModel": {
+    "es": "Gemini Nano (versión no verificada)",
+    "en": "Gemini Nano (version unverified)"
+  },
   "usage.times": {
     "es": "Inferencias: {inference} s · Procesamiento: {total} s (sin el checkpoint final de almacenamiento ni la apertura del visor). El consumo acumulado de la sesión figura por separado en Diagnósticos.",
     "en": "Inference: {inference} s · Processing: {total} s (excluding the final storage checkpoint and viewer opening). Cumulative session usage is reported separately in Diagnostics."
@@ -1641,5 +1654,237 @@
   "delete.signingIn": {
     "es": "Accediendo con Google y comprobando la autorización…",
     "en": "Signing in with Google and checking authorization…"
+  },
+  "delete.success": {
+    "es": "{name} eliminado correctamente.",
+    "en": "{name} deleted successfully."
+  },
+  "flow.stageIdentification": {
+    "es": "Identificación e investigación",
+    "en": "Identification and research"
+  },
+  "flow.stageGeneration": {
+    "es": "Generación del modelo",
+    "en": "Model generation"
+  },
+  "flow.stageEnrichment": {
+    "es": "Enriquecimiento del modelo",
+    "en": "Model enrichment"
+  },
+  "flow.stageSaving": {
+    "es": "Guardando el resultado",
+    "en": "Saving the result"
+  },
+  "flow.resultAvailable": {
+    "es": "Resultado disponible",
+    "en": "Result available"
+  },
+  "flow.resultPartial": {
+    "es": "Modelo parcial disponible",
+    "en": "Partial model available"
+  },
+  "flow.resultDocumentation": {
+    "es": "Documentación disponible · modelo pendiente",
+    "en": "Documentation available · model pending"
+  },
+  "flow.resultFinished": {
+    "es": "Procesamiento finalizado",
+    "en": "Processing finished"
+  },
+  "flow.resultFailed": {
+    "es": "Proceso interrumpido · revisar el error",
+    "en": "Processing interrupted · review the error"
+  },
+  "flow.didYouKnow": {
+    "es": "¿Sabías que…?",
+    "en": "Did you know…?"
+  },
+  "flow.finalElapsed": {
+    "es": "Tiempo final: {seconds} s",
+    "en": "Final time: {seconds} s"
+  },
+  "generation.regenerate": {
+    "es": "Regenerar modelo",
+    "en": "Regenerate model"
+  },
+  "generation.regenerateConfirm": {
+    "es": "¿Generar una nueva versión? La versión actual se conservará si la generación falla.",
+    "en": "Generate a new version? The current version will be kept if generation fails."
+  },
+  "generation.previousRetained": {
+    "es": "La regeneración no produjo un modelo utilizable. Conservamos la versión anterior; el intento está disponible en el historial.",
+    "en": "Regeneration did not produce a usable model. The previous version was retained; the attempt is available in the history."
+  },
+  "generation.missingFaces": {
+    "es": "Superficies sin triangular: {count}.",
+    "en": "Surfaces not triangulated: {count}."
+  },
+  "generation.missingBodies": {
+    "es": "Componentes sin cuerpo 3D disponible: {count}. Se conserva su información eléctrica.",
+    "en": "Components without available 3D bodies: {count}. Their electrical information is retained."
+  },
+  "generation.unresolvedLayers": {
+    "es": "Registros de capas no resueltos: {count}.",
+    "en": "Unresolved layer records: {count}."
+  },
+  "generation.completenessUnverified": {
+    "es": "La integridad de la representación técnica no ha sido verificada por completo. Consulte los detalles de conversión y los componentes pendientes.",
+    "en": "The completeness of the technical representation has not been fully verified. See conversion details and pending components."
+  },
+  "progress.openReadyModel": {
+    "es": "Explorar modelo guardado · las fichas continúan",
+    "en": "Explore saved model · cards are still being prepared"
+  },
+  "job.browserRequired": {
+    "es": "Podés navegar dentro de la aplicación. Cerrar la pestaña no cancela el servidor; usá Cancelar procesamiento. Las tareas de IA que necesiten el navegador quedarán interrumpidas.",
+    "en": "You can navigate within the app. Closing the tab does not cancel the server; use Cancel processing. AI tasks requiring the browser will be interrupted."
+  },
+  "job.complete": {
+    "es": "Preparación finalizada",
+    "en": "Preparation complete"
+  },
+  "job.documentation_only": {
+    "es": "Documentación disponible · sin modelo 3D",
+    "en": "Documentation available · no 3D model"
+  },
+  "job.partial": {
+    "es": "Resultado parcial disponible · consultar pendientes",
+    "en": "Partial result available · review pending work"
+  },
+  "job.blocked": {
+    "es": "Procesamiento bloqueado · falta una dependencia necesaria",
+    "en": "Processing blocked · a required dependency is missing"
+  },
+  "job.failed": {
+    "es": "El procesamiento terminó con un error",
+    "en": "Processing ended with an error"
+  },
+  "job.alreadyRunning": {
+    "es": "Ya hay una incorporación en curso. Podés explorar el catálogo y seguir su progreso; esperá a que termine antes de iniciar otra.",
+    "en": "An onboarding operation is already running. You can explore the catalogue and follow its progress; wait for it to finish before starting another."
+  },
+  "job.savedChoice": {
+    "es": "Encontramos un modelo guardado compatible. Podés explorarlo o generar una versión nueva con esta foto. Las versiones anteriores se conservan.",
+    "en": "We found a compatible saved model. You can explore it or generate a new version from this photo. Previous versions are preserved."
+  },
+  "job.regeneratePhoto": {
+    "es": "Regenerar con esta fotografía",
+    "en": "Regenerate from this photograph"
+  },
+  "versions.compare": {
+    "es": "Comparar versiones guardadas",
+    "en": "Compare saved versions"
+  },
+  "versions.current": {
+    "es": "Actual",
+    "en": "Current"
+  },
+  "versions.summary": {
+    "es": "Versión {version} · {date} · {nodes} nodos · {components} asociaciones · {cards} fichas educativas",
+    "en": "Version {version} · {date} · {nodes} nodes · {components} associations · {cards} educational cards"
+  },
+  "versions.explanation": {
+    "es": "Comparación del contenido guardado en cada expediente, sin las fichas añadidas al abrirlo desde perfiles históricos. Un nodo no equivale a un componente. Restaurar conserva ambas versiones y no ejecuta inferencias.",
+    "en": "Comparison of content stored in each dossier, excluding cards added from historical profiles when opening it. A node is not a component. Restoring preserves both versions and runs no inference."
+  },
+  "flow.stageEducation": {
+    "es": "Preparando fichas educativas",
+    "en": "Preparing educational cards"
+  },
+  "flow.stageComponents": {
+    "es": "Verificando componentes",
+    "en": "Verifying components"
+  },
+  "flow.stageResearch": {
+    "es": "Investigando documentación",
+    "en": "Researching documentation"
+  },
+  "progress.nano": {
+    "es": "Inferencia local mediante Firebase AI Logic · generación Nano no acreditada",
+    "en": "On-device inference through Firebase AI Logic · Nano generation unverified"
+  },
+  "progress.hybridPending": {
+    "es": "Evaluando la ruta local o Cloud disponible",
+    "en": "Evaluating the available local or Cloud route"
+  },
+  "progress.modelAvailableTime": {
+    "es": "Modelo disponible a los {seconds} s",
+    "en": "Model available after {seconds} s"
+  },
+  "progress.totalRunning": {
+    "es": "Procesamiento total en curso: {seconds} s",
+    "en": "Total processing in progress: {seconds} s"
+  },
+  "progress.totalFinished": {
+    "es": "Tiempo total de procesamiento: {seconds} s",
+    "en": "Total processing time: {seconds} s"
+  },
+  "progress.algorithm.global_neighbors_held_objects_leave_one_out": {
+    "es": "Coherencia geométrica y referencias independientes",
+    "en": "Geometric consistency and independent references"
+  },
+  "progress.algorithm.shared_function_and_independent_instance_roles": {
+    "es": "Explicaciones compartidas y funciones documentadas",
+    "en": "Shared explanations and documented circuit roles"
+  },
+  "progress.algorithm.Firebase_AI_Logic_multimodal": {
+    "es": "Análisis visual mediante Firebase AI Logic",
+    "en": "Visual analysis through Firebase AI Logic"
+  },
+  "progress.algorithm.literal_citation_functional_scope_and_conflict_safe_merge": {
+    "es": "Verificación de citas y compatibilidad de asociaciones",
+    "en": "Citation and association consistency checks"
+  },
+  "progress.algorithm.paired_neutral_views_and_manufacturer_citations": {
+    "es": "Vistas comparadas y documentación del fabricante",
+    "en": "Paired views and manufacturer documentation"
+  },
+  "job.cancel": {
+    "es": "Cancelar procesamiento",
+    "en": "Cancel processing"
+  },
+  "job.cancelling": {
+    "es": "Cancelando; guardando resultados…",
+    "en": "Cancelling; preserving results…"
+  },
+  "job.cancelled": {
+    "es": "Procesamiento cancelado. Se conservaron los resultados guardados.",
+    "en": "Processing cancelled. Saved results were preserved."
+  },
+  "onboard.status.cancelled": {
+    "es": "Cancelado",
+    "en": "Cancelled"
+  },
+  "onboard.status.cancelling": {
+    "es": "Cancelando",
+    "en": "Cancelling"
+  },
+  "onboard.stage.mechanical_dimensions": {
+    "es": "Dimensiones mecánicas documentadas",
+    "en": "Documented mechanical dimensions"
+  },
+  "onboard.stage.photo_ecad_registration": {
+    "es": "Registro geométrico y cuerpos documentados",
+    "en": "Geometric registration and documented bodies"
+  },
+  "onboard.stage.documentation_inference": {
+    "es": "Investigando fuentes documentales",
+    "en": "Investigating documentation sources"
+  },
+  "onboard.stage.technical_correspondence": {
+    "es": "Comprobando la correspondencia de archivos técnicos",
+    "en": "Checking technical file correspondence"
+  },
+  "onboard.stage.technical_recovery": {
+    "es": "Buscando recursos técnicos compatibles",
+    "en": "Finding compatible technical resources"
+  },
+  "onboard.stage.associate": {
+    "es": "Proponiendo asociaciones visuales",
+    "en": "Proposing visual associations"
+  },
+  "onboard.stage.technical-education": {
+    "es": "Preparando explicaciones educativas",
+    "en": "Preparing educational explanations"
   }
 }

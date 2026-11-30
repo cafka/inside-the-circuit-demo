@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {publicAddress,publicURL} from './public-fetch.mjs';
-import {resourceRole,links,matchedModel,discoverByName,repositoryResources} from './discovery.mjs';
+import {resourceRole,links,matchedModel,discoverByName,repositoryResources,compatibleProductHeading} from './discovery.mjs';
 import {bindDocumentedDesignators} from './document-binding.mjs';
 import {ROOT,profiles} from './catalog.mjs';
 import {hash} from './glb.mjs';
@@ -31,15 +31,20 @@ test('Tutorial titles are not mistaken for model names',()=>{
  assert.equal(matchedModel('Example Labs Vector M8','Get started with Vector M8'),'Vector M8');
  assert.equal(matchedModel('Example Labs Vector M8','An unrelated board'),null);
 });
-test('Name-only search does not need a prepared manufacturer profile',async()=>{
+test('Document identity rejects added variant tokens even with complete query coverage',()=>{
+ assert.equal(compatibleProductHeading('Example Vector M8','Vector M8'),true);
+ assert.equal(compatibleProductHeading('Example Vector M8','Example Vector M8 Display'),false);
+ assert.equal(compatibleProductHeading('Example Vector M8','Vector M9'),false);
+});
+test('Name-only search finds a product but retains unverified publisher evidence',async()=>{
  const requested=[];const responses=new Map();
  responses.set('https://api.github.com/search/repositories?q='+encodeURIComponent('"Example Vector M8" in:readme')+'&per_page=8&sort=stars',{items:[{full_name:'hobby/project',html_url:'https://github.com/hobby/project'}],total_count:1});
  responses.set('https://api.github.com/repos/hobby/project/readme',{content:Buffer.from('[Example Vector M8](https://manufacturer.example/products/vector-m8/)').toString('base64')});
  responses.set('https://manufacturer.example/products/vector-m8/','<title>Vector M8 | Example</title><h1>Vector M8</h1><a href="/Vector-M8.step">CAD</a>');
  const client={log:[],get:async url=>{requested.push(url);assert.ok(responses.has(url),'Unexpected URL: '+url);const body=responses.get(url),bytes=Buffer.from(typeof body==='string'?body:JSON.stringify(body));return {url,bytes,sha256:hash(bytes),file:'fixture'};}};
- const d=await discoverByName('Example Vector M8',client);
- assert.equal(d.identity.model,'Vector M8');assert.equal(d.identity.hardwareRevision,null);assert.equal(d.resources[0].kind,'step');assert.equal(d.authority.status,'unverified');
- assert.equal(requested.length,3);assert.equal(profiles.some(p=>p.identity.model==='Vector M8'),false);
+ const d=await discoverByName('Example Vector M8',client,()=>{},{webSearch:async()=>[]});
+ assert.equal(d.identity,undefined);assert.equal(d.authority.status,'unverified');assert.ok(d.candidates.some(p=>p.heading==='Vector M8'));
+ assert.ok(requested.length>=3);assert.equal(profiles.some(p=>p.identity.model==='Vector M8'),false);
 });
 test('Repository links preserve their requested branch and pin raw assets to a commit, not a tree object',async()=>{
  const commit='a'.repeat(40),tree='b'.repeat(40),calls=[],client={log:[],get:async url=>{
@@ -60,10 +65,10 @@ test('Exact documented designator binds using the original binder; no invented e
  const r=bindDocumentedDesignators(inventory,[document('X7')]);assert.equal(r.components.length,1);assert.deepEqual(r.components[0].nodeIds,['n1']);assert.equal(r.components[0].description,'Publisher description');assert.equal(r.components[0].example,undefined);
 });
 test('Missing, repeated and near-matching designators do not gain identities',()=>{
- assert.equal(bindDocumentedDesignators(inventory,[document('X8')]).components.length,0);
+ assert.equal(bindDocumentedDesignators(inventory,[document('X8')]).components.filter(c=>c.bindingStatus!=='unbound').length,0);
  assert.equal(bindDocumentedDesignators(inventory,[document('X7'),document('X7')]).components.length,0);
- assert.equal(bindDocumentedDesignators(inventory,[document('X7-guess')]).components.length,0);
- const duplicate={nodes:[...inventory.nodes,{...inventory.nodes[1],index:2,id:'n2'}]};assert.equal(bindDocumentedDesignators(duplicate,[document('X7')]).components.length,0);
+ assert.equal(bindDocumentedDesignators(inventory,[document('X7-guess')]).components.filter(c=>c.bindingStatus!=='unbound').length,0);
+ const duplicate={nodes:[...inventory.nodes,{...inventory.nodes[1],index:2,id:'n2'}]};assert.equal(bindDocumentedDesignators(duplicate,[document('X7')]).components.filter(c=>c.bindingStatus!=='unbound').length,0);
 });
 test('New engines contain no trial board name, manual profile or source coordinates',()=>{
  const files=['discovery.mjs','public-fetch.mjs','onboard-name.mjs','document-binding.mjs','inspect-ecad.py'];

@@ -19,14 +19,16 @@ function createOutbox(){
   if(busy||!transport)return;busy=true;clearTimeout(timer);timer=null;
   try{
    await writes;
-   let stored=[];try{stored=await transaction('readonly',store=>store.getAll());}catch(e){error=String(e.message);}
-   const all=[...new Map([...stored,...memory.values()].map(r=>[r.id,r])).values()];
-   while(all.length){
+   for(;;){
+    // Bounded IndexedDB cursor, not getAll of multi-megabyte inference history.
+    let stored=[];try{const db=await database();stored=await new Promise((resolve,reject)=>{const rows=[],tx=db.transaction('pending','readonly'),cursor=tx.objectStore('pending').openCursor();let bytes=0;cursor.onsuccess=()=>{const c=cursor.result;if(!c||rows.length>=20||bytes>=1024*1024){resolve(rows);return;}rows.push(c.value);bytes+=JSON.stringify(c.value).length;c.continue();};cursor.onerror=()=>reject(cursor.error);});}catch(e){if(!memory.size)throw e;error=String(e.message);}
+    const all=[...new Map([...stored,...[...memory.values()].slice(0,20)].map(r=>[r.id,r])).values()];if(!all.length)break;
     const operationId=all[0].operationId,batch=all.filter(r=>r.operationId===operationId).slice(0,20);
     const result=await transport(operationId,batch);
     if(result?.persisted!==true||batch.some(r=>!result.ids?.includes(r.id)))throw Error('diagnostic_persistence_not_acknowledged');
-    try{await transaction('readwrite',store=>{for(const r of batch)store.delete(r.id);});}catch(e){error=String(e.message);}
-    for(const r of batch){memory.delete(r.id);all.splice(all.findIndex(v=>v.id===r.id),1);}
+    await transaction('readwrite',store=>{for(const r of batch)store.delete(r.id);}).catch(e=>{if(stored.length)throw e;});
+    for(const r of batch)memory.delete(r.id);
+    await new Promise(resolve=>setTimeout(resolve,0));
    }
    error=null;retryMs=2000;
   }catch(e){error=String(e.message);retryMs=Math.min(30000,retryMs*2);schedule();}

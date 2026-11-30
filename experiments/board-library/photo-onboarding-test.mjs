@@ -19,16 +19,23 @@ test('Blocked real path never constructs an inference adapter and retains input 
 const identity={manufacturer:'Vector Labs',model:'Vector M8',hardwareRevision:null};
 test('Known identity opens saved record; new identity launches discovery automatically',async()=>{
  let action=null;
- const callbacks={identify:async()=>({status:'identified',candidates:[{...identity,id:'saved-test',saved:true}]}),open:async id=>action=id,prepareNew:async name=>action=name};
+ const callbacks={identify:async()=>({status:'identified',candidates:[{...identity,id:'saved-test',saved:true,modelAvailable:true}]}),open:async id=>action=id,prepareNew:async name=>action=name};
  assert.equal((await resolvePhotoIdentity({status:'identified',validation:{identity}},callbacks)).status,'cache');assert.equal(action,'saved-test');
  callbacks.identify=async()=>({status:'unknown',candidates:[]});assert.equal((await resolvePhotoIdentity({status:'identified',validation:{identity}},callbacks)).status,'new_board');assert.equal(action,'Vector Labs Vector M8');
 });
-test('Ambiguity, invalid responses and manufacturer conflicts do not start preparation',async()=>{
+test('Ambiguity and invalid responses do not start preparation',async()=>{
  const callbacks={identify:async()=>({status:'identified',candidates:[{id:'wrong',manufacturer:'Different',model:'Vector M8'}]}),open:()=>{throw Error('must_not_open');},prepareNew:()=>{throw Error('must_not_prepare');}};
- for(const status of ['ambiguous','invalid_response','identified'])assert.equal((await resolvePhotoIdentity({status,validation:{identity}},callbacks)).status,'needs_evidence');
+ for(const status of ['ambiguous','invalid_response'])assert.equal((await resolvePhotoIdentity({status,validation:{identity}},callbacks)).status,'needs_evidence');
 });
 test('Neutral prompt contains no trial board or fixed catalogue',()=>{
  assert.doesNotMatch(PHOTO_PROMPT,/Raspberry|Arduino|Coral|ESP32/);assert.match(PHOTO_PROMPT,/visible evidence/);
+});
+test('Incomplete dossiers start fresh using the observed identity, not the old requested name',async()=>{
+ let prepared=null;const observation={status:'identified',validation:{identity}};
+ const callbacks={identify:async()=>({status:'identified',candidates:[{id:'dossier',saved:true,modelAvailable:false,manufacturer:null,model:'Vector M8',requestedName:'Vector Labs Vector M8'}]}),prepareNew:async name=>prepared=name,open:()=>{throw Error('dossier_is_not_a_model');}};
+ assert.equal((await resolvePhotoIdentity(observation,callbacks)).status,'new_board');assert.equal(prepared,'Vector Labs Vector M8');
+ callbacks.identify=async()=>({status:'identified',candidates:[{id:'other',saved:true,modelAvailable:false,manufacturer:null,model:'Vector M8',requestedName:'Another board'}]});prepared=null;
+ assert.equal((await resolvePhotoIdentity(observation,callbacks)).status,'new_board');assert.equal(prepared,'Vector Labs Vector M8');
 });
 test('A failed Cloud attempt leaves cost unknown rather than claiming zero charge',async()=>{
  const file=new File([new Uint8Array([255,216,255,1])],'input.jpg',{type:'image/jpeg'});

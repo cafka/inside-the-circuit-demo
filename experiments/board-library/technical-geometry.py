@@ -1,6 +1,7 @@
 """Generic format/scale checks. Never infer physical units from object size."""
-import argparse, json, importlib.util, math, re, xml.etree.ElementTree as ET
+import argparse, json, importlib.util, math, re, hashlib, os, xml.etree.ElementTree as ET
 from pathlib import Path
+from technical_paths import resolve_member
 
 def glb_bounds(file):
  spec=importlib.util.spec_from_file_location('ecad',Path(__file__).with_name('ecad-geometry.py'));ec=importlib.util.module_from_spec(spec);spec.loader.exec_module(ec)
@@ -13,7 +14,7 @@ def glb_bounds(file):
  if sum(extent>0)<2:raise ValueError('degenerate_geometry')
  return {'units':'mm','scaleBasis':'glTF_meters','boundsMm':[points.min(0).tolist(),points.max(0).tolist()],'extentMm':extent.tolist(),'meshNodes':len(nodes),'finite':True}
 
-def input_contract(file,fmt,root):
+def input_contract(file,fmt,root,output=None):
  data=file.read_bytes();refs=[];meters=None
  if fmt=='gltf':
   g=json.loads(data);meters=1
@@ -35,15 +36,34 @@ def input_contract(file,fmt,root):
  elif fmt=='vrml':meters=1;refs=re.findall(r'url\s*\[?\s*"([^"\n]+)"',data.decode(errors='replace'))
  else:raise ValueError('physical_units_not_documented_'+fmt)
  if meters is None or not math.isfinite(meters) or meters<=0:raise ValueError('physical_units_not_documented')
+ resolved={};evidence=[]
  for uri in refs:
   if uri.startswith('data:'):continue
-  if re.search(r'^[A-Za-z]:|^/|://|\$',uri):raise ValueError('external_model_resource')
-  resolved=(file.parent/uri).resolve()
-  if not resolved.is_relative_to(root.resolve()) or not resolved.is_file():raise ValueError('missing_or_unsafe_model_resource')
+  target=resolve_member(file,uri,root)
+  resolved[uri]=os.path.relpath(target,output.parent if output else file.parent).replace('\\','/')
+  evidence.append({'originalURI':uri,'file':target.relative_to(root.resolve()).as_posix(),'sha256':hashlib.sha256(target.read_bytes()).hexdigest()})
+ derived=None
+ if resolved and output:
+  # Preserve original source bytes. Only a separate importer copy rebases URIs;
+  # original-to-compact file correspondence is hash checked above.
+  derived=output.parent/('resolved'+{'gltf':'.gltf','collada':'.dae','vrml':'.wrl'}[fmt])
+  if fmt=='gltf':
+   for key in ('buffers','images'):
+    for item in g.get(key,[]):
+     if item.get('uri') in resolved:item['uri']=resolved[item['uri']]
+   derived.write_text(json.dumps(g),encoding='utf-8')
+  elif fmt=='collada':
+   for item in doc.findall('.//c:image/c:init_from',ns):
+    if item.text in resolved:item.text=resolved[item.text]
+   ET.ElementTree(doc).write(derived,encoding='utf-8',xml_declaration=True)
+  elif fmt=='vrml':
+   text=data.decode('utf-8')
+   for original,target in resolved.items():text=text.replace('"'+original+'"',json.dumps(target))
+   derived.write_text(text,encoding='utf-8')
  # Assimp applies COLLADA unit metadata in its root transform; 3MF uses millimeters internally.
- return {'format':fmt,'sourceMetersPerUnit':meters,'assimpOutputMetersPerUnit':.001 if fmt=='3mf' else 1,'unitBasis':'format_specification_or_explicit_metadata','resourcesChecked':len(refs)}
+ return {'format':fmt,'sourceMetersPerUnit':meters,'assimpOutputMetersPerUnit':.001 if fmt=='3mf' else 1,'unitBasis':'format_specification_or_explicit_metadata','resourcesChecked':len(refs),'resources':evidence,'sourceSHA256':hashlib.sha256(data).hexdigest(),'resolvedInput':str(derived) if derived else None,'resolvedInputSHA256':hashlib.sha256(derived.read_bytes()).hexdigest() if derived else None,'geometryModified':False}
 
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('mode',choices=['bounds','contract']);p.add_argument('source');p.add_argument('output');p.add_argument('--format');p.add_argument('--workspace');a=p.parse_args()
- result=glb_bounds(Path(a.source)) if a.mode=='bounds' else input_contract(Path(a.source),a.format,Path(a.workspace))
+ result=glb_bounds(Path(a.source)) if a.mode=='bounds' else input_contract(Path(a.source),a.format,Path(a.workspace),Path(a.output))
  Path(a.output).write_text(json.dumps(result,indent=2),encoding='utf-8')

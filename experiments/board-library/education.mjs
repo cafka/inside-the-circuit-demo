@@ -1,3 +1,4 @@
+import {generationLimitations} from './generation-limitations.mjs';
 import {t,locale,componentText,localizedFields} from './i18n.mjs';
 import content from './board-education.json';
 import {renderOnboarding} from './onboarding-ui.mjs';
@@ -38,7 +39,7 @@ export function renderBoardEducation(record,metrics){
   for(const source of p.sources){const a=node('a',(source.label[locale()]||source.label.en)+' ↗');a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';target.append(a);}
  }else if(!record.onboarding)target.append(node('p',t('education.unknown')));
  renderOnboarding(record,target);
- if(record.conversion?.geometryComplete===false){const resolved=(record.cadAudit?.unresolvedMissingFaces??record.conversion?.unresolvedMissingFaces)===0;target.append(node('p',t(resolved?'cad.degenerateWarning':'onboard.incompleteGeometry',{count:record.conversion.missingFaces})));if(resolved)target.append(node('p',t('cad.degenerateDetails')));}
+ const limitations=generationLimitations(record);if(limitations.length){const details=node('details','');details.append(node('summary',t('generation.title')));for(const row of limitations)details.append(node('p',t(row.key,row)));target.append(details);}
  target.append(node('p',t('selection.legend')));
  const caution=node('p',t('education.caution'));caution.className='accuracy-note';target.append(caution);
  if(metrics.hiddenOptionalNodes?.length)target.append(node('p',t('education.optional')));

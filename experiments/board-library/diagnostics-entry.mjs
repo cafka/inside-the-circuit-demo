@@ -9,11 +9,13 @@ const labels=()=>words[document.documentElement.lang==='es'?'es':'en'];
 function translate(){
  const w=labels();button.title=w.title;button.setAttribute('aria-label',w.title);document.querySelector('#diagnostics-title').textContent=w.title;document.querySelector('#diagnostics-close').setAttribute('aria-label',w.close);copy.textContent=w.copy;document.querySelector('#diagnostics-note').textContent=w.note;document.querySelector('#diagnostics-download').textContent=document.documentElement.lang==='es'?'Descargar diagnóstico ZIP':'Download diagnostic ZIP';document.querySelector('#diagnostics-sign-in').textContent=document.documentElement.lang==='es'?'Acceder con Google':'Sign in with Google';document.querySelector('#diagnostics-sign-in').hidden=globalThis.itcDiagnosticActions?.authorized?.()===true;
 }
-function refresh(){if(!dialog.open)return;const data=exportDiagnostics();text.value=JSON.stringify(data,null,2);document.querySelector('#diagnostics-storage').textContent=data.persistence?.error?(document.documentElement.lang==='es'?'Diagnóstico pendiente de persistencia: ':'Diagnostic persistence pending: ')+data.persistence.error:data.storage==='available'?'':labels().unavailable;}
+let formatWorker,formatId=0,refreshTimer=null;
+function refresh(){if(!dialog.open||refreshTimer)return;refreshTimer=setTimeout(()=>{refreshTimer=null;if(!dialog.open)return;const data=exportDiagnostics();document.querySelector('#diagnostics-storage').textContent=data.persistence?.error?data.persistence.error:data.storage==='available'?'':labels().unavailable;try{formatWorker??=new Worker('/diagnostics-format-worker.js',{type:'module'});formatWorker.onmessage=({data})=>{if(data.id===formatId&&!data.error){const top=text.scrollTop,left=text.scrollLeft,start=text.selectionStart,end=text.selectionEnd;text.value=data.text;text.setSelectionRange(start,end);text.scrollTop=top;text.scrollLeft=left;}};formatWorker.postMessage({id:++formatId,value:data});}catch{status.textContent=labels().unavailable;}},200);}
+
 button.onclick=()=>{flushDiagnostics();status.textContent='';dialog.showModal();translate();refresh();};
 document.querySelector('#diagnostics-close').onclick=()=>dialog.close();
 copy.onclick=async()=>{
- flushDiagnostics();refresh();
+ flushDiagnostics();
  try{await navigator.clipboard.writeText(text.value);status.textContent=labels().copied;}
  catch(error){logError('diagnostics','clipboard_failed',error);refresh();text.focus();text.select();status.textContent=labels().manual;}
 };
@@ -24,7 +26,7 @@ document.querySelector('#diagnostics-sign-in').onclick=()=>{if(globalThis.itcDia
 document.querySelector('#diagnostics-download').onclick=async event=>{
  const button=event.currentTarget;button.disabled=true;status.textContent='';
  try{if(!globalThis.itcDiagnosticActions)throw Error('application_initialization_incomplete');await globalThis.itcDiagnosticActions.download();}
- catch(error){logError('diagnostics','download_failed',error);status.textContent=document.documentElement.lang==='es'?'No se pudo descargar. Iniciá sesión administrativa; el detalle está en el JSON.':'Download failed. Sign in as administrator; details are in the JSON.';}
+ catch(error){logError('diagnostics','download_failed',error);status.textContent=document.documentElement.lang==='es'?'No se pudo completar la descarga. El detalle está en el JSON; la evidencia pendiente permanece guardada.':'The download could not complete. Details are in the JSON; pending evidence is retained.';}
  finally{button.disabled=false;refresh();}
 };
 globalThis.addEventListener('itc-admin-session',()=>{translate();document.querySelector('#diagnostics-sign-in').disabled=globalThis.itcDiagnosticActions?.signingIn?.()===true;if(dialog.open)status.textContent=globalThis.itcDiagnosticActions?.authStatus?.()||'';});globalThis.addEventListener('itc-diagnostic-storage',refresh);

@@ -16,7 +16,7 @@ export function parseSearchResults(html,base){
 }
 export async function searchPublicWeb(name,client,evidence,policy){
  const found=[];
- for(const query of searchQueries(name)){
+ for(const query of policy.queries||searchQueries(name)){
   const url='https://www.bing.com/search?format=rss&q='+encodeURIComponent(query),at=performance.now(),row={provider:'bing-public-rss',query,url};evidence.search.push(row);
   try{
    const response=await client.get(url,2*1024*1024),text=response.bytes.toString();Object.assign(row,{httpStatus:response.status,sha256:response.sha256,file:response.file});

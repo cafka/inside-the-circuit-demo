@@ -29,7 +29,10 @@ export function parseIdentity(raw) {
   if (!Array.isArray(v.alternatives) || v.alternatives.length > 4 || !v.alternatives.every(a => exactKeys(a,[...identityKeys,'reason']) && identityKeys.every(k=>nullableText(a[k])) && typeof a.reason === 'string' && a.reason.trim().length > 0 && a.reason.length <= 400)) errors.push('alternatives');
   if (v.boardId !== null && (typeof v.boardId !== 'string' || !/^[a-z0-9][a-z0-9-]{0,79}$/.test(v.boardId))) errors.push('board_id_format');
   if (v.status === 'identified' && (!v.manufacturer || !v.model || !v.visualEvidence?.length || v.alternatives?.length)) errors.push('identified_requires_model_evidence_no_alternatives');
-  if (v.status === 'unknown' && identityKeys.some(k=>v[k] !== null)) errors.push('unknown_must_abstain');
+  // A visible construction family is descriptive evidence, not a commercial identity.
+  // Unknown still forbids a manufacturer, product, revision or catalogue identifier.
+  if (v.status === 'unknown' && identityKeys.filter(k=>k!=='family').some(k=>v[k] !== null)) errors.push('unknown_must_abstain');
+  if (v.status === 'unknown' && v.family !== null && !v.visualEvidence?.length) errors.push('unknown_family_requires_visual_evidence');
   if (['unknown','partial'].includes(v.status) && v.alternatives?.length) errors.push('alternatives_require_ambiguous');
   // Partial fields are search candidates, never a confirmed catalogue identity.
   // Keep the observed model/revision rather than discarding useful evidence.

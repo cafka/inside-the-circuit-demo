@@ -1,6 +1,12 @@
 import {t,localize,resources,normalizeStageStatus} from './i18n.mjs';
 const node=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n;};
-export const onboardingReason=reason=>resources['onboard.reason.'+reason]?t('onboard.reason.'+reason):localize(reason||'');
+const readableDetail=value=>{
+ const text=localize(value||'');
+ if(!/^[a-z][a-z0-9_:-]*$/i.test(text))return text;
+ const words=text.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/[_:-]+/g,' ').trim();
+ return words.charAt(0).toUpperCase()+words.slice(1);
+};
+export const onboardingReason=reason=>resources['onboard.reason.'+reason]?t('onboard.reason.'+reason):resources['onboard.detail.'+reason]?t('onboard.detail.'+reason):readableDetail(reason);
 export const onboardingStage=stage=>resources['onboard.stage.'+stage]?t('onboard.stage.'+stage):resources['stage.'+stage]?t('stage.'+stage):t('preparing');
 export const onboardingStatus=status=>{const normalized=normalizeStageStatus(status);return resources['onboard.status.'+normalized]?t('onboard.status.'+normalized):resources[normalized]?t(normalized):t('onboard.status.unknown');};
 export function renderOnboarding(record,target){
@@ -33,8 +39,8 @@ export function renderOnboarding(record,target){
  target.append(files);
  if(record.inferenceUsage){const u=record.inferenceUsage;
   target.append(node('p',t('usage.operation',{local:u.localCalls,cloud:u.cloudCalls,completed:u.completed,failed:u.failed,pending:u.pending,cost:Number.isFinite(u.estimatedCostUSD)?'US$ '+u.estimatedCostUSD.toFixed(5):t('usage.unavailable')})));
-  const details=node('details','');details.append(node('summary',t('usage.details')),node('p',t('usage.times',{inference:(u.inferenceMs/1000).toFixed(2),total:Number.isFinite(u.totalOperationMs)?(u.totalOperationMs/1000).toFixed(2):t('usage.unavailable')})),node('p',u.models.join(' · ')));
-  for(const call of u.calls)details.append(node('p',[onboardingStage(call.stage),call.source,call.model||t('usage.localModel'),call.status,Number.isFinite(call.inferenceMs)?(call.inferenceMs/1000).toFixed(2)+' s':t('usage.unavailable')].join(' · ')));
+  const details=node('details','');details.append(node('summary',t('usage.details')));if(Number.isFinite(u.timeUntilModelAvailableMs))details.append(node('p',t('progress.modelAvailableTime',{seconds:(u.timeUntilModelAvailableMs/1000).toFixed(1)})));details.append(node('p',t('usage.times',{inference:(u.inferenceMs/1000).toFixed(2),total:Number.isFinite(u.totalOperationMs)?(u.totalOperationMs/1000).toFixed(2):t('usage.unavailable')})),node('p',u.models.join(' · ')));
+  for(const call of u.calls)details.append(node('p',[onboardingStage(call.stage),t(call.source==='on_device'?'progress.nano':'progress.cloud'),call.model||t('usage.localModel'),onboardingStatus(call.status),Number.isFinite(call.inferenceMs)?(call.inferenceMs/1000).toFixed(2)+' s':t('usage.unavailable')].join(' · ')));
   target.append(details);
  }else target.append(node('p',(record.cloud?.requests||record.cloud?.requests===null)?t('reconstruction.cloud',{calls:record.cloud.requests,cost:record.cloud.costUSD?.toFixed(5)??t('usage.unavailable')}):t('onboard.noPaidServices')));
 }

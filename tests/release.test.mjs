@@ -25,7 +25,7 @@ test('Every frozen catalogue association resolves to original geometry without a
  assert.equal(total,247); // Frozen release data assertion, not a recognition-engine prior.
 });
 test('Educational height is explicitly policy-driven and does not invent physical measurements',()=>{
- const policy=JSON.parse(fs.readFileSync('experiments/board-library/reconstruction-presentation-policy.json'));assert.equal(policy.minimumComponentReliefMm,.6);
+ const policy=JSON.parse(fs.readFileSync('experiments/board-library/reconstruction-presentation-policy.json'));assert.equal(policy.minimumComponentReliefMm,0);
  const manifest=JSON.parse(fs.readFileSync('release/catalog-manifest.json'));
  for(const p of manifest.boards.filter(p=>p.generator==='photo')){const r=JSON.parse(fs.readFileSync(path.join('release/catalog',p.id,'record.json')));assert.equal(r.reconstruction.volumes,0);assert.equal(r.reconstruction.educationalReliefVolumes,13);assert.ok(r.reconstruction.educationalThickness.valueMm+policy.minimumComponentReliefMm<r.reconstruction.educationalThickness.assemblyMaxMm);}
 });

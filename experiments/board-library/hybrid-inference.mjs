@@ -1,3 +1,5 @@
+import {checkCancellation,cancellable} from './abort-work.mjs';
+import {inferenceCode,requestSize} from './inference-routes.mjs';
 import {inputSections} from '../../src/diagnostics/audit-sanitize.mjs';
 import {getFirebaseSession,loadFirebaseSDK} from '../../src/identity/firebase-session.mjs';
 import {logEvent,logError,logModelCall,operationContext,safeErrorDetails} from '../../src/diagnostics/browser.mjs';
@@ -45,41 +47,45 @@ export async function probeLocal(parts,{bilingual=false,languageModel=globalThis
  return result;
 }
 const sdkLoader=loadFirebaseSDK;
-export async function inferHybrid(parts,responseSchema,{config,capability,cloudConsent=false,skipLocal=false,bilingual=true,maxOutputTokens=8192,validate=v=>conforms(v,responseSchema),sufficient=()=>true,loadSDK=sdkLoader,probe=probeLocal,onAttempt=()=>{},beforeCloudCall=()=>{},diagnosticContext={}}={}){
+export async function inferHybrid(parts,responseSchema,{config,capability,cloudConsent=false,skipLocal=false,bilingual=true,maxOutputTokens=8192,validate=v=>conforms(v,responseSchema),sufficient=()=>true,loadSDK=sdkLoader,probe=probeLocal,onAttempt=()=>{},beforeCloudCall=()=>{},diagnosticContext={},localRequest=null,signal=null}={}){
  const started=performance.now(),result={status:'failed',provider:'Firebase AI Logic',attempts:[],generationAttempts:0,cloudGenerationAttempts:0,localGenerationAttempts:0,estimatedCostUSD:0,nanoGeneration:'UNVERIFIED'};
- let sdk,ai;const candidateResults=[],logContext=operationContext();
+ let sdk,ai;const candidateResults=[],logContext={...operationContext(),...(diagnosticContext.operationId?{operationId:diagnosticContext.operationId}:{})};
  try{
-  validateConfig(config);result.environment=await probe(parts,{bilingual});
+  checkCancellation(signal);validateConfig(config);result.environment=await probe(localRequest?.parts||parts,{bilingual});
+  const budget=beforeCloudCall.availability?.(diagnosticContext.kind);result.routeState={nano:{available:!skipLocal&&result.environment.availability==='available',code:result.environment.availability},cloud:{available:cloudConsent&&config.cloudEnabled&&capability?.enabled&&budget?.available!==false,code:budget?.code||(!cloudConsent?'consent_required':null),budget}};
   const routes=[];if(!skipLocal&&result.environment.availability==='available')routes.push({source:'on_device',model:null});
-  if(cloudConsent&&config.cloudEnabled&&capability?.enabled)for(const model of configuredModels(config,capability))routes.push({source:'in_cloud',model});
-  if(!routes.length){result.status='blocked';result.error=cloudConsent?'no_compatible_inference_route':'consent_required';return result;}
+  if(result.routeState.cloud.available)for(const model of configuredModels(config,capability))routes.push({source:'in_cloud',model});
+  if(!routes.length){result.status='blocked';result.errorCode=result.routeState.cloud.code||'no_compatible_inference_route';result.error=result.errorCode;return result;}
   const session=await getFirebaseSession(config,{loadSDK});({sdk,ai}=session);
   await session.token();result.appCheckTokenReceived=true;
   for(const route of routes){
+   checkCancellation(signal);
    const a={...route,callId:crypto.randomUUID(),status:'running',startedUTC:new Date().toISOString(),generationAttempts:0};result.attempts.push(a);await onAttempt(a);const at=performance.now(),deadline=route.source==='on_device'?localInferenceDeadline():null;let inferenceStarted=null;if(deadline)a.timeoutSeconds=deadline.seconds;
    try{
     // ONLY_ON_DEVICE is never invoked without a successful native availability probe.
+    const requestParts=route.source==='on_device'&&localRequest?.parts||parts,requestSchema=route.source==='on_device'&&localRequest?.responseSchema||responseSchema;
     const params={mode:route.source==='on_device'?sdk.InferenceMode.ONLY_ON_DEVICE:sdk.InferenceMode.ONLY_IN_CLOUD,
-     inCloudParams:{model:route.model||configuredModels(config,capability)[0],generationConfig:{responseMimeType:'application/json',responseSchema,maxOutputTokens}}};
-    if(route.source==='on_device')params.onDeviceParams={createOptions:{...result.environment.createOptions,signal:deadline.signal},promptOptions:{responseConstraint:jsonConstraint(responseSchema),signal:deadline.signal}};
+     inCloudParams:{model:route.model||configuredModels(config,capability)[0],generationConfig:{responseMimeType:'application/json',responseSchema:requestSchema,maxOutputTokens}}};
+    if(route.source==='on_device')params.onDeviceParams={createOptions:{...result.environment.createOptions,signal:signal?AbortSignal.any([deadline.signal,signal]):deadline.signal},promptOptions:{responseConstraint:jsonConstraint(requestSchema),signal:signal?AbortSignal.any([deadline.signal,signal]):deadline.signal}};
     const model=sdk.getGenerativeModel(ai,params,{timeout:300000});
-    if(route.source==='on_device'){logEvent('gemini','local_initialization_started',{source:route.source},'INFO',logContext);const t=performance.now();a.phase='initialization';await onAttempt(a);await deadline.run(()=>model.initializeDeviceModel());a.initializationMs=performance.now()-t;}
-    if(route.source==='in_cloud')await beforeCloudCall(route);
-    a.phase='inference';await onAttempt(a);
-    const generate=()=>{inferenceStarted=performance.now();a.generationAttempts=1;result.generationAttempts++;result[route.source==='in_cloud'?'cloudGenerationAttempts':'localGenerationAttempts']++;if(route.source==='in_cloud')result.estimatedCostUSD=null;logModelCall({callId:a.callId,source:route.source,model:route.model},logContext);logEvent('gemini','inference_request',{...diagnosticContext,callId:a.callId,source:route.source,model:route.model,cloudConsent,environment:result.environment,parts,responseSchema,sections:inputSections(parts),maxOutputTokens},'INFO',logContext);return model.generateContent(parts);};
-    const t=performance.now(),response=(await (deadline?deadline.run(generate):generate())).response;a.inferenceMs=performance.now()-t;
+    if(route.source==='on_device'){logEvent('gemini','local_initialization_started',{source:route.source},'INFO',logContext);const t=performance.now();a.phase='initialization';await onAttempt(a);await cancellable(deadline.run(()=>model.initializeDeviceModel()),signal);a.initializationMs=performance.now()-t;}
+    if(route.source==='in_cloud')await beforeCloudCall({...route,callId:a.callId,kind:diagnosticContext.kind});
+    a.requestSize=requestSize(requestParts,requestSchema,{maxOutputTokens,responseMimeType:'application/json'});a.phase='inference';await onAttempt(a);
+    const generate=async()=>{checkCancellation(signal);if(route.source==='in_cloud')await beforeCloudCall.started?.(a.callId);checkCancellation(signal);inferenceStarted=performance.now();a.generationAttempts=1;result.generationAttempts++;result[route.source==='in_cloud'?'cloudGenerationAttempts':'localGenerationAttempts']++;if(route.source==='in_cloud')result.estimatedCostUSD=null;logModelCall({callId:a.callId,source:route.source,model:route.model},logContext);logEvent('gemini','inference_request',{...diagnosticContext,callId:a.callId,source:route.source,model:route.model,cloudConsent,environment:result.environment,parts:requestParts,responseSchema:requestSchema,sections:inputSections(requestParts),maxOutputTokens},'INFO',logContext);void Promise.resolve().then(()=>onAttempt({...a})).catch(error=>logError('gemini','inference_progress_unavailable',error,{callId:a.callId},logContext));return model.generateContent(requestParts);};
+    const t=performance.now(),response=(await cancellable(deadline?deadline.run(generate):generate(),signal)).response;a.inferenceMs=performance.now()-t;
     a.inferenceSource=response.inferenceSource;a.modelVersion=response.modelVersion??null;a.outputLiteral=response.text();a.responseOriginal=JSON.parse(JSON.stringify(response));a.usageMetadata=response.usageMetadata??null;
     if(a.inferenceSource!==route.source)throw Error('unexpected_inference_source');
     a.parsed=JSON.parse(a.outputLiteral.trim().replace(/^\x60\x60\x60(?:json)?\s*|\x60\x60\x60$/g,''));const verdict=validate(a.parsed);a.validationErrors=verdict?.errors||[];if(verdict===false||verdict?.valid===false)throw Error('invalid_response_contract'+(a.validationErrors.length?': '+a.validationErrors.join(', '):''));
     logEvent('gemini','generation_completed',{inferenceSource:a.inferenceSource,modelVersion:a.modelVersion,usageMetadata:a.usageMetadata,inferenceMs:a.inferenceMs},'INFO',logContext);
     a.status=sufficient(a.parsed)?'completed':'partial';candidateResults.push(a);if(a.status==='completed')break;
-   }catch(e){logError('gemini','generation_failed',e,{source:route.source,model:route.model},logContext);a.errorDetails=safeErrorDetails(e);a.status='failed';a.error=safeError(e);a.failureKind=failureKind(e);if(a.failureKind==='authentication_or_permission'||route.source==='in_cloud'&&['quota_or_billing','communication'].includes(a.failureKind))break;}
-   finally{deadline?.clear();if(inferenceStarted!==null&&a.inferenceMs===undefined)a.inferenceMs=performance.now()-inferenceStarted;a.totalMs=performance.now()-at;logEvent('gemini','inference_response',{...diagnosticContext,attempt:a,estimatedCostUSD:a.source==='on_device'?0:null},a.status==='failed'?'ERROR':'INFO',logContext);await onAttempt(a);}
+   }catch(e){logError('gemini','generation_failed',e,{source:route.source,model:route.model},logContext);a.errorDetails=safeErrorDetails(e);a.status=signal?.aborted?'cancelled':'failed';a.externalRequestMayContinue=!!signal?.aborted&&route.source==='in_cloud'&&a.generationAttempts===1;a.error=safeError(e);a.failureKind=failureKind(e);a.code=inferenceCode(e)||a.failureKind;if(route.source==='in_cloud'){if(['quota_or_billing','authentication_or_permission'].includes(a.failureKind))result.routeState.cloud={...result.routeState.cloud,available:false,code:a.code};}else result.routeState.nano={available:false,code:a.code,task:diagnosticContext.kind||null};if(signal?.aborted||a.failureKind==='authentication_or_permission'||route.source==='in_cloud'&&['quota_or_billing','communication'].includes(a.failureKind))break;}
+   finally{deadline?.clear();if(inferenceStarted!==null&&a.inferenceMs===undefined)a.inferenceMs=performance.now()-inferenceStarted;a.totalMs=performance.now()-at;try{await beforeCloudCall.settle?.(a);}catch(error){logError('gemini','cloud_budget_settlement_pending',error,{callId:a.callId},logContext);}logEvent('gemini','inference_response',{...diagnosticContext,attempt:a,estimatedCostUSD:a.source==='on_device'?0:null},a.status==='failed'?'ERROR':'INFO',logContext);await onAttempt(a);}
   }
-  const answer=candidateResults.findLast(a=>a.status==='completed')||candidateResults.at(-1);
+  checkCancellation(signal);const answer=candidateResults.findLast(a=>a.status==='completed')||candidateResults.at(-1);
   if(answer)Object.assign(result,{status:'completed',partial:answer.status==='partial',inferenceSource:answer.inferenceSource,modelRequested:answer.model,modelVersion:answer.modelVersion,outputLiteral:answer.outputLiteral,responseOriginal:answer.responseOriginal,parsed:answer.parsed,usageMetadata:answer.usageMetadata});
-  else result.error=result.attempts.at(-1)?.error||'no_supported_result';
- }catch(e){logError('firebase','inference_setup_failed',e,{},logContext);result.errorDetails=safeErrorDetails(e);result.error=safeError(e);result.failureKind=failureKind(e);}
+  else{result.error=result.attempts.at(-1)?.error||'no_supported_result';result.errorCode=result.attempts.at(-1)?.code;}
+  const finalBudget=beforeCloudCall.availability?.(diagnosticContext.kind);if(finalBudget?.available===false)result.routeState.cloud={available:false,code:finalBudget.code,budget:finalBudget};
+ }catch(e){logError('firebase','inference_setup_failed',e,{},logContext);result.status=signal?.aborted?'cancelled':'failed';result.errorDetails=safeErrorDetails(e);result.error=safeError(e);result.failureKind=failureKind(e);}
  finally{result.totalMs=performance.now()-started;result.inferenceMs=result.attempts.reduce((n,a)=>n+(a.inferenceMs||0),0);}
  return result;
 }

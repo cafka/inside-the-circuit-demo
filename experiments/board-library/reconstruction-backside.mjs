@@ -18,9 +18,11 @@ export async function verifyBacksideChoice(work,choice){
  // Keep the filename short enough for existing Windows catalogue paths.
  // The full proposal digest remains in the recorded choice/audit.
  const file=path.join(work,'back-choice-'+hash(JSON.stringify(choice)).slice(0,16)+'.json');saveJSON(file,choice);
+ const geometryFile=file.replace(/\.json$/,'-geometry.json');
+ const geometryAudit=()=>fs.existsSync(geometryFile)?JSON.parse(fs.readFileSync(geometryFile)):null;
  saveJSON(path.join(work,'presentation.json'),{backside:null});
  try{await subprocess('python',[path.join(DIR,'prepare-reconstruction-back.py'),work,choice.sourceId,'--review',file]);return {status:'verified',registration:JSON.parse(fs.readFileSync(path.join(work,'presentation.json'))).backside};}
- catch(e){return {status:'rejected',reason:e.message};}
+ catch(e){return {status:'rejected',reason:e.message,geometryAudit:geometryAudit()};}
 }
 
 export async function prepareReconstructionBackside(work,sources,{propose=proposeBackside,verify=verifyBacksideChoice}={}){
@@ -46,7 +48,11 @@ export async function prepareReconstructionBackside(work,sources,{propose=propos
     if(passed.length===1){accepted=passed[0];audit.selectionOrigin='verified_source_caption';}
     else audit.sourceReason=passed.length?'source_orientation_ambiguous':'source_alignment_rejected';
    }else audit.sourceReason=candidates.length?'multiple_source_backside_candidates':'no_explicit_source_backside_caption';
-   if(!accepted){
+   if(!accepted&&candidates.length===1){
+    audit.selectionOrigin='verified_source_caption';audit.automaticFaceIdentification=true;
+    audit.reason=audit.sourceReason;audit.inferenceSkipped='face_already_documented_geometry_requires_evidence_not_reclassification';
+   }
+   if(!accepted&&candidates.length!==1){
     const proposed=await propose(work,sources,observations);audit.inference=proposed.inference;audit.proposal=proposed.proposal;audit.selectionOrigin='gemini_proposal';
     if(proposed.status==='proposed'){const result=await attempt(proposed.choice);if(result.status==='verified')accepted=result.registration;else audit.reason=result.reason;}
     else audit.reason=proposed.reason;

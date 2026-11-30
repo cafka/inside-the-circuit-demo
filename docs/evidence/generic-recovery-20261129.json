@@ -1,0 +1,850 @@
+{
+  "schema": "generic-recovery-validation/1",
+  "dateLocal": "2026-11-29",
+  "timezone": "America/Montevideo",
+  "testEnvironment": "Windows local isolated catalogues; real browser Firebase AI Logic calls",
+  "newOnboardings": [
+    {
+      "store": "catalog",
+      "job": "1fca9b40-52e4-4796-bd24-81e2418a91bc",
+      "operation": "d0823dbb-833a-44b1-b3b6-ae5e30dbaa1d",
+      "requestedName": "Pimoroni Motor 2040",
+      "status": "failed",
+      "outcome": "failed",
+      "modelAvailable": false,
+      "totalMs": 28968.0539,
+      "timeUntilModelAvailableMs": null,
+      "stages": [
+        {
+          "name": "discovery",
+          "status": "partial",
+          "reason": "revision_not_determined",
+          "ms": 17615.549799999997
+        },
+        {
+          "name": "acquisition",
+          "status": "partial",
+          "downloaded": 3,
+          "failed": 0,
+          "reason": "license_and_revision_require_per_asset_evidence",
+          "ms": 2197.7286999999997
+        },
+        {
+          "name": "model",
+          "status": "blocked",
+          "reason": "no_verified_technical_conversion",
+          "formats": [
+            "pdf",
+            "image"
+          ],
+          "attempts": 0,
+          "convertersExecuted": 0,
+          "triangles": 0,
+          "meshNodes": 0,
+          "ms": 1368.9127999999982
+        },
+        {
+          "name": "reconstruction",
+          "status": "failed",
+          "reason": "reconstruction_invalid_analysis:missing_documented_scale",
+          "ms": 7727.2958
+        },
+        {
+          "name": "appearance",
+          "status": "blocked",
+          "reason": "requires_3d_asset",
+          "ms": 0.31420000000071013
+        },
+        {
+          "name": "components",
+          "status": "blocked",
+          "reason": "requires_3d_asset_and_document_to_cad_correspondences",
+          "documentedObjects": 0,
+          "bound": 0,
+          "ms": 2.2969999999986612
+        },
+        {
+          "name": "education",
+          "status": "blocked",
+          "reason": "no_bilingual_function_and_example_generation_adapter",
+          "ms": 0.18509999999514548
+        },
+        {
+          "name": "store",
+          "status": "complete",
+          "reason": "dossier_saved_without_fabricated_model",
+          "ms": 3.3892999999952735
+        }
+      ],
+      "components": 0,
+      "inferenceUsage": {
+        "localCalls": 0,
+        "cloudCalls": 1,
+        "completed": 1,
+        "failed": 0,
+        "pending": 0,
+        "models": [
+          "gemini-3.5-flash-lite"
+        ],
+        "inferenceMs": 4630.299999982119,
+        "tokens": {
+          "prompt": 2409,
+          "output": 1200,
+          "total": 3609,
+          "complete": true
+        },
+        "estimatedCostUSD": null
+      },
+      "fresh": {
+        "mode": "fresh",
+        "priorResultsReused": false,
+        "cacheHit": false
+      },
+      "recordSHA256": "e286e2168b637907a54e90cb9631cc014317030345957150035093e86ea192ac"
+    },
+    {
+      "store": "catalog",
+      "job": "57d826b7-a32c-4eb8-8b75-620a828bb638",
+      "operation": "a950cb5b-8155-4b64-812e-4152dfbbe557",
+      "requestedName": "Pimoroni Motor 2040",
+      "status": "complete",
+      "outcome": "successful",
+      "modelAvailable": true,
+      "totalMs": 42472.4394,
+      "timeUntilModelAvailableMs": 41825.443400000004,
+      "stages": [
+        {
+          "name": "discovery",
+          "status": "partial",
+          "reason": "revision_not_determined",
+          "ms": 14964.2322
+        },
+        {
+          "name": "acquisition",
+          "status": "partial",
+          "downloaded": 10,
+          "failed": 0,
+          "reason": "license_and_revision_require_per_asset_evidence",
+          "ms": 2125.7812999999987
+        },
+        {
+          "name": "model",
+          "status": "blocked",
+          "reason": "no_verified_technical_conversion",
+          "formats": [
+            "pdf",
+            "image"
+          ],
+          "attempts": 0,
+          "convertersExecuted": 0,
+          "triangles": 0,
+          "meshNodes": 0,
+          "ms": 3561.966699999997
+        },
+        {
+          "name": "reconstruction",
+          "status": "partial",
+          "reason": "photo_document_model_approximate",
+          "objects": 0,
+          "volumes": 0,
+          "flatObservations": 0,
+          "ms": 20342.6088
+        },
+        {
+          "name": "appearance",
+          "status": "partial",
+          "reason": "observed_photo_appearance_uncalibrated",
+          "ms": 0.3032000000021071
+        },
+        {
+          "name": "components",
+          "status": "blocked",
+          "reason": "image_observations_not_verified_electrical_instances",
+          "documentedObjects": 0,
+          "bound": 0,
+          "ms": 4.478799999997136
+        },
+        {
+          "name": "education",
+          "status": "blocked",
+          "reason": "photo_reconstruction_retained_not_native_CAD",
+          "ms": 1.4376999999949476
+        },
+        {
+          "name": "store",
+          "status": "complete",
+          "reason": "model_and_dossier_saved",
+          "ms": 42.31489999999758
+        }
+      ],
+      "components": 0,
+      "inferenceUsage": {
+        "localCalls": 0,
+        "cloudCalls": 2,
+        "completed": 2,
+        "failed": 0,
+        "pending": 0,
+        "models": [
+          "gemini-3.5-flash-lite"
+        ],
+        "inferenceMs": 12907,
+        "tokens": {
+          "prompt": 18609,
+          "output": 789,
+          "total": 19398,
+          "complete": true
+        },
+        "estimatedCostUSD": null
+      },
+      "fresh": {
+        "mode": "fresh",
+        "priorResultsReused": false,
+        "cacheHit": false
+      },
+      "recordSHA256": "bd5b519e97aed18fb06231a1459801d80328566b81ac8d22a0fc977ebfb6e58c"
+    },
+    {
+      "store": "catalog",
+      "job": "6d10c38f-8f42-46e4-924b-3c7223065d47",
+      "operation": "769eb79a-d6f1-4da5-ac34-eb4eea6a1b54",
+      "requestedName": "Google Coral Dev Board Micro",
+      "status": "complete",
+      "outcome": "failed",
+      "modelAvailable": false,
+      "totalMs": 13800.357099999994,
+      "timeUntilModelAvailableMs": null,
+      "stages": [
+        {
+          "name": "discovery",
+          "status": "blocked",
+          "reason": "manufacturer_relationship_not_verified",
+          "ms": 13773.052500000005
+        },
+        {
+          "name": "acquisition",
+          "status": "blocked",
+          "reason": "no_documented_identity",
+          "ms": 0.41620000000693835
+        },
+        {
+          "name": "model",
+          "status": "blocked",
+          "reason": "no_verified_technical_conversion",
+          "formats": [],
+          "attempts": 0,
+          "convertersExecuted": 0,
+          "triangles": 0,
+          "meshNodes": 0,
+          "ms": 7.4271999999909895
+        },
+        {
+          "name": "appearance",
+          "status": "blocked",
+          "reason": "requires_3d_asset",
+          "ms": 0.32330000000365544
+        },
+        {
+          "name": "components",
+          "status": "blocked",
+          "reason": "requires_3d_asset_and_document_to_cad_correspondences",
+          "documentedObjects": 0,
+          "bound": 0,
+          "ms": 2.250400000004447
+        },
+        {
+          "name": "education",
+          "status": "blocked",
+          "reason": "no_bilingual_function_and_example_generation_adapter",
+          "ms": 0.20459999999729916
+        },
+        {
+          "name": "store",
+          "status": "complete",
+          "reason": "dossier_saved_without_fabricated_model",
+          "ms": 3.135599999994156
+        }
+      ],
+      "components": 0,
+      "inferenceUsage": {
+        "localCalls": 0,
+        "cloudCalls": 1,
+        "completed": 1,
+        "failed": 0,
+        "pending": 0,
+        "models": [
+          "gemini-3.5-flash-lite"
+        ],
+        "inferenceMs": 2035.199999988079,
+        "tokens": {
+          "prompt": 119,
+          "output": 150,
+          "total": 269,
+          "complete": true
+        },
+        "estimatedCostUSD": null
+      },
+      "fresh": {
+        "mode": "fresh",
+        "priorResultsReused": false,
+        "cacheHit": false
+      },
+      "recordSHA256": "c8ca24f48b906b996d058e640b0e93c4923f8318ea88e3d75780ffd3f5ca5859"
+    },
+    {
+      "store": "catalog",
+      "job": "7c6ec5c1-ecad-455f-9b6e-5a982ce87804",
+      "operation": "e93b5945-0376-43ac-8879-db4a04d16d81",
+      "requestedName": "Google Coral Dev Board Micro",
+      "status": "cancelled",
+      "outcome": null,
+      "modelAvailable": false,
+      "totalMs": null,
+      "timeUntilModelAvailableMs": null,
+      "stages": [],
+      "components": 0,
+      "inferenceUsage": {
+        "localCalls": 0,
+        "cloudCalls": 1,
+        "completed": 1,
+        "failed": 0,
+        "pending": 0,
+        "models": [
+          "gemini-3.5-flash-lite"
+        ],
+        "inferenceMs": 1634.5,
+        "tokens": {
+          "prompt": 119,
+          "output": 106,
+          "total": 225,
+          "complete": true
+        },
+        "estimatedCostUSD": null
+      },
+      "fresh": {
+        "mode": "fresh",
+        "priorResultsReused": false,
+        "cacheHit": false
+      },
+      "recordSHA256": null
+    },
+    {
+      "store": "catalog",
+      "job": "916045fb-1d81-431c-8554-230cb0319d3c",
+      "operation": "7d002381-024f-4a1c-b645-620254a83dd8",
+      "requestedName": "Google Coral Dev Board Micro",
+      "status": "complete",
+      "outcome": "successful",
+      "modelAvailable": true,
+      "totalMs": 196732.9082,
+      "timeUntilModelAvailableMs": 187943.6784,
+      "stages": [
+        {
+          "name": "discovery",
+          "status": "partial",
+          "reason": "revision_not_determined",
+          "ms": 21996.3348
+        },
+        {
+          "name": "acquisition",
+          "status": "partial",
+          "downloaded": 21,
+          "failed": 4,
+          "reason": "license_and_revision_require_per_asset_evidence",
+          "ms": 92665.7425
+        },
+        {
+          "name": "model",
+          "status": "partial",
+          "reason": "incomplete_cad_preview",
+          "formats": [
+            "pdf",
+            "zip",
+            "schematic",
+            "unknown",
+            "compound_document",
+            "ecad",
+            "kicad_pcb",
+            "step"
+          ],
+          "attempts": 5,
+          "convertersExecuted": 2,
+          "triangles": 103861,
+          "meshNodes": 333,
+          "ms": 56175.36110000001
+        },
+        {
+          "name": "appearance",
+          "status": "partial",
+          "reason": "registered_surfaces_partial",
+          "ms": 14592.868499999982
+        },
+        {
+          "name": "components",
+          "status": "partial",
+          "reason": "registered_components_partial",
+          "documentedObjects": 356,
+          "bound": 229,
+          "ms": 90.14449999999488
+        },
+        {
+          "name": "education",
+          "status": "partial",
+          "reason": "official_reference_photo_missing",
+          "ms": 7027.885300000024
+        },
+        {
+          "name": "store",
+          "status": "complete",
+          "reason": "model_and_dossier_saved",
+          "ms": 99.22430000000168
+        }
+      ],
+      "components": 229,
+      "inferenceUsage": {
+        "localCalls": 0,
+        "cloudCalls": 1,
+        "completed": 1,
+        "failed": 0,
+        "pending": 0,
+        "models": [
+          "gemini-3.5-flash-lite"
+        ],
+        "inferenceMs": 2125.5,
+        "tokens": {
+          "prompt": 119,
+          "output": 144,
+          "total": 263,
+          "complete": true
+        },
+        "estimatedCostUSD": null
+      },
+      "fresh": {
+        "mode": "fresh",
+        "priorResultsReused": false,
+        "cacheHit": false
+      },
+      "recordSHA256": "ef52b21dfee0e9f93efddfc7f372c591abf91069a875e918173d6464f074d5c7"
+    },
+    {
+      "store": "catalog",
+      "job": "9a023247-630f-4d00-acb9-05fe37747302",
+      "operation": "ad6ee75b-e032-46d7-9791-70c2d8e664d4",
+      "requestedName": "Arduino UNO R3",
+      "status": "complete",
+      "outcome": "successful",
+      "modelAvailable": true,
+      "totalMs": 788270.4979,
+      "timeUntilModelAvailableMs": 333153.7665,
+      "stages": [
+        {
+          "name": "discovery",
+          "status": "partial",
+          "reason": "revision_not_determined",
+          "ms": 129992.1054
+        },
+        {
+          "name": "acquisition",
+          "status": "partial",
+          "downloaded": 5,
+          "failed": 17,
+          "reason": "license_and_revision_require_per_asset_evidence",
+          "ms": 48531.196399999986
+        },
+        {
+          "name": "model",
+          "status": "partial",
+          "reason": "incomplete_cad_preview",
+          "formats": [
+            "pdf",
+            "zip",
+            "ecad",
+            "schematic",
+            "image"
+          ],
+          "attempts": 1,
+          "convertersExecuted": 1,
+          "triangles": 208221,
+          "meshNodes": 62,
+          "ms": 150000.81720000002
+        },
+        {
+          "name": "appearance",
+          "status": "partial",
+          "reason": "original_cad_colors_preserved_no_verified_surface_reconstruction",
+          "ms": 2616.2711000000127
+        },
+        {
+          "name": "components",
+          "status": "partial",
+          "reason": "exact_designators_only_unresolved_geometry_kept_unknown",
+          "documentedObjects": 120,
+          "bound": 52,
+          "ms": 32.243499999982305
+        },
+        {
+          "name": "education",
+          "status": "partial",
+          "reason": "supported_proposals_pending_review",
+          "ms": 452942.30470000004
+        },
+        {
+          "name": "store",
+          "status": "complete",
+          "reason": "model_and_dossier_saved",
+          "ms": 365.90990000002785
+        }
+      ],
+      "components": 52,
+      "inferenceUsage": {
+        "localCalls": 0,
+        "cloudCalls": 39,
+        "completed": 39,
+        "failed": 0,
+        "pending": 0,
+        "models": [
+          "gemini-3.5-flash-lite",
+          "gemini-3.1-pro-preview"
+        ],
+        "inferenceMs": 354068.7999999225,
+        "tokens": {
+          "prompt": 821229,
+          "output": 18711,
+          "total": 856340,
+          "complete": true
+        },
+        "estimatedCostUSD": null
+      },
+      "fresh": {
+        "mode": "fresh",
+        "priorResultsReused": false,
+        "cacheHit": false
+      },
+      "recordSHA256": "23bd98dc14a41a54dff1231abfb055d2f6a0ef33ddf942cd61e466a9e631cae9"
+    },
+    {
+      "store": "catalog",
+      "job": "a54d07c2-85fe-43c9-ade4-b1cefb825259",
+      "operation": "b41354db-2161-4847-99cd-5e9762dbcb4d",
+      "requestedName": "Pimoroni Motor 2040",
+      "status": "blocked",
+      "outcome": "blocked",
+      "modelAvailable": false,
+      "totalMs": 18591.759200000008,
+      "timeUntilModelAvailableMs": null,
+      "stages": [
+        {
+          "name": "discovery",
+          "status": "blocked",
+          "reason": "no_matching_documented_product_page",
+          "ms": 18548.703500000003
+        },
+        {
+          "name": "acquisition",
+          "status": "blocked",
+          "reason": "no_documented_identity",
+          "ms": 2.442399999999907
+        },
+        {
+          "name": "model",
+          "status": "blocked",
+          "reason": "no_verified_technical_conversion",
+          "formats": [],
+          "attempts": 0,
+          "convertersExecuted": 0,
+          "triangles": 0,
+          "meshNodes": 0,
+          "ms": 9.696899999995367
+        },
+        {
+          "name": "appearance",
+          "status": "blocked",
+          "reason": "requires_3d_asset",
+          "ms": 0.5108999999938533
+        },
+        {
+          "name": "components",
+          "status": "blocked",
+          "reason": "requires_3d_asset_and_document_to_cad_correspondences",
+          "documentedObjects": 0,
+          "bound": 0,
+          "ms": 2.1834000000089873
+        },
+        {
+          "name": "education",
+          "status": "blocked",
+          "reason": "no_bilingual_function_and_example_generation_adapter",
+          "ms": 0.18630000000121072
+        },
+        {
+          "name": "store",
+          "status": "complete",
+          "reason": "dossier_saved_without_fabricated_model",
+          "ms": 4.861699999994016
+        }
+      ],
+      "components": 0,
+      "inferenceUsage": {
+        "localCalls": 0,
+        "cloudCalls": 1,
+        "completed": 1,
+        "failed": 0,
+        "pending": 0,
+        "models": [
+          "gemini-3.5-flash-lite"
+        ],
+        "inferenceMs": 1907.2000000178814,
+        "tokens": {
+          "prompt": 124,
+          "output": 170,
+          "total": 294,
+          "complete": true
+        },
+        "estimatedCostUSD": null
+      },
+      "fresh": {
+        "mode": "fresh",
+        "priorResultsReused": false,
+        "cacheHit": false
+      },
+      "recordSHA256": "e2aa6b861fffbc9993d2557606070bef40cfdcaeefff29b7d84201baabdb4c1c"
+    },
+    {
+      "store": "catalog-photo-final",
+      "job": "9339f9f9-a0a0-4b52-ba19-1552590c4ce3",
+      "operation": "2d76872c-3679-4822-90d2-db31f38f89fc",
+      "requestedName": "Pimoroni Motor 2040",
+      "status": "complete",
+      "outcome": "successful",
+      "modelAvailable": true,
+      "totalMs": 41301.092,
+      "timeUntilModelAvailableMs": 40739.4334,
+      "stages": [
+        {
+          "name": "discovery",
+          "status": "partial",
+          "reason": "revision_not_determined",
+          "ms": 16983.0395
+        },
+        {
+          "name": "acquisition",
+          "status": "partial",
+          "downloaded": 10,
+          "failed": 0,
+          "reason": "license_and_revision_require_per_asset_evidence",
+          "ms": 1396.0468
+        },
+        {
+          "name": "model",
+          "status": "blocked",
+          "reason": "no_verified_technical_conversion",
+          "formats": [
+            "pdf",
+            "image"
+          ],
+          "attempts": 0,
+          "convertersExecuted": 0,
+          "triangles": 0,
+          "meshNodes": 0,
+          "ms": 3807.3076
+        },
+        {
+          "name": "reconstruction",
+          "status": "partial",
+          "reason": "photo_document_model_approximate",
+          "objects": 1,
+          "volumes": 0,
+          "flatObservations": 1,
+          "ms": 17511.3649
+        },
+        {
+          "name": "appearance",
+          "status": "partial",
+          "reason": "observed_photo_appearance_uncalibrated",
+          "ms": 0.2525000000023283
+        },
+        {
+          "name": "components",
+          "status": "partial",
+          "reason": "image_observations_not_verified_electrical_instances",
+          "documentedObjects": 0,
+          "bound": 1,
+          "ms": 2.510999999998603
+        },
+        {
+          "name": "education",
+          "status": "partial",
+          "reason": "photo_reconstruction_retained_not_native_CAD",
+          "ms": 1.9835999999995693
+        },
+        {
+          "name": "store",
+          "status": "complete",
+          "reason": "model_and_dossier_saved",
+          "ms": 74.86699999999837
+        }
+      ],
+      "components": 1,
+      "inferenceUsage": {
+        "localCalls": 0,
+        "cloudCalls": 2,
+        "completed": 2,
+        "failed": 0,
+        "pending": 0,
+        "models": [
+          "gemini-3.5-flash-lite"
+        ],
+        "inferenceMs": 11515.699999988079,
+        "tokens": {
+          "prompt": 16452,
+          "output": 1240,
+          "total": 17692,
+          "complete": true
+        },
+        "estimatedCostUSD": null
+      },
+      "fresh": {
+        "mode": "fresh",
+        "priorResultsReused": false,
+        "cacheHit": false
+      },
+      "recordSHA256": "8965e274b48c08938ea930668f04a09298b14ede437363bf023813a572c9c11b"
+    },
+    {
+      "store": "catalog-photo-ordered",
+      "job": "4fb5e83e-e0ae-40ee-9742-4a7c0c58ecf7",
+      "operation": "cf7743c4-1135-4ff5-94d2-c0e77df0f58e",
+      "requestedName": "Pimoroni Motor 2040",
+      "status": "complete",
+      "outcome": "successful",
+      "modelAvailable": true,
+      "totalMs": 45442.8014,
+      "timeUntilModelAvailableMs": 44863.928600000014,
+      "stages": [
+        {
+          "name": "discovery",
+          "status": "partial",
+          "reason": "revision_not_determined",
+          "ms": 17460.75470000002
+        },
+        {
+          "name": "acquisition",
+          "status": "partial",
+          "downloaded": 10,
+          "failed": 0,
+          "reason": "license_and_revision_require_per_asset_evidence",
+          "ms": 1676.644100000005
+        },
+        {
+          "name": "model",
+          "status": "blocked",
+          "reason": "no_verified_technical_conversion",
+          "formats": [
+            "pdf",
+            "image"
+          ],
+          "attempts": 0,
+          "convertersExecuted": 0,
+          "triangles": 0,
+          "meshNodes": 0,
+          "ms": 3408.79760000002
+        },
+        {
+          "name": "reconstruction",
+          "status": "partial",
+          "reason": "photo_document_model_approximate",
+          "objects": 2,
+          "volumes": 0,
+          "flatObservations": 2,
+          "ms": 21255.72
+        },
+        {
+          "name": "appearance",
+          "status": "partial",
+          "reason": "observed_photo_appearance_uncalibrated",
+          "ms": 0.3081999999994878
+        },
+        {
+          "name": "components",
+          "status": "partial",
+          "reason": "image_observations_not_verified_electrical_instances",
+          "documentedObjects": 0,
+          "bound": 2,
+          "ms": 3.337200000009034
+        },
+        {
+          "name": "education",
+          "status": "partial",
+          "reason": "photo_reconstruction_retained_not_native_CAD",
+          "ms": 1.7480999999679625
+        },
+        {
+          "name": "store",
+          "status": "complete",
+          "reason": "model_and_dossier_saved",
+          "ms": 107.09549999999581
+        }
+      ],
+      "components": 2,
+      "inferenceUsage": {
+        "localCalls": 0,
+        "cloudCalls": 2,
+        "completed": 2,
+        "failed": 0,
+        "pending": 0,
+        "models": [
+          "gemini-3.5-flash-lite"
+        ],
+        "inferenceMs": 12761,
+        "tokens": {
+          "prompt": 16453,
+          "output": 1570,
+          "total": 18023,
+          "complete": true
+        },
+        "estimatedCostUSD": null
+      },
+      "fresh": {
+        "mode": "fresh",
+        "priorResultsReused": false,
+        "cacheHit": false
+      },
+      "recordSHA256": "6bb1b5f1e8a8141e6f5fd0cf9e76ed23461666ce4732dfdcf3b4cd31da9fb06b"
+    }
+  ],
+  "photos": [
+    {
+      "case": "empty table",
+      "result": "not_detected",
+      "seconds": 4.19,
+      "calls": 1
+    },
+    {
+      "case": "unknown stripboard before fix",
+      "result": "unknown_must_abstain",
+      "seconds": 2.85,
+      "calls": 1
+    },
+    {
+      "case": "unknown stripboard after fix",
+      "result": "unknown; descriptive family retained; no commercial identity/model opened",
+      "seconds": 2.77,
+      "calls": 1
+    }
+  ],
+  "tests": {
+    "javascript": {
+      "passed": 204,
+      "failed": 0
+    },
+    "python": {
+      "passed": 11,
+      "failed": 0
+    }
+  },
+  "limitations": [
+    "Requested model names are not proof of backend modelVersion or Nano generation.",
+    "Costs are null when the provider supplies no price; do not interpret null as zero.",
+    "Generated educational cards are not a count of independently verified unique identities.",
+    "Physical camera and actual phone were not exercised."
+  ]
+}
