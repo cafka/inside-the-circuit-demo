@@ -1,109 +1,107 @@
 # Inside the Circuit — Technical architecture
 
-[README](../README.md) · [Español](../README.es.md)
+[README](../README.md) · [Español](../README.es.md) · [Live application](https://itc-nano-lab-20261121.web.app/)
 
-**Status:** architecture companion for the integration release. This document distinguishes the demonstrated implementation from planned deployment and integration. Update it against the actual release commit before public submission.
+Architecture summary for the public release, based on code export `ac0dcc32a9b36ab2a0f241983245f35af51aa22e` and the [29–30 November validation report](GENERIC_RECOVERY_REGRESSION_20261129.md). This describes the deployed design and its documented verification; it does not claim fresh testing.
 
-## 1. Logical architecture
+## 1. Deployment and responsibility boundaries
 
-![Architecture and data flow](readme-assets/architecture-en.svg)
+```mermaid
+flowchart TB
+  subgraph Client["Web / mobile browser"]
+    UI["HTML / CSS / JavaScript<br/>Capture · catalog · navigation"]
+    AI["Firebase AI Logic<br/>Hybrid inference router"]
+    Viewer["Three.js / WebGL<br/>Explorer · educational cards"]
+    Books["Independent book engine<br/>Pinned library"]
+    UI --> AI
+    UI --> Viewer
+    UI --> Books
+    Viewer -->|Compatible board| Books
+  end
+  Nano["Compatible Gemini Nano<br/>On-device"]
+  Gemini["Gemini Cloud<br/>Authorized requests"]
+  AI -->|Local when available| Nano
+  AI -->|App Check + consent| Gemini
+  subgraph Cloud["Google Cloud"]
+    Hosting["Firebase Hosting<br/>HTTPS"]
+    Backend["Cloud Run · Node.js<br/>HTTP API and job orchestration"]
+    Geo["Python / JS processing<br/>CAD · ECAD · images · validation"]
+    Store["Persistent catalog storage<br/>GLB · JSON · evidence"]
+    Hosting --> Backend
+    Backend --> Geo
+    Backend <--> Store
+  end
+  UI <--> Hosting
+  Backend <-. "Evidence work via browser" .-> AI
+  Backend --> Sources["Official manufacturer resources"]
+  Geo --> Store
+  Store -. "Model / cards via API" .-> Viewer
+```
 
-The browser provides two identification entry points, an interactive explorer and a pinned independent-library integration. A board name can be resolved without an initial AI inference; an image requires visual interpretation. The original image remains a separate input to the physical-image localization pipeline. Identity resolution, catalog retrieval, physical-image localization and ECAD/MCAD association are distinct operations.
+The report documents Firebase Hosting, an existing Cloud Run service and a persistent bucket; the server coordinates processing, while AI Logic inference is routed in the browser. Local inference occurs on a compatible client, not on the Cloud Run service. Protected requests require App Check. Administrative sign-in and authorized controls were verified; missing App Check was rejected.
 
-### Responsibilities and implementation references
+## 2. Identification and catalog lifecycle
 
-| Module | Responsibility | Development implementation |
-| --- | --- | --- |
-| Web interface | Entry, catalog, cards, selection and navigation | `experiments/board-library/app.mjs`, `index.html`, `experience.css` |
-| Photo routing | Choose compatible Nano or authorized Cloud, validate proposed identity | `experiments/board-library/photo-onboarding.mjs`, `src/identity/` |
-| Documentary discovery | Resolve name, discover and acquire official sources | `experiments/board-library/discovery.mjs`, `onboard-name.mjs` |
-| CAD and ECAD registration | Convert mechanical model, extract electrical geometry, associate compatible bodies | `ecad-geometry.py`, `register-ecad.py`, `physical-binding.mjs`, `prepare-board-surfaces.py` |
-| No-CAD reconstruction | Source manifest, multimodal observations, validation, mesh generation | `reconstruct-photo.mjs`, `reconstruction-gemini.mjs`, `reconstruction-schema.mjs`, `reconstruction-height-evidence.mjs`, `generate-photo-model.py` |
-| Catalog and server | Store prepared board records, assets and evidence; serve application | `experiments/board-library/catalog.mjs`, `server.mjs` |
-| Book engine | Separate Three.js simulations and chapter registry | `cafka/raspberry-pi-interactive-book` → `cafka/interactive-electronics-books` |
+- **Photo/camera:** preserve capture evidence; inspect on-device image capability; prefer configured, compatible Nano. With authorization, Cloud is the fallback if local processing is unavailable or fails. Validate structured scene/identity observations. An empty scene, unknown homemade board or unresolved identity must not silently become a known commercial model.
+- **Name:** normalize and resolve a product identity from the catalog and official sources. An initial visual inference is unnecessary.
+- **Catalog:** reuse a compatible saved board where appropriate; prepare new or explicitly regenerated boards through the same processing pipeline. Jobs record progress, cancellation, checkpoints and source provenance. Persisted work allows recovery without indiscriminately repeating inference.
+- **Photo localization:** original imagery and board references are separate inputs to visual localization and verification. The historical localization pipeline has fixture restrictions; do not equate design-to-design registration with independent photo accuracy.
 
-Python and JavaScript file names without a path refer to the board-library implementation area. Confirm paths and interfaces against the integrated release; this is not an exhaustive API reference.
-
-## 2. Identification and onboarding
+## 3. Model preparation and educational enrichment
 
 ```mermaid
 flowchart TD
-    A[Camera or photo] --> B[Visual identity proposal]
-    B --> C{Compatible Nano available?}
-    C -->|Yes| D[On-device inference]
-    C -->|No| E[Authorized Cloud inference]
-    D --> F[Validate identity]
-    E --> F
-    G[Board name] --> H[Normalize and resolve against catalog or sources]
-    H --> F
-    F --> I{Catalog match?}
-    I -->|Yes| J[Retrieve prepared board]
-    I -->|No| K[Discover official sources]
-    K --> L{Usable CAD?}
-    L -->|Yes| M[Convert and enrich CAD]
-    L -->|No| N[Photo-document reconstruction]
-    M --> O[Educational associations and persistence]
-    N --> R{Supported height for this part?}
-    R -->|Yes| S[Extruded envelope]
-    R -->|No| T[Selectable surface]
-    S --> O
-    T --> O
-    O --> J
-    J --> P[Interactive explorer]
-    A -. original image .-> Q[Physical-image localization and outlines]
-    J -. board references .-> Q
+  A["Identity + source discovery"] --> B{"Usable design geometry?"}
+  B -->|Mechanical CAD| C["OCCT: STEP tessellation to GLB"]
+  B -->|Electrical design| D["ECAD readers: Altium, EAGLE / KiCad"]
+  B -->|No usable CAD| E["Official photos + technical documents"]
+  C --> F["ECAD / MCAD registration and matching"]
+  D --> F
+  E --> G["Gemini observations + validation"]
+  G --> H["Rectification, scale, masks, triangulation"]
+  H --> I{"Supported component height?"}
+  I -->|Yes| J["Evidence-backed volume / envelope"]
+  I -->|No| K["Selectable surface / illustrative relief"]
+  F --> L["Materials, pads, silkscreen, associations"]
+  J --> M["Educational enrichment"]
+  K --> M
+  L --> M
+  M --> N["Bilingual cards + source references"]
+  N --> O["Catalog: model, evidence, uncertainty"]
 ```
 
-The flow represents the intended integration; photo identification and physical-image localization have not been validated end to end in the integrated product. Ambiguous or unsupported identity proposals must be rejected or clarified. A failed or unauthorized Cloud request must not silently become a successful recognition.
+**CAD and ECAD.** Source discovery follows documented publisher relationships, variant/revision constraints and linked technical resources. STEP tessellation uses OCCT; ECAD readers extract bodies, layers, dimensions and placement. Rigid registration and matching test position, size, board side, uniqueness and competing candidates. Electrical-design-only inputs can produce a mixture of supported bodies and flat regions. The 29 November Coral trial recorded 333 meshes and 229 electrical bindings; the UNO R3 EAGLE/KiCad trial recorded 52 bindings. These numbers are not physical measurement accuracy.
 
-## 3. Geometric processing and evidence
+**No CAD.** Multimodal proposals supply candidate regions and descriptions. Deterministic geometry uses OpenCV, NumPy and Pillow for perspective correction, scale, meshes and textures. Volumes require supported dimensions; unknown height is not a physical measurement. The recent Motor trial produced two proposed regions, with no independently verified electrical identities or documented component volumes; reverse alignment was not accepted.
 
-### CAD route
+**Educational enrichment.** The system preserves source URLs, hashes, proposed identities and uncertainty. Adaptive enrichment improves sparse educational coverage using evidence and component-family explanations. Shared lessons do not imply unique verified electrical identities. Models, associations and cards can become available progressively. The viewer uses Three.js raycasting, highlights and nearby selection alternatives without automatically moving the camera.
 
-The Coral experiment used an existing STEP and Altium design. OCCT converted the mechanical geometry; electrical records provided positions, body dimensions, layers, pads, holes and text. The registration algorithm enumerated physically consistent axis permutations and signs, checked dimensions and sides, and used reserved bodies to evaluate the transformation. The result was 229 associations; remaining mesh nodes and electrical records were left unresolved. The two invalid CAD faces were excluded with a documented warning. Digital-design agreement is not independent physical or photographic accuracy.
+## 4. Implementation map
 
-The [English README](../README.md#automatic-cad-enrichment) and [Spanish README](../README.es.md#enriquecimiento-automático-de-cad-oficial-automatic-cad-enrichment) contain the complete Coral enrichment table, including geometry, registration, unresolved associations, silkscreen, contacts, drill checks, visual materials, rear-side layers, selection, education and persistence. The table separates the contribution of the application from the manufacturer's original design and preserves the limits of the measured evidence.
+| Responsibility | Implementation |
+| --- | --- |
+| Browser UI | `experiments/board-library/app.mjs`, HTML and CSS |
+| Hybrid photo routing | `experiments/board-library/photo-onboarding.mjs`, `photo-hybrid.mjs`, `src/identity/` |
+| Source discovery | `experiments/board-library/discovery.mjs`, `onboard-name.mjs` |
+| CAD/ECAD registration | Board-library `ecad-geometry.py`, `register-ecad.py`, `physical-binding.mjs`, `prepare-board-surfaces.py`; [ECAD integration](ECAD_READERS_INTEGRATION.md) |
+| Photo reconstruction | Board-library `reconstruct-photo.mjs`, `reconstruction-gemini.mjs`, `generate-photo-model.py` |
+| Job coordination and evidence | Board-library `server.mjs`, `evidence-queue.mjs`, `inference-cache.mjs`, `educational-evidence-adapter.mjs` |
+| Catalog and persistence | Board-library `catalog.mjs`, `catalog-persistence.mjs` |
+| 3D library | Independent [interactive-electronics-books](https://github.com/cafka/interactive-electronics-books) project; [integration details](LIBRARY_INTEGRATION.md) |
 
-### No-CAD route: supported volumes or selectable surfaces
+The frontend uses esbuild, Three.js 0.187.0 and Firebase SDK 13.4.0. The backend uses Node.js ≥24.12; local model preparation requires the Python packages in `requirements-release.txt`. See [installation](INSTALLATION.md) for the exact setup. No credentials are required to inspect the source or restore bundled models.
 
-![Three representation scenarios](readme-assets/three-scenarios-en.svg)
+## 5. Verification and current boundaries
 
-![Reconstruction pipeline](readme-assets/reconstruction-en.svg)
+The [latest regression report](GENERIC_RECOVERY_REGRESSION_20261129.md) documents 204/204 JavaScript and 11/11 Python tests passing, new browser-driven preparation runs, preserved saved assets, and successful authenticated public deployment checks. The public export passed 26 selected regression cases. A public-origin empty-table photo was rejected without a false model; the saved Pi model, card and associated book flow worked. These results do not establish universal recognition, calibrated component accuracy or a successful Nano 4 run. The report does not verify a physical phone's camera, and reconstruction coverage/geometry depend on available evidence.
 
-The Motor 2040 generator consumes images, observations and visual policies, not an existing CAD model. The multimodal response proposes polygons, identities, shapes and educational content. Local validation checks the response contract, not the truth of every observation. Rectification and scale use the board's documented planar dimensions. Triangulated surfaces, textures and individually addressable nodes are exported to GLB. The generator supports extrusion envelopes when independent height evidence is supplied; the automatic extraction and verification of such evidence is still incomplete. The dimensional example is illustrative, not an independently validated board. Unknown physical heights remain unknown. RC1 applies explicitly illustrative 0.6 mm relief to 13 regions and a 1.6 mm substrate, using the versioned presentation policy. Neither is a measured component height. The registered official rear image is retained locally with its redistribution limitation.
+The current deployment supersedes the temporary Cloud Shell preview described in the historical [v4 report](PUBLICATION_V4.md). Local restoration of non-bundled assets still has the documented hash/rights constraints; do not bypass them. The independent book publication retains its own compatibility and licensing rules.
 
-### Evidence and interaction
+## 6. Further evidence
 
-Persist source URLs, hashes, licensing status, model identity, proposed component identities, association evidence and uncertainty. Do not treat model-generated confidence as calibrated probability. Distinguish source-backed facts from interpretations. The explorer uses raycasting and explicit nearby alternatives, highlights selected geometry and opens the relevant card without moving the camera.
-
-## 4. Deployment and library integration — planned
-
-![Planned deployment and integration](readme-assets/deployment-en.svg)
-
-Keep the research and book-development repositories independent. Publish a rights-reviewed, reproducible application distribution separately. The public hackathon submission must include the source code needed to reproduce the application, license and setup instructions; a deployment URL alone is not a substitute. Private research history and discarded experiments need not be copied into the public distribution.
-
-The phone requires an HTTPS frontend for camera access. Node/Python processing and persistent catalog operations need an appropriate backend, not static GitHub Pages alone. Firebase AI Logic and App Check must be configured and tested against the deployed origin. Protect paid operations with authorization and usage controls. A temporary Google Cloud VM is intended for benchmarking; long-running hosting and costs remain to be decided.
-
-`npm run library:sync` downloads the pinned independent publication and verifies all 36 runtime files against `config/library-lock.json`; the server exposes only those verified assets. Updates require an explicit full commit SHA and reviewed lock diff. The book source remains unchanged in its own repository. Preserve a reproducible update path and avoid a manually maintained fork. The direct board-to-book transition, shared theme and language, and return navigation require integration tests.
-
-## 5. Measurement plan
-
-Record cold and warm runs separately. Split discovery, acquisition, inference, geometry, association, persistence, transfer, first frame and selection response. Separate VM processing from network and phone rendering. Record hardware, model, cache state, source sizes, resource consumption and estimated costs. Do not report replay times as fresh inference or desktop emulation as real-phone measurements.
-
-## 6. Development evidence
-
-- Coral: `docs/PHOTO_TO_EDUCATIONAL_BOARD.md`, commit `21e8aeea7479444afafa37ad480511f1334d5af6`.
-- Fixed-camera selection: `docs/SELECTION_FIXED_CAMERA.md`, commit `660c98183a7f3b2b5fcf3d4c33f2729b9d557670`.
-- Motor 2040: `docs/NO_CAD_BOARD_RECONSTRUCTION.md`, commit `c745e1ef5852439292b07f6a67b0e249d69f6d0a`.
-
-These are references to the development repository. Include only authorized reports and assets in the public release. The diagrams in this documentation package are reproducible with `python docs/readme-assets/generate_diagrams.py` (Python standard library).
-
-## 7. Implementation boundaries and case coverage
-
-See the README comparison for the four board cases and the technology/version matrix. Pi 5 and Nano ESP32 use previously prepared official STEP-based models; Nano adds electrical-design-derived surface details. Coral demonstrates name-driven CAD/ECAD discovery and preparation without a preconfigured Coral profile. Motor 2040 demonstrates real Cloud multimodal analysis and generated selectable surfaces without CAD. The no-CAD extrusion branch is implemented but lacks an end-to-end validated real-board case. The UNO R4 Minima documentation-only result is a negative discovery case, not a fifth catalog model.
-
-The current server binds to `127.0.0.1` and uses filesystem-backed records/assets. The browser bundle uses esbuild, Three.js 0.187.0 and Firebase SDK 13.4.0; the independent book engine uses Three.js r170. The no-CAD generator uses OpenCV perspective warping, NumPy geometry and Pillow textures, and writes GLB. The reconstruction Cloud adapter uses Firebase AI Logic `GoogleAIBackend` with `ONLY_IN_CLOUD` and App Check; the photo router selects compatible Nano or authorized Cloud. V4 uses reCAPTCHA Enterprise App Check without a debug token on a temporary authenticated HTTPS origin. A real Cloud call returned in 19.93 s but failed the structured identity validator; an invalid App Check token was rejected with HTTP 401. Clean Linux build/tests and two bundled models passed; generated Nano/Motor hashes did not. Persistent public hosting, real-phone measurements and Compute Engine VM benchmarking remain pending.
-
-## Release v4 integration verification
-
-See [PUBLICATION_V4.md](PUBLICATION_V4.md) for the actual public revision, HTTPS setup, clean-install results, App Check and measurement status. `server-origin.mjs` permits one explicit HTTPS origin behind an authenticated proxy, while the server still binds only to loopback. `start-cloudshell-preview.mjs` limits a preview session to two hours; Cloud Shell is not the historical Compute Engine VM and its timings must not be relabelled.
+- [Latest generic recovery and regression report](GENERIC_RECOVERY_REGRESSION_20261129.md)
+- [ECAD readers and integration](ECAD_READERS_INTEGRATION.md)
+- [Runtime and authentication repairs](ECAD_RUNTIME_AUTH_REPAIR.md)
+- [Historical architecture, including original diagrams and measurements](https://github.com/cafka/inside-the-circuit-demo/blob/742c5ec73bf87ea3a3a1a0ee46a35b20b394b9c0/docs/ARCHITECTURE.md)
+- [Previous detailed README and Coral enrichment table](https://github.com/cafka/inside-the-circuit-demo/blob/742c5ec73bf87ea3a3a1a0ee46a35b20b394b9c0/README.md)
+- [Release licensing and security](RELEASE_SECURITY_LICENSES.md)
