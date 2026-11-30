@@ -866,7 +866,7 @@
     "estimatedCostUSD": null,
     "photoSaveHTTP": 200,
     "missingAppCheckHTTP": 401,
-    "publicAuthentication": "account_selection_pending",
+    "publicAuthentication": "authorized_account_confirmed_in_public_origin_UI",
     "localAuthentication": "authorized_and_diagnostic_ZIP_download_verified",
     "compiledFrontendMatches": true
   }

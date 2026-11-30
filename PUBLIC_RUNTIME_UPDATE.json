@@ -71,11 +71,11 @@
     },
     {
       "path": "docs/GENERIC_RECOVERY_REGRESSION_20261129.md",
-      "sha256": "85a81acf8d48f027dfd81d69a2ee0559df09b0a3d238a8f3ed4edb8cfc9bbc19"
+      "sha256": "382693a9c05bd7e3628169ce592a77347eac1bf9e0e08b6f3fc7372a76beafbc"
     },
     {
       "path": "docs/evidence/generic-recovery-20261129.json",
-      "sha256": "d1de10f11c0cebe57da62edca132d5025ae088a081ee9a70804aab92ccff3953"
+      "sha256": "14874a41114f6b10c551479a868d1ddd4130ffece078bd19f9590abc57146c78"
     },
     {
       "path": "experiments/board-library/abort-work.mjs",
@@ -1318,5 +1318,5 @@
       "sha256": "3b850f6714eb5351ec8eb8de34a12b83b09bebc46a194adc6b24a688c4a6368e"
     }
   ],
-  "reportSourceCommit": "86eadff1f5f0d4f0e604988cd53f3e2f4e3ab623"
+  "reportSourceCommit": "63d3810728687df5b84c7039a0f3325ba867ace3"
 }
