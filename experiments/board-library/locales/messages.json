@@ -1927,6 +1927,12 @@
     "es": "No se encontraron mejoras verificables. Se conserva el modelo.",
     "en": "No verifiable improvements found. The model is preserved."
   },
+  "grounding.candidates": {
+    "es": "Fuentes propuestas por Google Search. Su identidad y procedencia se verifican por separado.",
+    "en": "Sources proposed through Google Search. Identity and provenance are verified separately."
+  },
+  "grounding.response": {"es": "Respuesta documental original", "en": "Original documentary response"},
+  "grounding.suggestions": {"es": "Sugerencias de Google Search", "en": "Google Search suggestions"},
   "stage.final_appearance": {
     "es": "Acabado final y conservación de superficies",
     "en": "Final appearance and surface preservation"

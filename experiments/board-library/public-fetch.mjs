@@ -84,5 +84,5 @@ export function createPublicFetcher(directory,policy){
    if(fetched.has(key)){reusedResponses++;return fetched.get(key).then(r=>{if(r.bytes.length>maxBytes)throw Error('download_size_limit');return r;});}
    const request=download(value,maxBytes,depth);fetched.set(key,request);request.catch(()=>fetched.delete(key));return request;
   }
-  return {get,log,withoutDeadline:async fn=>{throwIfStopped();const at=performance.now();try{return await fn();}finally{pausedMs+=performance.now()-at;}},stats:()=>({requests,reusedResponses,bytes:total,elapsedMs:performance.now()-started})};
+  return {get,log,directory,withoutDeadline:async fn=>{throwIfStopped();const at=performance.now();try{return await fn();}finally{pausedMs+=performance.now()-at;}},stats:()=>({requests,reusedResponses,bytes:total,elapsedMs:performance.now()-started})};
 }

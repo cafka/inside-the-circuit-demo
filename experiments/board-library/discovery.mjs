@@ -155,6 +155,30 @@ export function resourceRole(resource,identity){
  return 'linked_document';
 }
 export const structuredData=html=>[...html.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)].flatMap(m=>{try{const j=JSON.parse(m[1]);return Array.isArray(j)?j:j['@graph']||[j];}catch{return[];}});
+export function publishedSearchLinks(html,base,name){
+ const out=[];
+ for(const data of structuredData(html))for(const action of [data.potentialAction].flat().filter(Boolean)){
+  if(action['@type']!=='SearchAction')continue;
+  const template=typeof action.target==='string'?action.target:action.target?.urlTemplate;
+  if(typeof template!=='string'||!template.includes('{search_term_string}'))continue;
+  try{const url=new URL(template.replaceAll('{search_term_string}',encodeURIComponent(name)),base);if(url.protocol==='https:'&&url.origin===new URL(base).origin)out.push({url:url.href,text:name,type:'a',basis:'publisher_declared_search_action'});}catch{}
+ }
+ return out;
+}
+export function documentPublisherEvidence(name,candidate,document){
+ const lines=(document.pages?.[0]?.text||'').split(/\r?\n/).map(s=>s.trim());
+ if(![document.metadata?.title,...lines].some(s=>s&&documentedIdentityMatch(name,s,lines.join(' '))))return null;
+ const all=(document.pages||[]).flatMap(p=>String(p.text||'').split(/\r?\n/));
+ const statement=all.map(s=>s.trim().match(/^(.+?) is a (?:registered )?trademark of (.+?)\.?$/i)).find(Boolean);
+ if(!statement)return null;
+ const [,brand,manufacturer]=statement,compact=s=>normalizeName(s).replaceAll(' ','');
+ if(!new URL(candidate.url).hostname.split('.').slice(0,-1).some(part=>compact(part)===compact(brand)))return null;
+ if(!lines.some(s=>normalizeName(s)===normalizeName(manufacturer)))return null;
+ const observed=[candidate.url,...(candidate.navigationEvidence||[]).map(p=>p.url)];
+ const back=(document.links||[]).find(l=>{try{return new URL(l.url).origin===new URL(candidate.url).origin&&observed.some(u=>documentURL(u)===documentURL(l.url));}catch{return false;}});
+ if(!back)return null;
+ return {status:'supported',manufacturer,brand,homepage:back.url,statement:statement[0],basis:'exact_product_document_trademark_publisher_and_reciprocal_portal_links',documentSHA256:document.sha256};
+}
 // A publisher/repository can document somebody else's hardware. Domain links
 // prove who publishes a page, not who manufactures its subject.
 function manufacturerEvidence(html,url,product,hint,lead,observed=[]){
@@ -204,21 +228,14 @@ async function discoverPass(name,client,onProgress=()=>{},{propose=null,webSearc
   if(initialProposal)evidence.cloudProposal=initialProposal;
   const request=async url=>{try{return await client.get(url,8*1024*1024);}catch(e){evidence.errors.push({url,error:e.message});return null;}};
   onProgress('search');
-  const webSeeds=seedLeads||await webSearch(name,client,evidence,discoveryPolicy);
-  const searchURL='https://api.github.com/search/repositories?q='+encodeURIComponent('"'+name.replace(/"/g,'')+'" in:readme')+'&per_page='+discoveryPolicy.maxRepositories+'&sort=stars';
-  const search=seedLeads?null:await request(searchURL);
-  const data=search?JSON.parse(search.bytes):{items:[]};if(search)evidence.search.push({url:searchURL,sha256:search.sha256,total:data.total_count});
+  const webSeeds=seedLeads||await webSearch(name,client,evidence,discoveryPolicy,{propose});
   const seeds=webSeeds.map(s=>({...s,score:coverage(name,decodeURIComponent(s.url)+' '+s.text)}));
-  for(const repo of data.items||[]){
-    const readme=await request(`https://api.github.com/repos/${repo.full_name}/readme`);if(!readme)continue;
-    const meta=JSON.parse(readme.bytes),text=Buffer.from(meta.content||'','base64').toString();
-    for(const l of links(text,repo.html_url))if(new URL(l.url).hostname!=='github.com'&&!assetKind(l.url))seeds.push({...l,via:repo.html_url,readmeSHA256:readme.sha256,score:coverage(name,decodeURIComponent(l.url)+' '+l.text)});
-  }
-  const unique=[...new Map(seeds.sort((a,b)=>b.score-a.score).map(x=>[x.url,x])).values()].filter(x=>seedLeads||x.score>=.5).slice(0,discoveryPolicy.maxCandidatePages);
+  const candidateLimit=seedLeads?discoveryPolicy.maxCandidatePages:discoveryPolicy.maxCandidatePages-discoveryPolicy.recoveryReservedCandidatePages;
+  const unique=[...new Map(seeds.sort((a,b)=>b.score-a.score).map(x=>[x.url,x])).values()].filter(x=>seedLeads||evidence.cloudProposal||x.score>=.5).slice(0,discoveryPolicy.maxCandidatePages);
   onProgress('authority');
   const pendingPages=[...unique],visited=new Set(),preliminaryLinks=[],retrievedPages=[];
-  let proposalUsed=!!initialProposal;
-  for(let pageIndex=0;pageIndex<pendingPages.length||(!evidence.pages.some(p=>p.manufacturerEvidence?.status==='supported')&&propose&&!proposalUsed&&budget.candidates<discoveryPolicy.maxCandidatePages);pageIndex++){
+  let proposalUsed=!!evidence.cloudProposal;
+  for(let pageIndex=0;pageIndex<pendingPages.length||(!evidence.pages.some(p=>p.manufacturerEvidence?.status==='supported')&&propose&&!proposalUsed&&budget.candidates<candidateLimit);pageIndex++){
     if(pageIndex>=pendingPages.length){
       proposalUsed=true;evidence.cloudProposal=await (client.withoutDeadline?client.withoutDeadline(propose):propose());
       if(evidence.cloudProposal.status==='proposed')for(const p of evidence.cloudProposal.pages||[])try{const u=new URL(p.url);if(u.protocol==='https:')pendingPages.push({url:u.href,text:p.reason,via:'Gemini_URL_proposal_not_verified'});}catch{}
@@ -226,11 +243,23 @@ async function discoverPass(name,client,onProgress=()=>{},{propose=null,webSearc
     }
     const seed=pendingPages[pageIndex];
     if(visited.has(seed.url))continue;visited.add(seed.url);
-    if(!seed.linkedIdentity){if(budget.candidates>=discoveryPolicy.maxCandidatePages)continue;budget.candidates++;}
-    const page=await request(seed.url);if(!page)continue;const html=page.bytes.toString(),title=plain(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]||''),markup=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,''),headings=[...markup.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)].map(m=>plain(m[1])),h1=headings.find(h=>documentedIdentityMatch(name,h,plain(html)))||headings[0]||'';
+    if(!seed.linkedIdentity){if(budget.candidates>=candidateLimit)continue;budget.candidates++;}
+    const page=await request(seed.url);
+    if(!page){
+     // A missing document can still have a live portal. This is one navigation
+     // lead on the same origin, not a retry of a challenge or publisher proof.
+     if(/^http_(404|410)$/.test(evidence.errors.at(-1)?.error||'')){
+      const home=new URL(seed.url).origin+'/';
+      if(!visited.has(home)&&!pendingPages.some(p=>p.url===home))pendingPages.splice(pageIndex+1,0,{url:home,text:name,via:'missing_document_portal_navigation',rejectedDocument:seed.url});
+     }
+     continue;
+    }
+    const html=page.bytes.toString(),title=plain(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]||''),markup=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,''),headings=[...markup.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)].map(m=>plain(m[1])),h1=headings.find(h=>documentedIdentityMatch(name,h,plain(html)))||headings[0]||'';
     const product=documentProduct(html,name,page.url);
     const heading=compatibleProductHeading(name,h1)?h1:product?.identityHeading||title.split(/\s+[|–—]\s+/)[0];
     const score=coverage(name,title+' '+heading),ls=links(html,page.url);
+    // A portal's declared search is navigation, never product identity evidence.
+    if(!documentedIdentityMatch(name,heading,plain(html)))ls.push(...publishedSearchLinks(html,page.url,name));
     const redirects=observedURLs(client,seed.url,page.url),manufacturer=manufacturerEvidence(html,page.url,product,identityHint,evidence.cloudProposal,redirects);
     const candidate={manufacturerEvidence:manufacturer,...seed,requestedUrl:seed.url,url:page.url,observedURLs:redirects,canonicalURL:canonicalURL(html,page.url),title,h1,heading,nameCoverage:score,sha256:page.sha256,file:page.file,hasProductResources:ls.some(l=>assetKind(l.url)||/schematic|datasheet/i.test(l.text)),html,links:ls};
     retrievedPages.push(candidate);evidence.candidates.push({...candidate,html:undefined,links:undefined});
@@ -277,6 +306,8 @@ async function discoverPass(name,client,onProgress=()=>{},{propose=null,webSearc
      const source={url:response.url,requestedUrl:link.url,sha256:response.sha256,parent:candidate.url,parentSHA256:candidate.sha256,linkText:link.text};
      const extracted=(document.links||[]).filter(l=>{try{return new URL(l.url).protocol==='https:';}catch{return false;}});
      candidate.technicalDocuments.push({...source,links:extracted});
+     const publisher=documentPublisherEvidence(name,candidate,document);
+     if(publisher){candidate.manufacturerEvidence=publisher;evidence.authority={status:'publisher_page_links',publisher:publisher.manufacturer,homepage:publisher.homepage,productPage:candidate.url,productSHA256:candidate.sha256,documentURLs:candidate.observedURLs,document:source,basis:publisher.basis};const audit=evidence.candidates.find(p=>p.url===candidate.url);if(audit)Object.assign(audit,{manufacturerEvidence:publisher,decision:'candidate',rejectionReason:null});}
      candidate.links.push(...extracted.map(l=>({...l,type:'a',documentSource:source,documentPage:l.page})));
     }catch(error){evidence.errors.push({url:link.url,error:error.message,stage:'provenance_document_inspection'});}
    }

@@ -1,4 +1,6 @@
-// Search retrieves leads; neither ranking nor a snippet establishes publisher identity.
+import {proposeDocumentation} from './discovery-proposal.mjs';
+import {hash} from './glb.mjs';
+// Search retrieves leads; neither ranking nor a citation establishes publisher identity.
 const decode=s=>s.replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
 export function searchQueries(name){return [name+' official hardware documentation',name+' schematic pinout dimensions CAD STEP',name+' board front back photographs'];}
 export function parseSearchResults(html,base){
@@ -14,17 +16,16 @@ export function parseSearchResults(html,base){
  }
  return [...new Map(result.map(r=>[r.url,r])).values()];
 }
-export async function searchPublicWeb(name,client,evidence,policy){
- const found=[];
- for(const query of policy.queries||searchQueries(name)){
-  const url='https://www.bing.com/search?format=rss&q='+encodeURIComponent(query),at=performance.now(),row={provider:'bing-public-rss',query,url};evidence.search.push(row);
-  try{
-   const response=await client.get(url,2*1024*1024),text=response.bytes.toString();Object.assign(row,{httpStatus:response.status,sha256:response.sha256,file:response.file});
-   if(/anomaly\.js|challenge-form|bots use DuckDuckGo|captcha/i.test(text)){row.status='blocked';row.reason='provider_challenge_no_bypass';break;}
-   const results=parseSearchResults(text,response.url).slice(0,policy.webResultsPerQuery||8);Object.assign(row,{status:results.length?'complete':'empty',results});
-   found.push(...results.map(x=>({...x,via:url,query,searchSHA256:response.sha256})));
-  }catch(e){row.status='failed';row.reason=e.message;if(/429|403|202|ENOTFOUND/.test(e.message))break;}
-  finally{row.ms=performance.now()-at;}
- }
- return [...new Map(found.map(x=>[x.url,x])).values()];
+export async function searchPublicWeb(name,client,evidence,policy,{propose=null}={}){
+ const at=performance.now(),row={provider:'Gemini_Google_Search_Grounding',query:name};(evidence.search||=[]).push(row);
+ try{
+  const request=propose||(()=>client.directory?proposeDocumentation(name,client.directory,()=>{},{researchQuery:true,receiptName:'document-search-'+hash(name).slice(0,16)}):{status:'unavailable',reason:'document_search_context_missing'});
+  const proposal=await (client.withoutDeadline?client.withoutDeadline(request):request());
+  if(propose)evidence.cloudProposal=proposal; // Reuse the initial proposal within this discovery.
+  Object.assign(row,{status:proposal.status,reason:proposal.reason,grounding:proposal.grounding,inference:proposal.inference});
+  const leads=proposal.status==='proposed'?(proposal.pages||[]):[];
+  const results=leads.filter(p=>{try{return new URL(p.url).protocol==='https:';}catch{return false;}}).map(p=>({url:p.url,text:p.reason,via:'grounded_proposal_not_verified'}));
+  row.results=results;return [...new Map(results.map(r=>[r.url,r])).values()];
+ }catch(error){row.status='failed';row.reason=error.message;return [];}
+ finally{row.ms=performance.now()-at;}
 }

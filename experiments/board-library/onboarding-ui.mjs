@@ -1,4 +1,5 @@
 import {t,localize,resources,normalizeStageStatus} from './i18n.mjs';
+import {renderGroundedSources} from './grounding-ui.mjs';
 const node=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n;};
 const readableDetail=value=>{
  const text=localize(value||'');
@@ -37,6 +38,7 @@ export function renderOnboarding(record,target){
  const files=node('ul','');
  for(const r of onboarding.resources.filter(r=>r.status==='downloaded')){const li=node('li',''),a=node('a',decodeURIComponent(new URL(r.url).pathname.split('/').at(-1))+' ↗');a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';li.append(a,node('small',' · '+(r.license?.id||t('unknownLicense'))));files.append(li);}
  target.append(files);
+ renderGroundedSources({...onboarding.discovery,documentarySearches:onboarding.documentarySearches},target);
  if(record.inferenceUsage){const u=record.inferenceUsage;
   target.append(node('p',t('usage.operation',{local:u.localCalls,cloud:u.cloudCalls,completed:u.completed,failed:u.failed,pending:u.pending,cost:Number.isFinite(u.estimatedCostUSD)?'US$ '+u.estimatedCostUSD.toFixed(5):t('usage.unavailable')})));
   const details=node('details','');details.append(node('summary',t('usage.details')));if(Number.isFinite(u.timeUntilModelAvailableMs))details.append(node('p',t('progress.modelAvailableTime',{seconds:(u.timeUntilModelAvailableMs/1000).toFixed(1)})));details.append(node('p',t('usage.times',{inference:(u.inferenceMs/1000).toFixed(2),total:Number.isFinite(u.totalOperationMs)?(u.totalOperationMs/1000).toFixed(2):t('usage.unavailable')})),node('p',u.models.join(' · ')));

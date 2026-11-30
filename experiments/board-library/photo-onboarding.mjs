@@ -59,5 +59,5 @@ export async function resolvePhotoIdentity(observation,{identify,open,prepareKno
  const compatible=result.candidates.filter(c=>compatibleSavedIdentity(identity,c));
  if(compatible.length===1){const c=compatible[0];await open(c.id);return {status:'cache',id:c.id};}
  if(compatible.length>1)return {status:'needs_evidence',missing:['manufacturer_model_or_hardware_revision_conflict'],alternatives:result.candidates};
- const name=[identity.manufacturer,identity.model].filter(Boolean).join(' ');await prepareNew(name);return {status:'new_board',name};
+ const name=identityResearchName(identity);await prepareNew(name);return {status:'new_board',name};
 }

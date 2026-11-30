@@ -9,7 +9,7 @@
   "maxArchiveDepth": 4,
   "maxArchiveEntries": 10000,
   "maxExpandedBytes": 268435456,
-  "maxMemberBytes": 67108864,
+  "maxMemberBytes": 167772160,
   "maxCompressionRatio": 300,
   "conversionTimeoutMs": 180000,
   "maxComponentResourceSearches": 12,
