@@ -47,11 +47,24 @@ Coral's STEP hash: `0e13437ab0fd3c8d32667c3e9e04d0bf80d3f27a95418148402a198373e0
 
 ## Consumption and remaining boundaries
 
-Across the preserved validation jobs and three photo calls: **53 Cloud generation calls**, zero local generation calls. Stage times and token totals are in the metrics JSON. The existing configuration requested `gemini-3.5-flash-lite`, with `gemini-3.1-pro-preview` fallback; the provider did not report `modelVersion`. These are observed runtime routes, not a claim of hackathon model eligibility or Nano 4 compatibility. No model/quota configuration was changed.
+Across the isolated validation jobs and three local photo calls: **53 Cloud generation calls**. The post-deployment negative photo check added one: **54 total**, zero local generation calls. Stage times and token totals are in the metrics JSON. The existing configuration requested `gemini-3.5-flash-lite`, with `gemini-3.1-pro-preview` fallback; the provider did not report `modelVersion`. These are observed runtime routes, not a claim of hackathon model eligibility or Nano 4 compatibility. No model/quota configuration was changed.
 
 The SDK supplied no monetary price, so costs remain **unavailable**, not zero; settled Google billing was not independently reconciled. No VM or new infrastructure was created. Existing session/workflow limits remained 60/40. The 39-call Arduino run included responses that failed semantic association checks even though the SDK requests completed; completed calls do not imply verified identities.
 
-No new unseen commercial product was added after these bounded tests. Synthetic generality checks do not prove recognition on another physical board. Existing assets were preserved; newly generated assets with unresolved redistribution rights are excluded from public publication. Public deployment receipts and verified SHAs are appended after deployment.
+No new unseen commercial product was added after these bounded tests. Synthetic generality checks do not prove recognition on another physical board. Existing assets were preserved; newly generated assets with unresolved redistribution rights are excluded from public publication.
+
+## Publication and final checks
+
+- Served source: `219f4df2e87f4de99b872cd2c8b93f83ab286af0`. Public code export: `ac0dcc32a9b36ab2a0f241983245f35af51aa22e`, pushed and verified on the existing public branch and public `main`. Private `main` was not modified. The public export compiles and its 26 selected regression cases passed. No private Git history, new catalogue asset, credentials or original photographs were exported.
+- Existing Cloud Run service `itc-application`, revision `itc-application-00016-ld4`, serving 100% of traffic. CPU 1 and memory 4 GiB unchanged; bucket, runtime configuration, IAM, quotas and Firebase Hosting rewrite preserved.
+- Incremental Cloud Build `58d42caf-47e8-4037-8c60-48dfc3181be6`: **SUCCESS**, digest `sha256:fb55f49eabdbf13d132eb734d1e5e7efc94fa843d66cf7d0f195759fcf8d7cd6`. An earlier queued build was cancelled before execution to correct the Dockerfile path in the upload; it did not deploy.
+- [HTTPS application](https://itc-nano-lab-20261121.web.app/) and anonymous public source returned HTTP 200. The downloaded public `app.js` exactly matches the validated compilation, SHA256 `1895b722b4934363367022ffc75173e7ed2c80ebbd2916103170956f55781f2d`.
+- Actual public-origin browser check: saved Pi model loaded; USB 3.0 card and outline displayed; associated book opened at its closed cover; returning retained the card. This checks preservation, **not new recognition of 16 components**.
+- Actual public-origin empty-table photo: `not_detected`, 4.28 s total, 2.329 s inference, 1 Cloud call, 1,440 tokens, no false component/model. `/api/photo/save` returned 200. A separate POST without App Check returned **401 `app_check_required`**. App Check was not disabled. Photo operation: `f536e4d1-5966-430a-86f6-9fe71ea53f3f`.
+- Public browser reports image modality unavailable locally and Nano generation unverified; Cloud configuration is present. Administrative authentication is verified locally, including the ZIP download. The separate public-origin Google account chooser requires completion before public administrative authorization can be claimed; it is not counted as passed.
+- Localhost remains available at [localhost:4189](http://localhost:4189/) using the isolated test catalogue. Restart occurred only after confirming no active job. Reopening the saved Motor result succeeded without a new inference. Original manifest recheck: 3,144 entries, zero changes or missing files, with the traversal limitation stated above.
+
+Publication makes the verified corrections available. It does **not** declare the remaining Motor coverage/reverse alignment, Arduino additional-body recovery, phone camera or Nano 4 checks resolved.
 
 Reproduce the deterministic suites from the repository root:
 
