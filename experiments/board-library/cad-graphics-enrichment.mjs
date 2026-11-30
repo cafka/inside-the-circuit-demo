@@ -11,7 +11,22 @@ export async function enrichCADGraphics(directory,inventory,resources,{baseSourc
  const start=performance.now(),work=path.join(directory,'cad-graphics'),audit={status:'not_available',candidates:[],sourceGeometryChanged:false};
  fs.mkdirSync(work,{recursive:true});
  const finish=layers=>{audit.totalMs=performance.now()-start;saveJSON(path.join(work,'audit.json'),audit);return {audit,layers:layers||[]};};
- const candidates=resources.filter(a=>a.status==='downloaded'&&['cad','step'].includes(a.kind)&&!['related_variant','part_or_template'].includes(a.role)&&a.url!==baseSource?.url).sort((a,b)=>Number(/graphics|artwork|silk/i.test(b.text+' '+b.url))-Number(/graphics|artwork|silk/i.test(a.text+' '+a.url))).slice(0,policy.maxGraphicsCandidates);
+ const candidates=[],seenSources=new Set();
+ for(const candidate of resources.filter(a=>a.status==='downloaded'&&['cad','step'].includes(a.kind)&&!['related_variant','part_or_template'].includes(a.role)&&a.url!==baseSource?.url).sort((a,b)=>Number(/graphics|artwork|silk/i.test(b.text+' '+b.url))-Number(/graphics|artwork|silk/i.test(a.text+' '+a.url)))){
+  try{
+   if(seenSources.has(candidate.sha256))continue;seenSources.add(candidate.sha256);
+   const file=path.join(directory,candidate.file),bytes=fs.readFileSync(file);if(hash(bytes)!==candidate.sha256)throw Error('graphics_source_hash_mismatch');
+   if(bytes.subarray(0,200).includes(Buffer.from('ISO-10303-21'))){candidates.push(candidate);continue;}
+   if(bytes.subarray(0,2).toString()==='PK'){
+    const inspectionFile=path.join(directory,'inspection-'+candidate.sha256+'.json');
+    if(!fs.existsSync(inspectionFile))await subprocess('python',[path.join(DIR,'inspect-documents.py'),file,inspectionFile]);
+    const inspection=JSON.parse(fs.readFileSync(inspectionFile));
+    if(inspection.members?.some(m=>/\.(?:stp|step)$/i.test(m.name)&&!/(?:^|\/)__MACOSX\//.test(m.name)&&!/(?:^|\/)\._/.test(m.name))){candidates.push(candidate);continue;}
+   }
+   audit.candidates.push({url:candidate.url,sha256:candidate.sha256,status:'not_applicable',reason:'source_contains_no_STEP_graphics; native_ECAD_layers_preserved'});
+  }catch(error){audit.candidates.push({url:candidate.url,status:'blocked',reason:error.message});}
+ }
+ candidates.splice(policy.maxGraphicsCandidates);
  if(!candidates.length){audit.reason='no_additive_cad_source';return finish();}
  async function convert(source,out,expected=null){
   fs.mkdirSync(out,{recursive:true});const input=path.join(out,'input.step');
@@ -41,8 +56,9 @@ export async function enrichCADGraphics(directory,inventory,resources,{baseSourc
   try{
    const file=path.join(directory,candidate.file);if(hash(fs.readFileSync(file))!==candidate.sha256)throw Error('graphics_source_hash_mismatch');
    const out=path.join(work,candidate.sha256.slice(0,16)),converted=await convert(file,out);item.source=converted.evidence;item.conversion=converted.conversion;
+   if(accepted.some(a=>a.sourceSHA256===converted.evidence.sha256)){item.status='equivalent_source_preserved';continue;}
    await subprocess('python',[path.join(DIR,'extract-surface-markings.py'),baseline,converted.file,out,'--max-ink-mm',String(policy.graphicsMaxInkMm),'--resolution',String(policy.graphicsResolution)]);
-   const report=JSON.parse(fs.readFileSync(path.join(out,'markings-extraction.json')));item.status='verified';item.extraction=report;accepted.push({out,report,url:candidate.url});
+   const report=JSON.parse(fs.readFileSync(path.join(out,'markings-extraction.json')));item.status='verified';item.extraction=report;accepted.push({out,report,url:candidate.url,sourceSHA256:converted.evidence.sha256});
   }catch(e){item.status='blocked';item.reason=e.message;}
  }
  if(accepted.length!==1){audit.status='blocked';audit.reason=accepted.length?'ambiguous_additive_cad_sources':'no_verified_additive_graphics';return finish();}

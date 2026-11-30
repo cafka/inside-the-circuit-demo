@@ -1,11 +1,11 @@
 import fs from 'node:fs';import path from 'node:path';
-import {GLTFLoader} from '../multimodal-cad/dependencies.mjs';
+import {loadNodeGLB} from '../board-library/node-gltf.mjs';
 import {inspectGLB,hash} from '../board-library/glb.mjs';import {semanticFallback} from '../board-library/semantic-fallback.mjs';
 import {buildBundle} from './build-bundle.mjs';
 // No historical semantic table. Recover native node ownership from the loader's
 // glTF association map, including nodes containing several material primitives.
-export async function nativeOwnership(bytes,candidates){
- const asset=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length),'');const owners=[];
+export async function nativeOwnership(bytes,candidates,parsed=null){
+ const asset=parsed||await loadNodeGLB(bytes);const owners=[];
  asset.scene.traverse(o=>{if(!o.isMesh)return;let node=o,index;while(node){index=asset.parser.associations.get(node)?.nodes;if(index!==undefined)break;node=node.parent;}if(index===undefined)throw Error('native_node_ownership_missing');owners.push(index);});
  const inventory=inspectGLB(bytes),byIndex=new Map(inventory.nodes.map(n=>[n.index,n.id]));
  return {inventory,groups:new Map(candidates.map(c=>[c.id,[...new Set(c.meshIds.map(i=>{const id=byIndex.get(owners[i]);if(!id)throw Error('unknown_native_mesh');return id;}))]]))};

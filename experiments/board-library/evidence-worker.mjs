@@ -1,3 +1,4 @@
+import {associationTextParts,associationResponseSchema} from './association-request.mjs';
 import {checkCancellation} from './abort-work.mjs';
 import {noInferenceRoutes} from './inference-routes.mjs';
 import {logEvent,logError,safeErrorDetails} from '../../src/diagnostics/browser.mjs';
@@ -37,9 +38,9 @@ export async function executeEvidenceWork(work,config,{onAttempt=()=>{},beforeCl
    }
    if(documents.length){customReduction=await compactDocuments(documents,{config,capability,onAttempt});customParts=[...keep,...customReduction.documents.map(d=>({text:JSON.stringify({sourceId:d.id,url:d.url,lines:d.lines})}))];}
   }
-  checkCancellation(signal);const parts=custom?[...customParts]:[{text:request.prompt},{text:JSON.stringify({inventory,documents:reduction.documents,targetIds:work.targetIds})}];
+  checkCancellation(signal);const parts=custom?[...customParts]:work.kind==='associate'&&request.contextPrepared?associationTextParts({...request,inventory,documents:reduction.documents},work.targetIds):[{text:request.prompt},{text:JSON.stringify({inventory,documents:reduction.documents,targetIds:work.targetIds})}];
   for(const i of request?.images||[]){const b=decode(i.base64);if(await digest(b)!==i.sha256)throw Error('image_hash');parts.push({text:i.role},{inlineData:{mimeType:i.mimeType||'image/png',data:i.base64}});}
-  const responseSchema=custom?work.responseSchema:work.kind==='education'?educationSchema(Schema,work.targetIds):associationSchema(Schema,work.targetIds||request.inventory.candidates.map(c=>c.id),(inventory.neighbourGeometry||inventory.candidates).map(c=>c.id));
+  const responseSchema=custom?work.responseSchema:work.kind==='education'?educationSchema(Schema,work.targetIds):request.contextPrepared?associationResponseSchema({...request,inventory},work.targetIds):associationSchema(Schema,work.targetIds||request.inventory.candidates.map(c=>c.id),(inventory.neighbourGeometry||inventory.candidates).map(c=>c.id));
   const result=await inferHybrid(parts,responseSchema,{config,capability,onAttempt,beforeCloudCall,signal,diagnosticContext:{operationId:work.operationId,workId:work.id,jobId:work.jobId||null,kind:work.kind},cloudConsent:work.cloudConsent===true,maxOutputTokens:custom?work.maxOutputTokens:32768,
    sufficient:v=>v.status!=='uncertain'&&(!Array.isArray(v.items)||v.items.length>0&&v.items.every(i=>!['insufficient','ambiguous','unknown'].includes(i.status)))});
   reduction.attempts.push(...customReduction.attempts);result.documentExtraction=reduction.attempts;result.contextAudit=reduction.audit||customReduction.audit;

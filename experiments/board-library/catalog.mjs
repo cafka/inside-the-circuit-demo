@@ -1,3 +1,4 @@
+import {sourceVisualFinish} from './source-visual-finish.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -55,7 +56,9 @@ export function identifyName(name) {
 export function classifyMaterials(inventory) {
   return inventory.nodes.filter(n=>n.mesh!==null).map(n=>{
     const matches=materialPolicy.rules.filter(r=>n.path.some(s=>new RegExp(r.segment,'i').test(s))&&(!r.ancestor||n.path.some(s=>new RegExp(r.ancestor,'i').test(s))));
+    const explicit=(n.sourceMaterials||[]).map(m=>sourceVisualFinish(m)).filter(Boolean);
     const finishes=[...new Set(matches.map(r=>r.finish))];
+    if(!finishes.length&&explicit.length===(n.sourceMaterials||[]).length&&new Set(explicit).size===1){finishes.push(explicit[0]);matches.push({reason:'Source material semantics or source PBR metalness; visual finish, not alloy identity'});}
     return{nodeId:n.id,nodeIndex:n.index,finish:finishes.length===1?finishes[0]:null,
       status:finishes.length===1?'provisional':'unknown',evidence:matches.map(r=>r.reason),policy:materialPolicy.version};
   });

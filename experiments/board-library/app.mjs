@@ -48,6 +48,8 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {createWaitingFacts} from './waiting-facts.mjs';
 import waitingFacts from './locales/waiting-facts.json';
+import componentFacts from './locales/component-facts.json';
+import {relevantFacts} from './component-facts.mjs';
 
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
@@ -312,13 +314,13 @@ function allComponents(){if(!record)return[];const manual=record.review.componen
 
 function closeCard(){$('#nearby-selection').hidden=true;selectionLight?.restore();selectionLight=null;if(outline){outline.dispose();outline=null;}for(const m of meshes){if(originals.has(m)&&m.material!==originals.get(m)){for(const a of Array.isArray(m.material)?m.material:[m.material])a.dispose();m.material=originals.get(m);}}selected=null;cameraExperience?.clearSelection();$('#card').hidden=true;refreshEducationalOutline();dirty=true;}
 
-function presentCard({label,description,example='',technicalReference='',statusText='',facts=[],sources=[],original=null,confidence=null,informationKind=null,reviewStatus=null,detail='',relationships=''},refresh=false){
+function presentCard({label,description,example='',technicalReference='',statusText='',facts=[],sources=[],original=null,confidence=null,informationKind=null,reviewStatus=null,detail='',relationships='',curiosities=[]},refresh=false){
 
   $('#component-availability').hidden=informationKind!=='technical'&&reviewStatus!=='pending';delete $('#card').dataset.informationKind;if(!$('#component-availability').hidden)message('#component-availability',informationKind==='technical'?'discovery.pending':'discovery.proposed');
 
   $('#card').hidden=false;$('#selection-legend').hidden=true;$('#component-title').textContent=displayText(label);$('#component-description').textContent=displayText(description);
 
-  const sentences=String(description||'').match(/[^.!?]+[.!?](?:\s|$)|[^.!?]+$/g)||[];const long=String(description||'').length>500&&sentences.length>1;const summary=long?sentences.slice(0,2).join('').trim():description;$('#component-description').textContent=displayText(summary);$('#component-detail').textContent=displayText([long?description:'',detail].filter(Boolean).join('\n\n'));$('#component-relationships').textContent=displayText(relationships);const expandable=long||!!detail||!!relationships||facts.length>0;$('#card').dataset.expandable=String(expandable);$('#read-more').hidden=!expandable;$('#expand-card').hidden=!expandable;
+  const sentences=String(description||'').match(/[^.!?]+[.!?](?:\s|$)|[^.!?]+$/g)||[];const long=String(description||'').length>500&&sentences.length>1;const summary=long?sentences.slice(0,2).join('').trim():description;$('#component-description').textContent=displayText(summary);$('#component-detail').textContent=displayText([long?description:'',detail].filter(Boolean).join('\n\n'));$('#component-relationships').textContent=displayText(relationships);const expandable=long||!!detail||!!relationships||facts.length>0||curiosities.length>0;$('#card').dataset.expandable=String(expandable);$('#read-more').hidden=!expandable;$('#expand-card').hidden=!expandable;
 
   $('#component-example').textContent=example;$('#component-example').hidden=!example;$('#component-reference').textContent=technicalReference;$('#component-reference').hidden=!technicalReference;
 
@@ -332,6 +334,7 @@ function presentCard({label,description,example='',technicalReference='',statusT
 
   $('#confidence-basis').textContent=t('card.uncalibrated');
 
+  const curiosity=$('#component-curiosity');curiosity.hidden=!curiosities.length;curiosity.replaceChildren(...(curiosities.length?[el('strong',t('componentFacts.title')),...curiosities.map(f=>el('p',f[locale()]||f.en)),el('small',t('componentFacts.scope'))]:[]));
   $('#facts').replaceChildren(...facts.map(f=>el('li',f)));$('#sources').replaceChildren(...sources.map(s=>link(s.url,sourceLabel(s))));
 
   $('#original-content').hidden=!original;$('#original-content p').textContent=original||'';
@@ -352,7 +355,7 @@ function selectComponent(id,refresh=false,source='model'){
 
   }
 
-  presentCard({sources:c.sources,...educationalCard(record,c),confidence:componentEvidence(record,c),facts:(c.facts||[]).map(f=>`${f.translations?.[locale()]?.text||localize(f.text)} · ${t(f.status==='documented'?'documented':'provisional')}`)},refresh);
+  presentCard({sources:c.sources,...educationalCard(record,c),curiosities:relevantFacts(c,componentFacts),confidence:componentEvidence(record,c),facts:(c.facts||[]).map(f=>`${f.translations?.[locale()]?.text||localize(f.text)} · ${t(f.status==='documented'?'documented':'provisional')}`)},refresh);
 
   const badge=$('#component-availability');badge.hidden=info.kind==='educational'&&info.review!=='pending';if(!badge.hidden)message(badge,info.kind==='technical'?'discovery.pending':'discovery.proposed');badge.dataset.kind=info.kind;$('#card').dataset.informationKind=info.kind;
 
@@ -790,7 +793,7 @@ function identityResult(r,name=$('#board-name').value){
  }
  if(!(r.candidates||[]).length&&!canResume)for(const candidate of r.discoveredNames?.length?r.discoveredNames:[name])add(t('onboard.searchDocuments',{name:candidate}),async epoch=>track(await api('/api/onboard',{name:candidate}),epoch));
 }
-$('#name-form').onsubmit=async e=>{e.preventDefault();beginOperation('preparation',{entry:'name',mode:'fresh',priorResultsReused:false,cacheHit:false});const epoch=explorationEpoch,button=e.target.querySelector('button'),educationConsent=$('#education-consent').checked;$('#education-consent').checked=false;lastIdentity=null;clearErrorDetails();try{button.disabled=true;const found=await api('/api/identify',{name:$('#board-name').value});if(found.status==='identified'&&found.candidates.length===1&&found.candidates[0].saved&&found.candidates[0].modelAvailable!==false){logEvent('catalog','saved_model_reused',{id:found.candidates[0].id,entry:'name',mode:'catalog_reuse',priorResultsReused:true,cacheHit:true});await openBoard(found.candidates[0].id);}else if(found.previousJob?.status==='running')await track(await api('/api/jobs/'+found.previousJob.id),epoch);else if(found.status==='ambiguous')identityResult(found);else await track(await api('/api/onboard',{name:$('#board-name').value,educationConsent}),epoch);}catch(e){if(epoch===explorationEpoch)fail(e);}finally{button.disabled=false;}};
+$('#name-form').onsubmit=async e=>{e.preventDefault();beginOperation('preparation',{entry:'name',mode:'fresh',priorResultsReused:false,cacheHit:false});const epoch=explorationEpoch,button=e.target.querySelector('button'),educationConsent=$('#education-consent').checked;lastIdentity=null;clearErrorDetails();try{button.disabled=true;const found=await api('/api/identify',{name:$('#board-name').value});if(found.status==='identified'&&found.candidates.length===1&&found.candidates[0].saved&&found.candidates[0].modelAvailable!==false){logEvent('catalog','saved_model_reused',{id:found.candidates[0].id,entry:'name',mode:'catalog_reuse',priorResultsReused:true,cacheHit:true});await openBoard(found.candidates[0].id);}else if(found.previousJob?.status==='running')await track(await api('/api/jobs/'+found.previousJob.id),epoch);else if(found.status==='ambiguous')identityResult(found);else await track(await api('/api/onboard',{name:$('#board-name').value,educationConsent}),epoch);}catch(e){if(epoch===explorationEpoch)fail(e);}finally{button.disabled=false;}};
 $('#board-name').addEventListener('input',()=>{$('#education-consent').checked=false;});
 $('#tab-add').addEventListener('click',()=>{$('#education-consent').checked=false;});
 
@@ -814,7 +817,7 @@ function resetPhotoCloudChoice(){$('#cloud-consent').checked=cloudConfigured()&&
 
 let photoObservation=null,photoGeneration=0,pendingPhoto=null,photoRunning=false,activePhotoInference=null,currentPhotoSHA=null;
 function photoStageHeading(stage){
- const key=stage==='store'?'flow.stageSaving':['education','electrical_education','educational_review','educational_verification'].includes(stage)?'flow.stageEducation':stage==='components'||stage==='component_proposals'?'flow.stageComponents':['appearance','backside_selection','enrichment_sources'].includes(stage)?'flow.stageEnrichment':stage==='model'||stage.startsWith('reconstruction')||stage.startsWith('technical_')?'flow.stageGeneration':['discovery','resources','evidence_sources','documentary_identity','identity_document_research'].includes(stage)?'flow.stageResearch':'flow.stageIdentification';
+ const key=stage==='store'?'flow.stageSaving':['education','electrical_education','educational_review','educational_verification','region_identity'].includes(stage)?'flow.stageEducation':stage==='components'||stage==='component_proposals'||stage==='physical_regions'?'flow.stageComponents':['appearance','backside_selection','enrichment_sources'].includes(stage)?'flow.stageEnrichment':stage==='model'||stage.startsWith('reconstruction')||stage.startsWith('technical_')?'flow.stageGeneration':['discovery','documents','resources','evidence_sources','documentary_identity','identity_document_research'].includes(stage)?'flow.stageResearch':'flow.stageIdentification';
  message('#camera-action-bar .photo-panel-heading strong',key);
 }
 
@@ -974,7 +977,7 @@ $('#update-saved').hidden=!runtimeConfig.privateTesting;$('#regenerate-saved').h
 
 $('#restore-saved').hidden=false;$('.saved-update').hidden=false;
 
-$('#update-saved').onclick=async()=>{if(!record)return;beginOperation('preparation',{entry:'explicit_update'});const educationConsent=$('#update-consent').checked;$('#update-consent').checked=false;ui.closeMenus();const epoch=explorationEpoch;try{await track(await api('/api/boards/'+record.id+'/update',{educationConsent}),epoch);}catch(e){fail(e);}};
+$('#update-saved').onclick=async()=>{if(!record)return;beginOperation('preparation',{entry:'explicit_update'});const educationConsent=$('#update-consent').checked;const selectedStage=$('#update-stage').value,stages=selectedStage==='all'?['appearance','components','education']:[selectedStage];$('#update-consent').checked=false;ui.closeMenus();const epoch=explorationEpoch;try{await track(await api('/api/boards/'+record.id+'/update',{educationConsent,stages}),epoch);}catch(e){fail(e);}};
 
 $('#regenerate-saved').onclick=async()=>{if(!record||!administratorAuthorized||!confirm(t('generation.regenerateConfirm')))return;const id=record.id;beginOperation('preparation',{entry:'explicit_regeneration',mode:'fresh'});const educationConsent=$('#update-consent').checked;$('#update-consent').checked=false;ui.closeMenus();const epoch=explorationEpoch;try{await track(await api('/api/boards/'+id+'/regenerate',{educationConsent}),epoch);}catch(error){fail(error);}};
 $('#restore-saved').onclick=async()=>{if(!record)return;try{const id=record.id;await api('/api/boards/'+id+'/restore',{});await refreshCatalog();await openBoard(id);}catch(e){fail(e);}};
@@ -1055,7 +1058,7 @@ function clearExploration(){$('#return-photo').hidden=true;$('#explorer-library'
 
  message('#board-education','education.empty');message('#provenance','ui.open_a_board_to_see_its_sources_license_and_limitations');message('#viewer-stats','ui.no_model_loaded');message('#job-state','ui.no_preparation_in_progress');message('#photo-state','ui.no_inference_has_run_does_not_activate_billing_or_services');message('#title','ui.choose_a_board');
 
- $('#original-content').hidden=true;$('#original-content p').textContent='';$('#photo').value='';$('#board-name').value='';$('#component-form').reset();$('#material-form').reset();$('#review-mode').checked=false;$('#components-toggle').disabled=true;$('.board-heading').hidden=true;$('#view-controls').hidden=true;$('#viewer-message').hidden=true;$('#preparation-panel').hidden=true;$('#preparation-status').hidden=true;$('#loading-state').hidden=true;$('#empty-state').hidden=false;ui.error('');const active=operations.running()[0]||(!photoRunning&&operations.all().at(-1));if(active){showOperation(active,{expand:false});ui.minimizeProgress();}else if(photoRunning){$('#preparation-status').hidden=false;$('#preparation-status .spinner').hidden=photoOperation.cancelled;collapsePhotoPanel(true);}
+ $('#original-content').hidden=true;$('#original-content p').textContent='';$('#photo').value='';$('#board-name').value='';$('#component-form').reset();$('#material-form').reset();$('#review-mode').checked=false;$('#components-toggle').disabled=true;$('.board-heading').hidden=true;$('#view-controls').hidden=true;$('#viewer-message').hidden=true;$('#preparation-panel').hidden=true;$('#preparation-status').hidden=true;$('#loading-state').hidden=true;$('#empty-state').hidden=false;ui.error('');const active=operations.running()[0];if(active&&!photoRunning){showOperation(active,{expand:false});ui.minimizeProgress();}else if(photoRunning){$('#preparation-status').hidden=false;$('#preparation-status .spinner').hidden=photoOperation.cancelled;collapsePhotoPanel(true);}
 
 }
 

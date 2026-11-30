@@ -10,7 +10,7 @@ import {linkedImageCaptions,explicitRearCaption} from './source-image-captions.m
 // Filename suffixes, gallery order and a generic page mentioning "back" are not evidence.
 export function sourceBacksideCandidates(work,sources,frontId){
  const candidates=[];
- for(const s of sources.filter(s=>s.mimeType==='image/png'&&s.referenceEligible!==false&&s.id!==frontId)){
+ for(const s of sources.filter(s=>!(s.thumbnailOf&&sources.some(full=>full.url===s.thumbnailOf))&&s.mimeType==='image/png'&&s.referenceEligible!==false&&s.id!==frontId)){
   const evidence=[];let contradicted=false;
   for(const page of sources.filter(p=>p.mimeType==='text/html')){
    const file=path.resolve(work,'..',page.file),bytes=fs.readFileSync(file);if(hash(bytes)!==page.sha256)throw Error('backside_document_changed');
@@ -27,7 +27,7 @@ export function sourceBacksideCandidates(work,sources,frontId){
  return candidates;
 }
 export function buildBacksideRequest(work,sources,observations){
- const images=sources.filter(s=>s.mimeType==='image/png'&&s.referenceEligible!==false);if(images.length<2||images.length>backsidePolicy.maxImages)throw Error('backside_image_count_unsupported');
+ const images=sources.filter(s=>!(s.thumbnailOf&&sources.some(full=>full.url===s.thumbnailOf))&&s.mimeType==='image/png'&&s.referenceEligible!==false);if(images.length<2||images.length>backsidePolicy.maxImages)throw Error('backside_image_count_unsupported');
  const parts=[{text:backsidePrompt},{text:JSON.stringify({policy:backsidePolicy.version,frontImageId:observations.referenceImageId,frontCornersNormalized:observations.board.corners,imageCoordinates:'0..1000 after EXIF normalization'})}];
  for(const s of images){const bytes=fs.readFileSync(path.resolve(work,'..',s.file));if(hash(bytes)!==s.decodedSHA256)throw Error('backside_image_changed');parts.push({text:JSON.stringify({sourceId:s.id,url:s.url,sha256:s.decodedSHA256})},{inlineData:{mimeType:s.mimeType,data:bytes.toString('base64')}});}
  return {parts,requestSHA256:hash(JSON.stringify(parts)),model:backsidePolicy.model,policy:backsidePolicy};

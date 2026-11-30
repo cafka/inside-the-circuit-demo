@@ -1,6 +1,6 @@
 """Generate educational envelopes from source-backed observations, never from CAD.
 No board identifiers, expected counts, positions, colours or package names in this engine.
-Y up, metres. Missing thickness/height produces an explicitly flat observation, not a fake volume.
+Y up, metres. Unknown physical heights stay null; optional display relief is explicitly illustrative.
 """
 import sys,json,math,struct,io,time,hashlib
 from pathlib import Path
@@ -14,6 +14,7 @@ from photo_polygons import ordered_polygon,triangulate
 def main(work,output):
  start=time.perf_counter();obs=json.loads((work/'observations.json').read_text(encoding='utf-8'));manifest=json.loads((work/'input-manifest.json').read_text(encoding='utf-8'));policy=json.loads(Path(__file__).with_name('reconstruction-policy.json').read_text(encoding='utf-8'));visual=json.loads(Path(__file__).with_name('visual-profile.json').read_text(encoding='utf-8'));shared=json.loads(Path(__file__).with_name('material-library.json').read_text(encoding='utf-8'))
  source=next(s for s in manifest['sources'] if s['id']==obs['referenceImageId']);im=Image.open(work.parent/source['file']).convert('RGB');a=np.array(im);ih,iw=a.shape[:2];b=obs['board'];width,depth=b['widthMm'],b['depthMm'];scale=policy['textureLongSide']/max(width,depth);tw,th=round(width*scale),round(depth*scale)
+ rules=json.loads(Path(__file__).with_name('reconstruction-presentation-policy.json').read_text())
  pixel=lambda p:np.array(p,dtype=np.float32)*[iw/1000,ih/1000]
  H=cv2.getPerspectiveTransform(pixel(b['corners']).astype(np.float32),np.array([[0,0],[tw,0],[tw,th],[0,th]],np.float32));inverse=np.linalg.inv(H)
  project=lambda p:cv2.perspectiveTransform(pixel(p).reshape(1,-1,2).astype(np.float32),H)[0]
@@ -32,7 +33,7 @@ def main(work,output):
    region=np.zeros_like(mask);cv2.fillPoly(region,[np.round(poly).astype(np.int32)],255)
    if np.count_nonzero(region)<4:raise ValueError('empty_image_region')
    objects.append((o,poly,faces,uv))
-   if o.get('heightMm') is not None and o['heightMm']>0:exclusions[region>0]=255
+   if (o.get('heightMm') or 0)>0 or o.get('heightMm') is None and rules.get('minimumComponentReliefMm',0)>0:exclusions[region>0]=255
   except (ValueError,TypeError,cv2.error) as error:
    rejected.append({'id':o.get('id'),'status':'rejected','reason':str(error),'sourceArtworkPreserved':True})
  sample=project([b.get('colourSamplePoint',b['corners'][0])])[0];sx,sy=np.clip(np.round(sample).astype(int),[0,0],[tw-1,th-1]);patch=rect[max(0,sy-3):sy+4,max(0,sx-3):sx+4];rgb=np.median(patch.reshape(-1,3),axis=0).astype(np.uint8)
@@ -68,7 +69,6 @@ def main(work,output):
   mi=len(gltf['meshes']);gltf['meshes'].append({'name':name,'primitives':[{'attributes':attrs,'material':mat}]});ni=len(gltf['nodes']);gltf['nodes'].append({'name':name,'mesh':mi,'extras':extra or {}});gltf['scenes'][0]['nodes'].append(ni);return ni
  def xyz(p,y):return [(float(p[0])/scale-width/2)*.001,y*.001,(float(p[1])/scale-depth/2)*.001]
  presentation=json.loads((work/'presentation.json').read_text(encoding='utf-8')) if (work/'presentation.json').exists() else {}
- rules=json.loads(Path(__file__).with_name('reconstruction-presentation-policy.json').read_text())
  import re
  match=re.search(r'(\d+(?:\.\d+)?)\s*mm\s*[x×]\s*(\d+(?:\.\d+)?)\s*mm\s*[x×]\s*(\d+(?:\.\d+)?)\s*mm',b.get('dimensionsEvidence',{}).get('quote',''),re.I)
  assembly=float(match.group(3)) if match else None
@@ -88,7 +88,16 @@ def main(work,output):
  triangles=[]
  for tri in sub.getTriangleList().reshape(-1,3,2):
   samples=np.concatenate([tri.mean(0)[None,:],(tri+np.roll(tri,1,axis=0))/2]);s=np.clip(np.round(samples).astype(int),[0,0],[tw-1,th-1]);
-  if np.all(mask[s[:,1],s[:,0]]):triangles.append(ordered_polygon(tri)[0])
+  if not np.all(mask[s[:,1],s[:,0]]):continue
+  # Four samples can miss a hole or concavity crossed by a long triangle.
+  # Check its entire raster interior, allowing only the one-pixel boundary
+  # rasterization tolerance. This does not alter the measured outline/holes.
+  x,y,w,h=cv2.boundingRect(np.round(tri).astype(np.int32));x0,y0=max(0,x),max(0,y);x1,y1=min(tw,x+w),min(th,y+h)
+  if x1<=x0 or y1<=y0:continue
+  interior=np.zeros((y1-y0,x1-x0),np.uint8);cv2.fillPoly(interior,[np.round(tri-[x0,y0]).astype(np.int32)],255)
+  interior=cv2.erode(interior,np.ones((3,3),np.uint8),borderType=cv2.BORDER_CONSTANT,borderValue=0)
+  if np.any((interior>0)&(mask[y0:y1,x0:x1]==0)):continue
+  triangles.append(ordered_polygon(tri)[0])
  if not triangles:raise ValueError('no_valid_substrate_triangles')
  # x/z clockwise gives +Y normals when vertex order is reversed.
  top=[xyz(p,thickness) for t in triangles for p in t[::-1]];uv=[(float(p[0])/tw,float(p[1])/th) for t in triangles for p in t[::-1]]
@@ -121,9 +130,13 @@ def main(work,output):
   # preserve the returned polygon and report local edge support separately.
   contours=np.round(poly).astype(np.int32);m=np.zeros_like(mask);cv2.fillPoly(m,[contours],255);ys,xs=np.where(m>0)
   if len(xs)<4:report['objects'].append({'id':o['id'],'status':'rejected','reason':'empty_image_region'});continue
-  # Unknown height stays photographic. A coplanar selectable face has only a
-  # rendering separation, never a fabricated volume or dimensional claim.
-  colour=np.median(rect[ys,xs],axis=0);height=o['heightMm'];relief=False;displayHeight=height if height is not None else 0;topY=thickness+(displayHeight or .005);pts=np.array([xyz(p,topY) for p in poly]);tris=pts[faces].reshape(-1,3);texcoords=objectUV[faces].reshape(-1,2)
+  # Recover the existing educational presentation policy independently of
+  # physical dimensions. The source height remains null for illustrative relief.
+  colour=np.median(rect[ys,xs],axis=0);height=o['heightMm'];relief=height is None and rules.get('minimumComponentReliefMm',0)>0
+  displayHeight=height if height is not None else rules.get('minimumComponentReliefMm',0)
+  if relief and assembly:displayHeight=min(displayHeight,max(0,assembly-thickness))
+  relief=relief and displayHeight>0
+  topY=thickness+(displayHeight or .005);pts=np.array([xyz(p,topY) for p in poly]);tris=pts[faces].reshape(-1,3);texcoords=objectUV[faces].reshape(-1,2)
   finish=o['visualClass'];mat=material(o['id'],colour,finish,texture(objectArtwork));extra={'componentId':o['id'],'finish':finish,'heightStatus':o['heightEvidence']['basis'],'geometry':'educational_relief_unknown_height' if relief else 'approximate_envelope' if height else 'flat_observation_height_unknown','displayHeightMm':displayHeight,'measuredHeightMm':height}
   mesh(o['id']+' observed face',tris,mat,extra,texcoords)
   if displayHeight:
@@ -131,7 +144,7 @@ def main(work,output):
    for p,q in zip(poly,np.roll(poly,-1,axis=0)):sides.extend([xyz(p,thickness),xyz(q,topY),xyz(q,thickness),xyz(p,thickness),xyz(p,topY),xyz(q,topY)])
    mesh(o['id']+' approximate sides',sides,material(o['id']+' sides',colour,finish),extra)
   edge=cv2.Canny(cv2.cvtColor(rect,cv2.COLOR_RGB2GRAY),60,140);boundary=np.zeros_like(mask);cv2.polylines(boundary,[contours],True,255,2);near=cv2.dilate(edge,np.ones((7,7),np.uint8));support=float(np.mean(near[boundary>0]>0)) if np.any(boundary) else 0
-  sizes=np.array([np.linalg.norm(poly[1]-poly[0]),np.linalg.norm(poly[3]-poly[0])])/scale;report['objects'].append({'id':o['id'],'status':'volume_approximate' if height else 'surface_only_unknown_height','displayHeightMm':displayHeight,'displayHeightBasis':'source_height' if height is not None else 'unknown_height_preserved_photo','sizeMm':[float(x) for x in sizes]+[height],'polygonTexturePx':poly.tolist(),'boundarySupportWithin3px':support,'independentValidation':False,'heightEvidence':o['heightEvidence']})
+  sizes=(np.array([np.linalg.norm(poly[1]-poly[0]),np.linalg.norm(poly[3]-poly[0])]) if len(poly)>=4 else np.array(cv2.minAreaRect(poly.astype(np.float32))[1]))/scale;report['objects'].append({'id':o['id'],'status':'volume_approximate' if height else 'educational_relief_unknown_height' if relief else 'surface_only_unknown_height','displayHeightMm':displayHeight,'displayHeightBasis':'source_height' if height is not None else rules['reliefBasis'] if relief else 'unknown_height_preserved_photo','sizeMm':[float(x) for x in sizes]+[height],'polygonTexturePx':poly.tolist(),'boundarySupportWithin3px':support,'independentValidation':False,'heightEvidence':o['heightEvidence']})
   draw.line([tuple(x) for x in poly]+[tuple(poly[0])],fill=(255,190,20),width=2);draw.text(tuple(poly[0]),o['id'],fill=(255,40,60))
  # Visible contacts remain at observed positions; raised dimensions/alloys are not inferred.
  for i,c in enumerate(obs.get('contacts',[])):

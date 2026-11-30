@@ -38,7 +38,7 @@ def read_ecad(archive):
  components=r.properties(s['/Components6/Data']);nets=r.properties(s['/Nets6/Data'])
  safe=[]
  for i,c in enumerate(components):
-  safe.append(dict(index=i,designator=c.get('SOURCEDESIGNATOR'),description=c.get('SOURCEDESCRIPTION'),footprint=c.get('PATTERN'),side=c.get('LAYER'),center=[mm(c['X'])-origin[0],mm(c['Y'])-origin[1]],rotation=float(c.get('ROTATION',0)),height=mm(c.get('HEIGHT','0mil'))))
+  safe.append(dict(index=i,designator=c.get('SOURCEDESIGNATOR'),description=c.get('SOURCEDESCRIPTION'),value=c.get('COMMENT') or c.get('VALUE'),partNumber=c.get('MANUFACTURERPARTNUMBER') or c.get('PARTNUMBER'),manufacturer=c.get('MANUFACTURER'),datasheet=c.get('DATASHEET'),footprint=c.get('PATTERN'),side=c.get('LAYER'),center=[mm(c['X'])-origin[0],mm(c['Y'])-origin[1]],rotation=float(c.get('ROTATION',0)),height=mm(c.get('HEIGHT','0mil'))))
  outline=[];i=0
  while 'VX'+str(i) in board:
   outline.append([mm(board['VX'+str(i)])-origin[0],mm(board['VY'+str(i)])-origin[1]]);i+=1

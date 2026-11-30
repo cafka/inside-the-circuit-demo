@@ -9,10 +9,11 @@ export const documentEvidenceScore=text=>Object.values(categories).filter(r=>r.t
 const values=r=>typeof r==='string'?[r]:Object.entries(r||{}).filter(([k])=>!['id','candidateId','nodeIds'].includes(k)).flatMap(([,v])=>typeof v==='string'?[v]:[]);
 const critical=s=>(normalizeEvidence(s).match(/\b(?:[\w.-]*\d[\w.-]*|not|no|without|except|revision|rev|mm|cm|v|a|ma|mhz|ghz)\b/g)||[]).join('|');
 const shingles=s=>{const t=tokens(s);return new Set(t.slice(0,-4).map((_,i)=>t.slice(i,i+5).join(' ')));};
-export function indexDocuments(documents){
- const started=performance.now(),fragments=[],seen=new Map(),near=new Map(),inverted={},facets={},sourceDuplicates=[];let originalCharacters=0,duplicateCharacters=0;
+export function indexDocuments(documents,existing=null){
+ const started=performance.now(),offset=existing?.documents.length||0,fragments=existing?.fragments||[],seen=new Map(),near=new Map(),inverted=existing?.inverted||{},facets=existing?.facets||{},sourceDuplicates=existing?.sourceDuplicates||[];let originalCharacters=existing?.originalCharacters||0,duplicateCharacters=existing?.duplicateCharacters||0;
+ for(const [fi,f] of fragments.entries()){seen.set(normalizeEvidence(f.text),f);f.critical=critical(f.text);f.grams=shingles(f.text);for(const gram of f.grams){if(!near.has(gram))near.set(gram,[]);near.get(gram).push(fi);}}
  const sourceHashes=new Map();
- for(const [di,d] of documents.entries()){
+ for(const [localIndex,d] of documents.entries()){const di=offset+localIndex;
   if(d.sha256&&sourceHashes.has(d.sha256))sourceDuplicates.push({source:di,identicalTo:sourceHashes.get(d.sha256),sha256:d.sha256});else if(d.sha256)sourceHashes.set(d.sha256,di);
   const id=d.id||d.sourceId||'D'+(di+1),lines=d.lines||[{id:id+'-text',text:d.text||''}];
   for(const [li,line] of lines.entries()){
@@ -33,7 +34,7 @@ export function indexDocuments(documents){
   }
  }
  for(const f of fragments){delete f.grams;delete f.critical;}
- return {version:'literal-bm25/2',documents,fragments,inverted,facets,originalCharacters,duplicateCharacters,sourceDuplicates,averageLength:fragments.reduce((n,f)=>n+f.length,0)/Math.max(1,fragments.length),indexMs:performance.now()-started};
+ return Object.assign(existing||{},{version:'literal-bm25/2',documents:[...(existing?.documents||[]),...documents],fragments,inverted,facets,originalCharacters,duplicateCharacters,sourceDuplicates,averageLength:fragments.reduce((n,f)=>n+f.length,0)/Math.max(1,fragments.length),indexMs:(existing?.indexMs||0)+performance.now()-started,builds:1,extensions:(existing?.extensions||0)+(existing?1:0)});
 }
 export function selectDocumentContext(index,evidence=[],budget=12000,{categories:needs=[]}={}){
  const started=performance.now(),terms=new Set(evidence.flatMap(values).flatMap(tokens)),exact=new Set([...terms].filter(t=>/\d/.test(t))),scores=new Map(),count=index.fragments.length;

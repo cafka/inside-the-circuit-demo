@@ -8,6 +8,7 @@ import {links,assetKind,coverage} from './discovery.mjs';
 import {createPublicFetcher} from './public-fetch.mjs';
 import {addCopperSurfaces} from './ecad-reader-pipeline.mjs';
 import {enrichCADGraphics} from './cad-graphics-enrichment.mjs';
+import {productPage} from './product-evidence.mjs';
 export const enrichmentPolicy=JSON.parse(fs.readFileSync(path.join(DIR,'enrichment-policy.json')));
 export function selfContainedVector(bytes){
  const text=bytes.toString();
@@ -25,13 +26,24 @@ export async function acquireEnrichmentSources(directory,profile,{pageBytes=null
   const page=pageBytes?{bytes:pageBytes,url,sha256:hash(pageBytes)}:await client.get(url,6*1024*1024);
   if(!page.file){page.file='http/'+page.sha256+'.bin';fs.mkdirSync(path.join(directory,'http'),{recursive:true});fs.writeFileSync(path.join(directory,page.file),page.bytes);}
   if(page.file)resources.push({url:page.url,file:page.file,sha256:page.sha256,kind:'html',status:'downloaded',role:'linked_document',authority:'official_page_link'});
-  const candidates=links(page.bytes.toString(),page.url).map(l=>({...l,kind:assetKind(l.url,l.text)})).filter(l=>l.url!==profile.source.url&&(['cad','step','schematic','documentation','pinout','layout'].includes(l.kind)||l.kind==='image'&&coverage(profile.identity.model,l.text)>=.75));
+  const pages=[page],seenPages=new Set([page.url]);
+  // Product and datasheet pages already verified by discovery are equally useful
+  // for images. A design archive alone cannot supply its product photography.
+  for(const p of profile.onboarding?.discovery?.pages||[]){
+   if(seenPages.has(p.url)||!p.file||!productPage(p,url))continue;
+   const f=path.resolve(directory,p.file);if(!f.startsWith(path.resolve(directory)+path.sep)||!fs.existsSync(f))continue;
+   const bytes=fs.readFileSync(f);if(hash(bytes)!==p.sha256)continue;pages.push({...p,bytes});seenPages.add(p.url);
+  }
+  const seenLinks=new Set(),candidates=pages.flatMap(p=>links(p.bytes.toString(),p.url).map(l=>({...l,kind:assetKind(l.url,l.text),parent:p.url,parentSHA256:p.sha256}))).filter(l=>{
+   if(seenLinks.has(l.url)||l.url===profile.source.url)return false;seenLinks.add(l.url);
+   return ['cad','step','schematic','documentation','pinout','layout'].includes(l.kind)||l.kind==='image'&&!/\b(?:logo|icon|favicon|sprite|avatar)\b/i.test(l.text+' '+new URL(l.url).pathname)&&(coverage(profile.identity.model,l.text)>=.75||!l.text.trim());
+  });
   // Keep source design priority, then interleave photos and other documents so
   // a long list of PDF links cannot starve visual evidence within the bound.
   const design=candidates.filter(c=>['cad','step'].includes(c.kind)),photos=candidates.filter(c=>c.kind==='image'),docs=candidates.filter(c=>!['cad','step','image'].includes(c.kind));
   candidates.splice(0,candidates.length,...design,...Array.from({length:Math.max(photos.length,docs.length)},(_,i)=>[photos[i],docs[i]]).flat().filter(Boolean));
   for(const c of candidates.slice(0,enrichmentPolicy.maxLinkedAssets)){
-   try{const r=await client.get(c.url);resources.push({...c,url:r.url,file:r.file,sha256:r.sha256,bytes:r.bytes.length,status:'downloaded',role:'linked_document',parent:page.url,parentSHA256:page.sha256,authority:'official_page_link',license:{id:null,status:'inspect_archive_or_pending',redistributionAuthorized:false}});}
+   try{const r=await client.get(c.url);resources.push({...c,url:r.url,file:r.file,sha256:r.sha256,bytes:r.bytes.length,status:'downloaded',role:'linked_document',authority:'official_page_link',license:{id:null,status:'inspect_archive_or_pending',redistributionAuthorized:false}});}
    catch(e){errors.push({url:c.url,reason:e.message});}
   }
  }catch(e){errors.push({url,reason:e.message});}

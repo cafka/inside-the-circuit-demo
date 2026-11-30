@@ -38,7 +38,9 @@ async function copyFile(source,target){
 }
 export async function checkpointModelWorkspaces(scope,file=null){
  scope=path.resolve(scope);
- for(const work of active)if(inside(scope,work.destination)||file&&inside(work.directory,path.resolve(file))){
+ // A receipt may already be in the persistent catalogue while an update owns
+ // a nested temporary workspace. Only copy files owned by that workspace.
+ for(const work of active)if(inside(scope,work.destination)&&(!file||inside(work.directory,path.resolve(file)))){
   await work.checkpoint(file);
  }
  return file?catalogArtifactPath(file):null;

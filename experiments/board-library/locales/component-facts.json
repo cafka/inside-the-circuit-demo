@@ -1,0 +1,196 @@
+{
+  "schema": "itc-did-you-know-proposed/1",
+  "languages": [
+    "es",
+    "en"
+  ],
+  "integration": {
+    "match": "verified_component_type_or_board_feature",
+    "fallback": "hide_if_no_relevant_fact",
+    "scope": "general_educational_content_not_component_identity",
+    "regenerate_models": false,
+    "requires_inference": false
+  },
+  "items": [
+    {
+      "id": "resistor.color_bands",
+      "componentType": "resistor",
+      "es": "¿Sabías que los anillos de una resistencia son un código? Marrón, negro, rojo y dorado indican 1 kΩ con tolerancia de ±5 %.",
+      "en": "Did you know resistor bands are a code? Brown, black, red and gold indicate 1 kΩ with ±5% tolerance."
+    },
+    {
+      "id": "resistor.led_current",
+      "componentType": "resistor",
+      "es": "Una resistencia en serie con un LED limita la corriente y ayuda a evitar que se dañe.",
+      "en": "A resistor in series with an LED limits current and helps prevent damage."
+    },
+    {
+      "id": "capacitor.energy",
+      "componentType": "capacitor",
+      "es": "Un capacitor almacena energía en un campo eléctrico y puede ayudar a estabilizar la alimentación de un chip.",
+      "en": "A capacitor stores energy in an electric field and can help stabilize a chip’s power supply."
+    },
+    {
+      "id": "capacitor.polarity",
+      "componentType": "capacitor",
+      "es": "Muchos capacitores electrolíticos tienen polaridad: conectarlos al revés puede dañarlos. Los cerámicos habituales no tienen esa restricción.",
+      "en": "Many electrolytic capacitors are polarized: reversing them can damage them. Common ceramic capacitors do not have that restriction."
+    },
+    {
+      "id": "inductor.field",
+      "componentType": "inductor",
+      "es": "Una bobina almacena energía en un campo magnético. En una fuente conmutada ayuda a transferir energía de manera eficiente.",
+      "en": "An inductor stores energy in a magnetic field. In a switching power supply it helps transfer energy efficiently."
+    },
+    {
+      "id": "diode.direction",
+      "componentType": "diode",
+      "es": "Un diodo conduce principalmente en un sentido; puede proteger un circuito frente a una conexión de alimentación invertida si el diseño lo permite.",
+      "en": "A diode conducts mainly in one direction; it can protect a circuit against reversed supply connections when designed for that purpose."
+    },
+    {
+      "id": "led.light",
+      "componentType": "led",
+      "es": "Un LED transforma parte de la energía eléctrica en luz mediante un semiconductor. El material influye en el color emitido.",
+      "en": "An LED converts some electrical energy into light through a semiconductor. Its material influences the emitted color."
+    },
+    {
+      "id": "transistor.switch",
+      "componentType": "transistor",
+      "es": "Un transistor puede actuar como interruptor electrónico sin partes móviles. Miles de millones de ellos pueden integrar un procesador moderno.",
+      "en": "A transistor can act as an electronic switch with no moving parts. Billions can form a modern processor."
+    },
+    {
+      "id": "mosfet.motor",
+      "componentType": "mosfet",
+      "es": "Un MOSFET permite controlar corrientes de un motor mediante una señal de control, con pérdidas reducidas si se selecciona y utiliza correctamente.",
+      "en": "A MOSFET can control motor current using a control signal, with low losses when properly selected and used."
+    },
+    {
+      "id": "microcontroller.embedded",
+      "componentType": "microcontroller",
+      "es": "Un microcontrolador reúne un procesador, memoria y periféricos para controlar dispositivos físicos, desde sensores hasta motores.",
+      "en": "A microcontroller combines a processor, memory and peripherals to control physical devices, from sensors to motors."
+    },
+    {
+      "id": "microprocessor.difference",
+      "componentType": "microprocessor",
+      "es": "Un microprocesador ejecuta instrucciones; un microcontrolador suele integrar además memoria y periféricos orientados al control de dispositivos.",
+      "en": "A microprocessor executes instructions; a microcontroller typically also integrates memory and peripherals for device control."
+    },
+    {
+      "id": "flash.persistence",
+      "componentType": "flash",
+      "es": "La memoria Flash conserva información sin alimentación. Por eso un programa puede seguir almacenado después de apagar una placa.",
+      "en": "Flash memory retains information without power. That is why a program can remain stored after a board is switched off."
+    },
+    {
+      "id": "sdram.refresh",
+      "componentType": "sdram",
+      "es": "La SDRAM necesita refrescar periódicamente sus celdas para conservar los datos mientras está alimentada.",
+      "en": "SDRAM must periodically refresh its cells to retain data while powered."
+    },
+    {
+      "id": "crystal.clock",
+      "componentType": "crystal",
+      "es": "Un cristal de cuarzo oscila a una frecuencia estable gracias al efecto piezoeléctrico y puede proporcionar una referencia de reloj.",
+      "en": "A quartz crystal oscillates at a stable frequency through the piezoelectric effect and can provide a clock reference."
+    },
+    {
+      "id": "voltage_regulator.voltage",
+      "componentType": "voltage_regulator",
+      "es": "Un regulador mantiene una tensión de salida dentro de ciertos límites aunque cambie la entrada o el consumo.",
+      "en": "A regulator keeps output voltage within limits as input voltage or load changes."
+    },
+    {
+      "id": "pmic.rails",
+      "componentType": "pmic",
+      "es": "Un circuito de gestión de energía puede alimentar distintos chips con tensiones diferentes y controlar su secuencia de encendido.",
+      "en": "A power management IC can supply different chips with different voltages and control their power-up sequence."
+    },
+    {
+      "id": "usb_c.connector",
+      "componentType": "usb_c",
+      "es": "USB-C describe la forma del conector, no garantiza una velocidad concreta ni que admita todas las funciones USB.",
+      "en": "USB-C describes the connector shape; it does not guarantee a particular speed or support for every USB feature."
+    },
+    {
+      "id": "gpio.direction",
+      "componentType": "gpio",
+      "es": "Un pin GPIO puede configurarse como entrada o salida según el chip y el programa; siempre hay que respetar sus límites eléctricos.",
+      "en": "A GPIO pin can be configured as input or output depending on the chip and program; its electrical limits must always be respected."
+    },
+    {
+      "id": "pwm.motor_speed",
+      "componentType": "pwm",
+      "es": "La modulación por ancho de pulso cambia la proporción de tiempo que una señal está activa. Puede controlar el brillo de un LED o la potencia media de un motor.",
+      "en": "Pulse-width modulation changes the fraction of time a signal is active. It can control LED brightness or average motor power."
+    },
+    {
+      "id": "pcb.solder_mask",
+      "componentType": "pcb",
+      "es": "El color de muchas placas proviene de la máscara antisoldante, una capa que protege el cobre y reduce puentes de soldadura.",
+      "en": "The color of many boards comes from solder mask, a coating that protects copper and reduces solder bridges."
+    },
+    {
+      "id": "pcb.vias",
+      "componentType": "pcb",
+      "es": "Los pequeños orificios metalizados llamados vías conectan pistas de distintas capas de una placa.",
+      "en": "Small plated holes called vias connect traces on different board layers."
+    },
+    {
+      "id": "pcb.silkscreen",
+      "componentType": "pcb",
+      "es": "Las letras R, C y U de la serigrafía suelen identificar resistencias, capacitores y circuitos integrados; el número distingue cada instancia.",
+      "en": "Silkscreen letters R, C and U commonly identify resistors, capacitors and integrated circuits; the number distinguishes each instance."
+    },
+    {
+      "id": "connector.metal",
+      "componentType": "connector",
+      "es": "Los contactos de muchos conectores llevan recubrimientos metálicos para mejorar la conexión y resistir la corrosión.",
+      "en": "Many connector contacts use metal coatings to improve connection reliability and resist corrosion."
+    },
+    {
+      "id": "button.bounce",
+      "componentType": "button",
+      "es": "Al pulsar un interruptor mecánico, sus contactos pueden rebotar durante un breve instante. El hardware o el software pueden filtrar esos cambios.",
+      "en": "When a mechanical switch is pressed, its contacts may bounce briefly. Hardware or software can filter those changes."
+    },
+    {
+      "id": "edge_tpu.local_ai",
+      "componentType": "edge_tpu",
+      "es": "Un acelerador Edge TPU permite ejecutar modelos compatibles cerca del sensor, sin enviar necesariamente cada imagen a la nube.",
+      "en": "An Edge TPU accelerator runs compatible models near the sensor without necessarily sending every image to the cloud."
+    },
+    {
+      "id": "motor_driver.h_bridge",
+      "componentType": "motor_driver",
+      "es": "Un puente H permite invertir el sentido de corriente en un motor de corriente continua y así cambiar su giro.",
+      "en": "An H-bridge can reverse current through a DC motor and thereby change its rotation direction."
+    },
+    {
+      "id": "adc.sampling",
+      "componentType": "adc",
+      "es": "Un conversor analógico-digital transforma una tensión en un número que el programa puede procesar. Su resolución limita cuántos niveles puede distinguir.",
+      "en": "An analog-to-digital converter turns a voltage into a number software can process. Its resolution limits how many levels it can distinguish."
+    },
+    {
+      "id": "antenna.radio",
+      "componentType": "antenna",
+      "es": "Una antena convierte señales eléctricas en ondas electromagnéticas y viceversa. Su geometría y entorno afectan el rendimiento.",
+      "en": "An antenna converts electrical signals into electromagnetic waves and vice versa. Its geometry and surroundings affect performance."
+    },
+    {
+      "id": "fuse.protection",
+      "componentType": "fuse",
+      "es": "Un fusible interrumpe el circuito cuando se cumplen sus condiciones de disparo; algunos dispositivos de protección rearmables recuperan su funcionamiento al enfriarse.",
+      "en": "A fuse interrupts a circuit when its trip conditions are met; some resettable protection devices recover after cooling."
+    },
+    {
+      "id": "heat_sink.heat",
+      "componentType": "heat_sink",
+      "es": "Un disipador aumenta el área disponible para transferir calor al ambiente; no genera frío por sí mismo.",
+      "en": "A heat sink increases the area available to transfer heat to the surroundings; it does not produce cooling by itself."
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "version": "photographic-surface/3",
+  "version": "educational-relief/4",
   "allowApproximateSubstrate": true,
   "approximateThicknessMm": 1.6,
   "basis": "User-authorized educational representation; not a measurement or manufacturer dimension",
@@ -8,6 +8,6 @@
   "foregroundOccupancy": 0.7,
   "maxBackAspectError": 0.05,
   "maxHoleRegistrationErrorMm": 1.5,
-  "minimumComponentReliefMm": 0,
-  "reliefBasis": "Unknown component heights remain photographic surfaces; no illustrative component volume is generated."
+  "minimumComponentReliefMm": 0.6,
+  "reliefBasis": "User-authorized illustrative display relief, not a physical height, manufacturer dimension or inferred measurement. Set minimumComponentReliefMm to 0 to keep unknown heights flat."
 }

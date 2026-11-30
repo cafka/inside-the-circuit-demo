@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {searchPublicWeb} from './web-discovery.mjs';
+import {documentationQuery} from './documentation-query.mjs';
 import {DIR} from './catalog.mjs';
 export const hasPublisherEvidence=d=>['reciprocal_publisher_links','publisher_page_links'].includes(d?.authority?.status);
 export const discoveryPolicy=JSON.parse(fs.readFileSync(path.join(DIR,'discovery-policy.json')));
@@ -75,7 +76,11 @@ export function publisherDocument(discovery,page){
   return !!page.requestedUrl&&trusted(page.requestedUrl)&&chain.includes(page.requestedUrl)&&chain.includes(page.url);
  }catch{return false;}
 }
-function qualifyPages(discovery){
+function productDocumentPath(page,name){
+ const u=new URL(page.url),parts=u.pathname.split('/').filter(Boolean),at=parts.findIndex(p=>documentedIdentityMatch(name,p,plain(page.html||'')+' '+u.hostname.replaceAll('.',' ')));
+ return at>=0?u.origin+'/'+parts.slice(0,at+1).join('/')+'/':null;
+}
+export function qualifyPages(discovery){
  const primary=discovery.pages.find(p=>p.url===discovery.selectedPage);if(!primary)return;
  const name=discovery.input;
  for(const p of discovery.pages){
@@ -83,9 +88,11 @@ function qualifyPages(discovery){
   const equivalent=[p.url,p.requestedUrl,p.canonicalURL].filter(Boolean).some(u=>[primary.url,primary.requestedUrl,primary.canonicalURL].filter(Boolean).some(v=>documentURL(u)===documentURL(v)));
   // A canonical hint cannot override a different explicit product heading.
   const linkedBack=p.links?.some(l=>documentURL(l.url)===documentURL(primary.url)&&coverage(discovery.identity.model,l.text)===1);
-  const scopedPath=new URL(p.url).pathname.startsWith(new URL(primary.url).pathname.replace(/\/$/,'')+'/');
+  const productPath=productDocumentPath(primary,name),scopedPath=productPath&&p.url.startsWith(productPath);
   const genericHeading=!p.h1||/^(?:technical |hardware |product )?(?:documentation|downloads?|resources?|design files|technical specifications)$/i.test(p.h1);
-  const supported=publisherDocument(discovery,p)&&(identityMatch||(equivalent&&genericHeading&&linkedBack)||(p.relatedFrom===primary.url&&scopedPath&&linkedBack&&genericHeading));
+  const navigationHeading=String(p.heading||p.h1||'').replace(/^(?:get(?:ting)? started(?: with)?|using|quick start(?: for)?)\s+(?:the\s+)?/i,'');
+  const contextualIdentity=documentedIdentityMatch(name,navigationHeading,plain(p.html||'')+' '+new URL(p.url).hostname.replaceAll('.',' '));
+  const supported=publisherDocument(discovery,p)&&(identityMatch||(equivalent&&genericHeading&&linkedBack)||(p.relatedFrom===primary.url&&scopedPath&&linkedBack&&(genericHeading||contextualIdentity)));
   p.productScope={status:supported?'supported':'undetermined',basis:identityMatch?'documented_product_identity':equivalent?'observed_equivalent_page':'product_scoped_document_links',productPage:primary.url,documentURL:p.url,documentSHA256:p.sha256,physicalRevision:discovery.identity.hardwareRevision??null};
   p.aliases=pageAliases(p.html||'',name,p.url);
  }
@@ -95,7 +102,7 @@ export function scopeTechnicalResource(resource,discovery){
  const aliases=[discovery.identity?.model,...(parent?.aliases||[]).map(x=>x.value)].filter(Boolean);
  const label=resource.text||'',context=resource.context||label;
  const aliasInLink=aliases.some(alias=>normalizeName(alias).length>=3&&coverage(alias,decodeURIComponent(resource.url)+' '+label)===1);
- const scoped=parent?.productScope?.status==='supported'||resource.parentProductScope?.status==='supported';
+ const scoped=(parent?.productScope?.status==='supported'||resource.parentProductScope?.status==='supported')&&(!resource.repository||resource.productFileScope?.status==='supported');
  const supported=scoped&&['step','glb','cad','schematic','pinout'].includes(kind)&&!accessoryLink(label)&&!resource.partsOnly&&(technicalLink(context)||aliasInLink||['step','glb'].includes(kind));
  return {...resource,kind,productScoped:!!supported,correspondence:{status:supported?'supported':'undetermined',basis:supported?'observed_technical_link_in_verified_product_document':'product_document_or_link_scope_missing',parent:resource.parent,parentSHA256:resource.parentSHA256,productScope:parent?.productScope||resource.parentProductScope,linkText:label,linkContext:resource.context,aliases:parent?.aliases||[],commercialIdentity:discovery.identity,physicalRevision:discovery.identity?.hardwareRevision??null}};
 }
@@ -103,12 +110,20 @@ export function links(text,base){
   // Script templates are not observed document links. Nested <img> elements
   // are scanned independently so an enclosing gallery anchor cannot swallow them.
   text=text.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,' ');
-  const items=[];
+  const items=[],imageParents=new Map();
   for(const m of text.matchAll(/<a\b[^>]*?href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)){
-    try{const url=new URL(decode(m[1]),base);if(url.protocol==='https:')items.push({url:url.href,text:plain(m[2]||''),context:plain(text.slice(Math.max(0,m.index-240),m.index+m[0].length+100)),type:'a',documentOffset:m.index});}catch{}
+    try{const url=new URL(decode(m[1]),base),nested=m[2].match(/<img\b[^>]*>/i)?.[0],caption=plain(m[2]||'')||plain(nested?.match(/alt=["']([^"']*)/i)?.[1]||'');if(url.protocol==='https:'){items.push({url:url.href,text:caption,context:plain(text.slice(Math.max(0,m.index-240),m.index+m[0].length+100)),type:nested&&assetKind(url.href)==='image'?'img':'a',documentOffset:m.index});
+     if(nested&&assetKind(url.href)==='image'){const src=nested.match(/\bsrc=["']([^"']+)/i)?.[1];if(src)imageParents.set(new URL(decode(src),base).href,url.href);}
+    }}catch{}
   }
-  for(const m of text.matchAll(/<img\b[^>]*?src=["']([^"']+)["'][^>]*>/gi)){
-    try{const url=new URL(decode(m[1]),base);if(url.protocol==='https:')items.push({url:url.href,text:plain(m[0].match(/alt=["']([^"']*)/i)?.[1]||''),type:'img',documentOffset:m.index});}catch{}
+  for(const m of text.matchAll(/<img\b[^>]*>/gi)){
+    const tag=m[0],caption=plain(tag.match(/\balt=["']([^"']*)/i)?.[1]||''),src=tag.match(/\bsrc=["']([^"']+)["']/i)?.[1];
+    // Select an actual publisher-supplied high-resolution alternative. Never
+    // synthesize CDN URLs or resize a thumbnail and call it a better source.
+    const variants=(tag.match(/\bsrcset=["']([^"']+)["']/i)?.[1]||'').split(',').map(value=>{const v=value.trim().match(/^(\S+)\s+(\d+(?:\.\d+)?)([wx])$/);if(!v)return null;try{const url=new URL(decode(v[1]),base);return url.protocol==='https:'?{url:url.href,size:Number(v[2]),unit:v[3]}:null;}catch{return null;}}).filter(Boolean);
+    const unit=variants.some(v=>v.unit==='w')?'w':'x',largest=variants.filter(v=>v.unit===unit).sort((a,b)=>b.size-a.size)[0];
+    if(largest)items.push({url:largest.url,text:caption,type:'img',sourceAttribute:'srcset',sourceResolution:{value:largest.size,unit:largest.unit},documentOffset:m.index});
+    try{if(!src)continue;const url=new URL(decode(src),base);if(url.protocol==='https:')items.push({url:url.href,text:caption,type:'img',thumbnailOf:imageParents.get(url.href)||(largest?.url!==url.href?largest?.url:null)||null,documentOffset:m.index});}catch{}
   }
   for(const m of text.matchAll(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g))items.push({url:m[2],text:m[1],type:'a',documentOffset:m.index});
   for(const m of text.matchAll(/https:\/\/[^\s)<>"\]]+/g))if(!items.some(x=>x.url===decode(m[0])))items.push({url:decode(m[0]),text:'',type:'a',documentOffset:m.index});
@@ -156,14 +171,42 @@ function manufacturerEvidence(html,url,product,hint,lead,observed=[]){
  return {status:'undetermined',reason:typeof brand==='string'&&expected?'manufacturer_conflicts_with_visual_evidence':'page_publisher_is_not_product_manufacturer',observedBrand:typeof brand==='string'?brand:null};
 }
 const repoURL=url=>{const u=new URL(url),p=u.pathname.split('/').filter(Boolean);return u.hostname==='github.com'&&p.length>=2?{owner:p[0],repo:p[1],path:p.slice(4).join('/'),ref:p[3]||null}:null;};
-export async function discoverByName(name,client,onProgress=()=>{},{propose=null,webSearch=searchPublicWeb,identityHint=null,inspectDocument=null}={}){
+export async function discoverByName(name,client,onProgress=()=>{},options={}){
+ if(typeof name!=='string'||name.trim().length<4||name.length>140||/[<>\r\n]/.test(name))throw Error('invalid_board_name');
+ const query=documentationQuery(name,options.identityHint),budget={candidates:0,linked:0,documents:0,relatedDocuments:0};
+ const proposalContext={query,originalName:name,identityHint:options.identityHint||null};
+ const first=await discoverPass(query,client,onProgress,{...options,navigationBudget:budget,propose:options.propose?()=>options.propose(proposalContext):null});
+ first.originalInput=name;first.query=query;first.identityHint=options.identityHint||null;
+ const sufficient=d=>!!d.identity&&hasPublisherEvidence(d)&&d.pages.some(p=>p.productScope?.status==='supported')&&d.resources.length>0;
+ const failures=[...first.errors,...first.search.filter(s=>s.status==='failed'||s.status==='blocked').map(s=>({url:s.url,error:s.reason})),...first.candidates.filter(c=>c.decision==='rejected').map(c=>({url:c.url,error:c.rejectionReason}))];
+ const stats=client.stats?.();
+ if(sufficient(first)||!options.propose||first.cloudProposal?.status==='unavailable'||budget.candidates>=discoveryPolicy.maxCandidatePages||stats?.requests>=discoveryPolicy.maxRequests||stats?.bytes>=discoveryPolicy.maxTotalBytes||failures.some(f=>/discovery_budget_exhausted|download_size_limit/.test(f.error||'')))return first;
+ const rejectedURLs=[...new Map(failures.filter(f=>f.url).map(f=>[f.url,{url:f.url,error:f.error,httpStatus:Number(String(f.error).match(/http[_\s]+(\d{3})/i)?.[1])||null}])).values()];
+ onProgress('hybrid_source_proposal');
+ const recover=()=>options.propose({...proposalContext,recovery:true,rejectedURLs,reason:first.reason||'documentary_evidence_insufficient'});
+ const proposal=await (client.withoutDeadline?client.withoutDeadline(recover):recover());
+ first.documentRecovery={attempts:1,proposal,rejectedURLs,initialReason:first.reason||null};
+ if(proposal?.status!=='proposed')return first;
+ const failed=new Set(first.errors.map(e=>documentURL(e.url)));
+ const leads=(proposal.pages||[]).filter(p=>{try{return new URL(p.url).protocol==='https:'&&!failed.has(documentURL(p.url));}catch{return false;}}).map(p=>({url:p.url,text:p.reason,via:'Gemini_recovery_lead_not_verified'}));
+ if(!leads.length){first.documentRecovery.reason='no_new_accessible_leads_proposed';return first;}
+ const next=await discoverPass(query,client,onProgress,{...options,propose:null,initialProposal:proposal,seedLeads:leads,navigationBudget:budget});
+ const result=sufficient(next)?next:first;
+ result.documentRecovery={...first.documentRecovery,status:sufficient(next)?'supported':'insufficient',initial:first===result?undefined:{...first,documentRecovery:undefined},alternative:next===result?undefined:next};
+ if(result===next){result.originalInput=name;result.query=query;result.identityHint=options.identityHint||null;result.errors=[...first.errors,...next.errors];result.search=[...first.search,...next.search];result.cloudProposal=first.cloudProposal;}
+ return result;
+}
+
+async function discoverPass(name,client,onProgress=()=>{},{propose=null,webSearch=searchPublicWeb,identityHint=null,inspectDocument=null,seedLeads=null,initialProposal=null,navigationBudget=null}={}){
   if(typeof name!=='string'||name.trim().length<4||name.length>140||/[<>\r\n]/.test(name))throw Error('invalid_board_name');
   const evidence={input:name,provider:discoveryPolicy.searchProvider,search:[],candidates:[],pages:[],repositories:[],resources:[],errors:[],authority:{status:'unverified'}};
+  const budget=navigationBudget||{candidates:0,linked:0,documents:0,relatedDocuments:0};
+  if(initialProposal)evidence.cloudProposal=initialProposal;
   const request=async url=>{try{return await client.get(url,8*1024*1024);}catch(e){evidence.errors.push({url,error:e.message});return null;}};
   onProgress('search');
-  const webSeeds=await webSearch(name,client,evidence,discoveryPolicy);
+  const webSeeds=seedLeads||await webSearch(name,client,evidence,discoveryPolicy);
   const searchURL='https://api.github.com/search/repositories?q='+encodeURIComponent('"'+name.replace(/"/g,'')+'" in:readme')+'&per_page='+discoveryPolicy.maxRepositories+'&sort=stars';
-  const search=await request(searchURL);
+  const search=seedLeads?null:await request(searchURL);
   const data=search?JSON.parse(search.bytes):{items:[]};if(search)evidence.search.push({url:searchURL,sha256:search.sha256,total:data.total_count});
   const seeds=webSeeds.map(s=>({...s,score:coverage(name,decodeURIComponent(s.url)+' '+s.text)}));
   for(const repo of data.items||[]){
@@ -171,11 +214,11 @@ export async function discoverByName(name,client,onProgress=()=>{},{propose=null
     const meta=JSON.parse(readme.bytes),text=Buffer.from(meta.content||'','base64').toString();
     for(const l of links(text,repo.html_url))if(new URL(l.url).hostname!=='github.com'&&!assetKind(l.url))seeds.push({...l,via:repo.html_url,readmeSHA256:readme.sha256,score:coverage(name,decodeURIComponent(l.url)+' '+l.text)});
   }
-  const unique=[...new Map(seeds.sort((a,b)=>b.score-a.score).map(x=>[x.url,x])).values()].filter(x=>x.score>=.5).slice(0,discoveryPolicy.maxCandidatePages);
+  const unique=[...new Map(seeds.sort((a,b)=>b.score-a.score).map(x=>[x.url,x])).values()].filter(x=>seedLeads||x.score>=.5).slice(0,discoveryPolicy.maxCandidatePages);
   onProgress('authority');
-  const pendingPages=[...unique],visited=new Set(),preliminaryLinks=[],retrievedPages=[];let linkedIdentityPages=0;
-  let proposalUsed=false;
-  for(let pageIndex=0;pageIndex<pendingPages.length||(!evidence.pages.some(p=>p.manufacturerEvidence?.status==='supported')&&propose&&!proposalUsed);pageIndex++){
+  const pendingPages=[...unique],visited=new Set(),preliminaryLinks=[],retrievedPages=[];
+  let proposalUsed=!!initialProposal;
+  for(let pageIndex=0;pageIndex<pendingPages.length||(!evidence.pages.some(p=>p.manufacturerEvidence?.status==='supported')&&propose&&!proposalUsed&&budget.candidates<discoveryPolicy.maxCandidatePages);pageIndex++){
     if(pageIndex>=pendingPages.length){
       proposalUsed=true;evidence.cloudProposal=await (client.withoutDeadline?client.withoutDeadline(propose):propose());
       if(evidence.cloudProposal.status==='proposed')for(const p of evidence.cloudProposal.pages||[])try{const u=new URL(p.url);if(u.protocol==='https:')pendingPages.push({url:u.href,text:p.reason,via:'Gemini_URL_proposal_not_verified'});}catch{}
@@ -183,6 +226,7 @@ export async function discoverByName(name,client,onProgress=()=>{},{propose=null
     }
     const seed=pendingPages[pageIndex];
     if(visited.has(seed.url))continue;visited.add(seed.url);
+    if(!seed.linkedIdentity){if(budget.candidates>=discoveryPolicy.maxCandidatePages)continue;budget.candidates++;}
     const page=await request(seed.url);if(!page)continue;const html=page.bytes.toString(),title=plain(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]||''),markup=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,''),headings=[...markup.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)].map(m=>plain(m[1])),h1=headings.find(h=>documentedIdentityMatch(name,h,plain(html)))||headings[0]||'';
     const product=documentProduct(html,name,page.url);
     const heading=compatibleProductHeading(name,h1)?h1:product?.identityHeading||title.split(/\s+[|–—]\s+/)[0];
@@ -195,12 +239,12 @@ export async function discoverByName(name,client,onProgress=()=>{},{propose=null
     // still need the strict product-heading check below.
     let navigationOffset=1;
     for(const l of ls.filter(l=>{const context=identityWords(decodeURIComponent(l.url)+' '+l.text);return l.type==='a'&&!accessoryLink(l.text)&&!assetKind(l.url)&&(new URL(l.url).origin===new URL(page.url).origin||/datasheet|technical specifications|design files/i.test(l.text))&&identityWords(name).filter(w=>/[0-9]/.test(w)).every(w=>context.includes(w))&&identityWords(name).filter(w=>context.includes(w)).length/identityWords(name).length>=.66;}).sort((a,b)=>Number(/datasheet|specifications|design files/i.test(b.url+' '+b.text))-Number(/datasheet|specifications|design files/i.test(a.url+' '+a.text))||coverage(name,decodeURIComponent(b.url)+' '+b.text)-coverage(name,decodeURIComponent(a.url)+' '+a.text))){
-      if(linkedIdentityPages>=(discoveryPolicy.maxLinkedIdentityPages||0))break;
-      if(!pendingPages.some(p=>p.url===l.url)){pendingPages.splice(pageIndex+navigationOffset++,0,{...l,via:page.url,parentSHA256:page.sha256});linkedIdentityPages++;}
+      if(budget.linked>=(discoveryPolicy.maxLinkedIdentityPages||0))break;
+      if(!pendingPages.some(p=>p.url===l.url)){pendingPages.splice(pageIndex+navigationOffset++,0,{...l,via:page.url,parentSHA256:page.sha256,linkedIdentity:true});budget.linked++;}
     }
     if(identityHint?.manufacturer)for(const link of ls){
       const host=new URL(link.url).hostname.split('.'),brand=normalizeName(identityHint.manufacturer).replaceAll(' ','');
-      if(link.type==='a'&&!assetKind(link.url)&&host.some(part=>normalizeName(part).replaceAll(' ','')===brand)&&coverage(identityHint.model||identityHint.family,link.url+' '+link.text)>=discoveryPolicy.minimumNameCoverage&&linkedIdentityPages<(discoveryPolicy.maxLinkedIdentityPages||0)&&!pendingPages.some(p=>p.url===link.url)){pendingPages.push({...link,via:page.url,parentSHA256:page.sha256});linkedIdentityPages++;}
+      if(link.type==='a'&&!assetKind(link.url)&&host.some(part=>normalizeName(part).replaceAll(' ','')===brand)&&coverage(identityHint.model||identityHint.family,link.url+' '+link.text)>=discoveryPolicy.minimumNameCoverage&&budget.linked<(discoveryPolicy.maxLinkedIdentityPages||0)&&!pendingPages.some(p=>p.url===link.url)){pendingPages.push({...link,via:page.url,parentSHA256:page.sha256,linkedIdentity:true});budget.linked++;}
     }
     const identityMatch=documentedIdentityMatch(name,heading,plain(html)+' '+new URL(page.url).hostname.replaceAll('.',' '));
     candidate.identityMatch=identityMatch;
@@ -221,12 +265,11 @@ export async function discoverByName(name,client,onProgress=()=>{},{propose=null
   // A confirmed product wrapper can link a PDF containing the design links.
   // Inspect that existing document reader before deciding publisher authority;
   // this is provenance research, not permission to use its CAD resources.
-  let inspectedDocuments=0;
   if(inspectDocument)for(const candidate of evidence.pages){
    candidate.technicalDocuments=[];
    for(const link of candidate.links.filter(l=>['documentation','schematic','pinout'].includes(assetKind(l.url,l.text)))){
-    if(inspectedDocuments>=discoveryPolicy.maxDocumentPages)break;
-    inspectedDocuments++;
+    if(budget.documents>=discoveryPolicy.maxDocumentPages)break;
+    budget.documents++;
     try{
      const response=await request(link.url);if(!response||response.bytes.subarray(0,5).toString()!=='%PDF-')continue;
      const document=await inspectDocument(response);
@@ -275,12 +318,12 @@ export async function discoverByName(name,client,onProgress=()=>{},{propose=null
   const product=documentProduct(page.html,name,page.url);
   const titleParts=page.title.split(/\s+[|–—]\s+/);evidence.identity={model:matchedModel(name,page.heading)||matchedModel(name,page.h1)||matchedModel(name,page.title)||page.heading,manufacturer:page.manufacturerEvidence.manufacturer,hardwareRevision:null,basis:'name_matches_document_heading',probability:null};
   const origin=new URL(page.url).origin;const candidateRepoLinks=page.links.filter(l=>repoURL(l.url));
-  const scope=new URL(page.url).pathname.split('/').filter(Boolean).find(part=>coverage(evidence.identity.model,part)===1);
+  const productPath=productDocumentPath(page,name),scope=productPath?.split('/').filter(Boolean).at(-1);
   evidence.documentScope=scope;
   // One bounded related-document crawl; all resource downloads retain their parent link.
   const homeHost=page.links.map(l=>new URL(l.url)).find(u=>u.pathname==='/'&&!u.search&&new URL(page.url).hostname.endsWith('.'+u.hostname.replace(/^www\./,'')))?.hostname.replace(/^www\./,'')||new URL(page.url).hostname;
-  const more=[...new Map(page.links.filter(l=>{const u=new URL(l.url);return (u.origin===origin||u.hostname===homeHost||u.hostname.endsWith('.'+homeHost))&&!assetKind(l.url)&&!accessoryLink(l.text)&&/doc|spec|design|download|started/i.test(l.url+' '+l.text);}).sort((a,b)=>Number(/datasheet|design|schematic/i.test(b.url+' '+b.text))-Number(/datasheet|design|schematic/i.test(a.url+' '+a.text))).map(l=>[documentURL(l.url),l])).values()].slice(0,discoveryPolicy.maxDocumentPages);
-  for(const link of more){if(evidence.pages.some(p=>documentURL(p.url)===documentURL(link.url)))continue;const p=await request(link.url);if(!p||evidence.pages.some(v=>v.url===p.url))continue;const html=p.bytes.toString(),title=plain(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]||''),h1=plain(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1]||'');evidence.pages.push({url:p.url,requestedUrl:link.url,observedURLs:observedURLs(client,link.url,p.url),canonicalURL:canonicalURL(html,p.url),relatedFrom:page.url,title,h1,heading:h1||title.split(/\s+[|–—]\s+/)[0],sha256:p.sha256,file:p.file,html,links:links(html,p.url)});}
+  const more=[...new Map(page.links.filter(l=>{const u=new URL(l.url);return (u.origin===origin||u.hostname===homeHost||u.hostname.endsWith('.'+homeHost))&&!assetKind(l.url)&&!accessoryLink(l.text)&&/doc|spec|design|download|started/i.test(l.url+' '+l.text);}).sort((a,b)=>Number(!!productPath&&b.url.startsWith(productPath))-Number(!!productPath&&a.url.startsWith(productPath))||Number(/datasheet|design|schematic/i.test(b.url+' '+b.text))-Number(/datasheet|design|schematic/i.test(a.url+' '+a.text))).map(l=>[documentURL(l.url),l])).values()].slice(0,Math.max(0,discoveryPolicy.maxDocumentPages-budget.relatedDocuments));
+  for(const link of more){if(evidence.pages.some(p=>documentURL(p.url)===documentURL(link.url)))continue;budget.relatedDocuments++;const p=await request(link.url);if(!p||evidence.pages.some(v=>v.url===p.url))continue;const html=p.bytes.toString(),title=plain(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]||''),h1=plain(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1]||'');evidence.pages.push({url:p.url,requestedUrl:link.url,observedURLs:observedURLs(client,link.url,p.url),canonicalURL:canonicalURL(html,p.url),relatedFrom:page.url,title,h1,heading:h1||title.split(/\s+[|–—]\s+/)[0],sha256:p.sha256,file:p.file,html,links:links(html,p.url)});}
   const allLinks=evidence.pages.flatMap(p=>p.links.map(l=>({...l,parent:p.url,parentSHA256:p.sha256})));
   candidateRepoLinks.push(...allLinks.filter(l=>repoURL(l.url)&&/schematic|layout|mechanic|design|hardware|electrical|cad/i.test(l.text+' '+l.url)));
   evidence.selectedPage=page.url;
@@ -316,8 +359,8 @@ export async function discoverByName(name,client,onProgress=()=>{},{propose=null
 
   const productImages=new Set([product?.image].flat().filter(Boolean).map(i=>typeof i==='string'?i:i.url).filter(Boolean));
   for(const image of productImages)try{const u=new URL(image,page.url);allLinks.push({url:u.href,text:page.heading,parent:page.url,parentSHA256:page.sha256,type:'img'});}catch{}
-  const relevant=allLinks.filter(l=>l.kind==='license'||assetKind(l.url)).filter(l=>assetKind(l.url,l.text)!=='image'||productImages.has(l.url)||coverage(name,l.text)>=discoveryPolicy.minimumNameCoverage||(l.parent===page.url&&/dimension(?:al|s)?|mechanical drawing/i.test(l.text))||(l.type==='img'&&l.parent===page.url&&!/logo|icon|avatar|badge/i.test(l.url+' '+l.text)));
   qualifyPages(evidence);
+  const relevant=allLinks.filter(l=>l.kind==='license'||assetKind(l.url)).filter(l=>assetKind(l.url,l.text)!=='image'||productImages.has(l.url)||coverage(name,l.text)>=discoveryPolicy.minimumNameCoverage||(l.parent===page.url&&/dimension(?:al|s)?|mechanical drawing/i.test(l.text))||(l.type==='img'&&evidence.pages.some(p=>p.url===l.parent&&p.productScope?.status==='supported')&&!/logo|icon|avatar|badge/i.test(l.url+' '+l.text)));
   const resources=new Map();
   for(const link of relevant){const resource=scopeTechnicalResource({...link,license:{id:link.repositoryLicense==='NOASSERTION'?null:link.repositoryLicense||null,status:link.repositoryLicense&&link.repositoryLicense!=='NOASSERTION'?'repository_declaration':'undetermined',redistributionAuthorized:false}},evidence);resources.set(resource.url,resources.has(resource.url)?mergeResourceEvidence(resources.get(resource.url),resource):resource);}
   evidence.resources=[...resources.values()];
@@ -327,6 +370,18 @@ export async function discoverByName(name,client,onProgress=()=>{},{propose=null
   evidence.selectedPage=page.url;
   evidence.pages=evidence.pages.map(({html,links,...p})=>p);
   return evidence;
+}
+
+export function repositoryFileScope(evidence,source,repository,folder,file){
+ const identity=evidence.input||evidence.identity?.model||'',context=plain(source?.html||'')+' '+(source?.heading||'')+' '+(evidence.identity?.manufacturer||'');
+ const aliases=(source?.aliases||pageAliases(source?.html||'',identity,source?.url||evidence.selectedPage||'https://publisher.example/')).map(a=>normalizeName(a.value));
+ const parts=value=>String(value||'').split('/').filter(Boolean).map(s=>s.replace(/\.[^.]+$/,'').replace(/([a-z0-9])([A-Z])/g,'$1 $2'));
+ const matches=value=>parts(value).some(p=>documentedIdentityMatch(identity,p,context)||normalizeName(p)===normalizeName(evidence.identity?.model||identity)||aliases.some(a=>a.length>=4&&a===normalizeName(p)));
+ // A link to a publisher-wide repository is not a product-specific folder.
+ // Only the observed linked folder/repository name or this file's own path
+ // can establish scope; another product's path must not inherit it.
+ const scopedFolder=matches(folder)||matches(repository.split('/').at(-1)),scopedFile=matches(file);
+ return {status:scopedFolder||scopedFile?'supported':'undetermined',basis:scopedFolder?'observed_product_repository_or_folder':scopedFile?'documented_product_in_repository_path':'repository_membership_only',path:file,folder:folder||null};
 }
 
 export async function repositoryResources(evidence,client,incoming){
@@ -356,9 +411,9 @@ export async function repositoryResources(evidence,client,incoming){
       }
      }
     }
-    const folder=r.path;
+    const folder=r.path,productDocument=evidence.pages?.find(p=>p.url===(link.parent||evidence.selectedPage));
     const files=repository.files.filter(x=>assetKind('https://placeholder.example/'+x.path)&&(folder?(x.path===folder||x.path.startsWith(folder+'/')):coverage(evidence.identity.model,x.path)>=.5));
-    for(const file of files)allLinks.push({url:`https://raw.githubusercontent.com/${key}/${commit}/${file.path}`,text:file.path,parent:link.url,parentContext:link.context||link.text,publisherDocumentURL:link.parent||evidence.selectedPage,parentProductScope:link.parentProductScope,parentSHA256:treeResponse.sha256,repository:key,commit,repositoryLicense:meta.license?.spdx_id||null,gitBlob:file.sha});
+    for(const file of files){const productFileScope=repositoryFileScope(evidence,productDocument,key,folder,file.path);if(productFileScope.status!=='supported')continue;allLinks.push({url:`https://raw.githubusercontent.com/${key}/${commit}/${file.path}`,text:file.path,parent:link.url,parentContext:link.context||link.text,publisherDocumentURL:link.parent||evidence.selectedPage,parentProductScope:link.parentProductScope,productFileScope,parentSHA256:treeResponse.sha256,repository:key,commit,repositoryLicense:meta.license?.spdx_id||null,gitBlob:file.sha});}
     // Save license links as evidence; repository-level declarations are not applied to unrelated assets.
     for(const file of repository.files.filter(x=>/^(license|copying|notice)(\.|$)/i.test(x.path)))allLinks.push({url:`https://raw.githubusercontent.com/${key}/${commit}/${file.path}`,text:file.path,parent:link.url,kind:'license',repository:key});
   }

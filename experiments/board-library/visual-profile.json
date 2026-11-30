@@ -1,5 +1,5 @@
 {
-  "version":"satin-studio/5",
+  "version":"satin-studio/6",
   "note":"Presentation only. Semantic finishes already assigned by the catalogue; no new component or material identification.",
   "exposure":0.78,
   "environmentIntensity":0.65,
@@ -23,6 +23,7 @@
     ]
   },
   "finishes":{
+    "source_metal":{"roughness":0.30,"environmentIntensity":1.12},
     "connector_polished":{"metalness":1,"roughness":0.22,"linearColor":[0.82,0.83,0.84],"environmentIntensity":1.18},
     "connector_brushed":{"metalness":1,"roughness":0.36,"linearColor":[0.68,0.69,0.70],"environmentIntensity":1.0},
     "silver_header":{"metalness":1,"roughness":0.23,"linearColor":[0.80,0.82,0.84],"environmentIntensity":1.15},

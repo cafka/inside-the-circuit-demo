@@ -1,7 +1,13 @@
 // App-owned navigation only. Compatibility is declared by the pinned book catalogue.
+const normalizedIdentity = value => typeof value === 'string' ? value.trim().replace(/\s+/g, ' ').toLowerCase() : '';
 export function compatibleBook(identity, books) {
-  return books.find(book => book.manufacturer === identity?.manufacturer &&
-    book.model === identity?.model && book.compatibility?.startsWith('exact_'));
+  const manufacturer = normalizedIdentity(identity?.manufacturer), model = normalizedIdentity(identity?.model);
+  if (!manufacturer || !model) return undefined;
+  const matches = books.filter(book =>
+    [book.manufacturer, ...(Array.isArray(book.manufacturerAliases) ? book.manufacturerAliases : [])]
+      .some(name => normalizedIdentity(name) === manufacturer) &&
+    normalizedIdentity(book.model) === model && book.compatibility?.startsWith('exact_'));
+  return matches.length === 1 ? matches[0] : undefined;
 }
 
 export function libraryDestination(base, origin, book) {

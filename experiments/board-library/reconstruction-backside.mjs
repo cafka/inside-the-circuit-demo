@@ -1,3 +1,4 @@
+import {recoverBacksideOriginals} from './backside-originals.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {DIR,saveJSON} from './catalog.mjs';
@@ -32,6 +33,8 @@ export async function prepareReconstructionBackside(work,sources,{propose=propos
  const audit={policy:backsidePolicy.version,status:'pending',automaticFaceIdentification:false,attempts:[]};let accepted=null;
  const attempt=async choice=>{const result=await verify(work,choice);audit.attempts.push({sourceId:choice.sourceId,mode:choice.mode,clockwiseRotationDeg:choice.clockwiseRotationDeg??0,...result});return result;};
  try{
+  audit.originals=await recoverBacksideOriginals(work,sources);
+  if(audit.originals.added.length){const manifestFile=path.join(work,'input-manifest.json'),manifest=JSON.parse(fs.readFileSync(manifestFile));manifest.sources=sources;saveJSON(manifestFile,manifest);}
   if(fs.existsSync(file)){
    const review=JSON.parse(fs.readFileSync(file));validateBacksideReview(review,sources);
    const result=await attempt(review);audit.selectionOrigin='manual_selection';

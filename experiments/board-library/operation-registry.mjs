@@ -20,6 +20,7 @@ export function createOperationRegistry(){
 export function completionKind(job){
  if(['running','cancelling','cancelled','blocked'].includes(job.status))return job.status;
  if(['failed','interrupted'].includes(job.status)&&!job.recovered)return 'failed';
+ if(job.improvements?.status==='no_verified_improvements')return 'no_improvements';
  const outcome=job.completion?.onboarding||job.onboardingOutcome;
  if (job.regeneration?.previousModelRetained) return 'partial';
  if (['failed','blocked'].includes(outcome) && job.modelAvailable !== true) return outcome;

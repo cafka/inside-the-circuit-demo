@@ -8,6 +8,7 @@ function urls(a,base){return [...new Set([a.src,a['data-src'],...String(a.srcset
 export function linkedImageCaptions(html,pageURL){
  const out=[],add=(url,caption,method)=>{if(url&&caption&&caption.length<=500)out.push({url,caption,method});};
  for(const match of html.matchAll(/<img\b[^>]*>/gi)){const a=attrs(match[0]);for(const url of urls(a,pageURL))add(url,a.alt||a.title,'image_attribute');}
+ for(const match of html.matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)){const imgs=[...match[2].matchAll(/<img\b[^>]*>/gi)];if(imgs.length===1){const a=attrs(imgs[0][0]);add(absolute(match[1],pageURL),a.alt||a.title,'linked_original_caption');}}
  for(const match of html.matchAll(/<picture\b[^>]*>([\s\S]*?)<\/picture>/gi)){
   const tags=[...match[1].matchAll(/<img\b[^>]*>/gi)];if(tags.length!==1)continue;
   const a=attrs(tags[0][0]),caption=a.alt||a.title;

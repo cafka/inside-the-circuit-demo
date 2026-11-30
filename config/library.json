@@ -30,6 +30,7 @@
     {
       "id": "coral",
       "manufacturer": "Coral",
+      "manufacturerAliases": ["Google"],
       "model": "Dev Board Micro",
       "chapters": 3,
       "compatibility": "exact_board_coral_dev_board_micro",

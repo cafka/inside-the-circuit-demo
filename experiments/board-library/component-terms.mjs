@@ -6,7 +6,8 @@ export const normalizeTerm=s=>String(s||'').normalize('NFKD').replace(/[\u0300-\
  .replace(/[^a-z0-9]+/g,' ').trim().replace(/([a-z]) +(?=\d)/g,'$1');
 const withoutSuffix=s=>s.replace(/\s+(?:chip|ic|ports?|connector|jack)$/,'').trim();
 export function documentTerms(component,extra=[]){
- const labels=[component.label,component.id,component.partNumber,component.reference,component.designator,
+ const labels=[component.label,component.id,component.partNumber,component.reference,component.designator,component.value,
+  component.electrical?.partNumber,component.electrical?.designator,
   ...Object.values(component.translations||{}).map(t=>t.label),...extra];
  // Technical references are already backed by the component's documentary source.
  // Use their heading only; explanatory prose is not another component identity.

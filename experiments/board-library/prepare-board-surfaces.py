@@ -38,7 +38,20 @@ def prepare(archive,model,out,images):
  result=dict(schema='automatic-board-surfaces/1',ecadSHA256=data['sha256'],registration=registration,files=[],limitations=[])
  (out/'ecad-geometry.json').write_text(json.dumps(data,ensure_ascii=False),encoding='utf-8')
  if registration['status']!='verified':result['status']='blocked';return result
- board=next(n for n in nodes if n['index']==registration['boardNode']);normal=registration['normal'];transform=np.array(registration['transform']);top=registration['topSign'];thickness=registration['thickness'];outline=np.array(data['outline']);lo=outline.min(0);hi=outline.max(0);size=hi-lo;scale=reg.policy['textureLongSide']/max(size);dims=tuple(np.ceil(size*scale).astype(int));xy=lambda p:((p[0]-lo[0])*scale,(hi[1]-p[1])*scale)
+ board=next(n for n in nodes if n['index']==registration['boardNode']);normal=registration['normal'];transform=np.array(registration['transform']);top=registration['topSign'];thickness=registration['thickness']
+ outline=np.asarray(data.get('outline',[]),dtype=float)
+ if outline.ndim!=2 or outline.shape[1]!=2 or len(outline)<3 or not np.isfinite(outline).all():
+  # Registration is already independently verified. The original substrate's
+  # triangles define raster bounds, not a replacement electrical outline.
+  inverse=np.linalg.pinv(transform[:,:2]);outline=(board['points']-transform[:,2])@inverse.T
+  result['surfaceExtentSource']='original_CAD_substrate_in_verified_frame'
+  result['limitations'].append('Missing ECAD outline: no replacement boundary or drill supplement inferred; layers clipped to original CAD triangles.')
+ else:result['surfaceExtentSource']='source_ECAD_outline'
+ if len(outline)<3 or not np.isfinite(outline).all():
+  result.update(status='blocked',reason='surface_extent_unavailable');return result
+ lo=outline.min(0);hi=outline.max(0);size=hi-lo
+ if np.any(size<=0):result.update(status='blocked',reason='degenerate_surface_extent');return result
+ scale=reg.policy['textureLongSide']/max(size);dims=tuple(np.ceil(size*scale).astype(int));xy=lambda p:((p[0]-lo[0])*scale,(hi[1]-p[1])*scale)
  result['appearance']=observed_colour(images,max(size)/min(size));result['boardNode']=board['index'];result['baseGLBSHA256']=sha(Path(model).read_bytes())
  # Generate physical detail only from verified dimensional source records.
  # Failure leaves the authentic CAD available and is retained in the audit.
@@ -64,7 +77,7 @@ def prepare(archive,model,out,images):
  for side,layer,z in [('top',33,0),('bottom',34,-thickness)]:
   ink=Image.new('RGBA',dims);draw=ImageDraw.Draw(ink)
   for item in data['regions']:
-   if item['layer']!=layer:continue
+   if item['layer']!=layer or not item.get('contours') or len(item['contours'][0])<3:continue
    overlay=Image.new('RGBA',dims);d=ImageDraw.Draw(overlay);d.polygon([xy(p) for p in item['contours'][0]],fill='white')
    for hole in item['contours'][1:]:d.polygon([xy(p) for p in hole],fill=(0,0,0,0))
    ink.alpha_composite(overlay);ink_count+=1
@@ -119,7 +132,7 @@ def prepare(archive,model,out,images):
    corners=np.c_[[[lo[0],lo[1]],[hi[0],lo[1]],[hi[0],hi[1]],[lo[0],hi[1]]],np.ones(4)]@transform.T;corners[:,normal]+=top*(z+(reg.policy['renderOffset'] if side=='top' else -reg.policy['renderOffset']))
    norm=[0,0,0];norm[normal]=top*(1 if side=='top' else -1)
    result['files'].append(dict(file=file.name,sha256=sha(file.read_bytes()),bytes=file.stat().st_size,corners=(corners/1000).tolist(),normal=norm,side=side,kind=kind,material=dict(metalness=1 if kind=='contacts' else 0,roughness=.32 if kind=='contacts' else .78)))
- result.update(status='partial',details=dict(inkPrimitives=ink_count,sourceTextLabels=len(texts),contactSurfaces=contact_count,drillPads=sum(p['hole']>0 for p in data['pads']),fontsRecovered=[dict(family=k,sha256=sha(v)) for k,v in fonts.items()],substitutedLabels=sum(t['fontSubstitution'] for t in texts),texts=texts),limitations=['Embedded TrueType fonts recovered locally; stroke-font records use an explicit system-font substitution. No fonts are served or published.','Surface layers retain the original CAD mask; a separate substrate supplement is used only when source drills, outline and rigid alignment are supported. Component geometry is unchanged.','Contact colours and roughness are presentation approximations, not alloy measurements.','Official reference colour is an automatic region proposal, not a calibrated material measurement.'],totalMs=(time.perf_counter()-start)*1000)
+ result.update(status='partial',details=dict(inkPrimitives=ink_count,sourceTextLabels=len(texts),contactSurfaces=contact_count,drillPads=sum(p['hole']>0 for p in data['pads']),fontsRecovered=[dict(family=k,sha256=sha(v)) for k,v in fonts.items()],substitutedLabels=sum(t['fontSubstitution'] for t in texts),texts=texts),limitations=result['limitations']+['Embedded TrueType fonts recovered locally; stroke-font records use an explicit system-font substitution. No fonts are served or published.','Surface layers retain the original CAD mask; a separate substrate supplement is used only when source drills, outline and rigid alignment are supported. Component geometry is unchanged.','Contact colours and roughness are presentation approximations, not alloy measurements.','Official reference colour is an automatic region proposal, not a calibrated material measurement.'],totalMs=(time.perf_counter()-start)*1000)
  return result
 if __name__=='__main__':
  archive,model,out,images=sys.argv[1:5];out=Path(out);result=prepare(archive,model,out,json.loads(Path(images).read_text(encoding='utf-8')));(out/'surfaces.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8');print(json.dumps({k:v for k,v in result.items() if k not in ['registration','details','files','appearance']}))

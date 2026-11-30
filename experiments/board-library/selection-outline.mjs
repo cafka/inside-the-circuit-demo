@@ -17,7 +17,7 @@ export function createSelectionOutline(meshes,width,height,scene,camera){
   // A dark outer keyline separates the orange from bright metal/background.
   // The boundary does not reveal hidden parts or change neighbouring materials.
   float core = smoothstep(0.18, 0.7, strength);
-  vec3 colour = mix(vec3(0.045, 0.018, 0.004), vec3(1.0, 0.43, 0.055), core);
+  vec3 colour = mix(vec3(0.045, 0.035, 0.004), vec3(1.0, 0.38, 0.035), core);
   gl_FragColor = vec4(colour, clamp(strength * 1.5, 0.0, 1.0));`);
  pass.setSize(width,height);
  return {kind:'visible-surface-silhouette',nodeIds:[...new Set(meshes.map(m=>m.userData.catalogNodeId))],

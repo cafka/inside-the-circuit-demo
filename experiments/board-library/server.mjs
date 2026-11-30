@@ -12,7 +12,7 @@ import {serverOrigins} from './server-origin.mjs';
 import {DIR,ROOT,STORE,SEED_STORE,profiles,safeId,boardDir,readBoardDir,saveJSON,readBoard,listBoards,identifyName,saveReview} from './catalog.mjs';
 import {createEducationalEvidenceAdapter} from './educational-evidence-adapter.mjs';
 import {withBrowserInference} from './inference-context.mjs';
-import {updateSavedBoard,restorePreviousBoard} from './saved-update.mjs';
+import {updateSavedBoard,restorePreviousBoard,updateStages} from './saved-update.mjs';
 import {evidenceQueue} from './evidence-queue.mjs';
 import {canResearchPhoto,identityResearchName} from './identity-research.mjs';
 import {storeCapture,readCapture} from './capture-store.mjs';
@@ -121,7 +121,7 @@ function launch(profile,options={}){
     saveJSON(jobFile,job);await persistence.checkpoint(persistence.relative(jobFile),'job_started');
     const educationalAdapter=adapterFactory(workDirectory);
     const execute=()=>withOperation(controller.signal,()=>withBrowserInference({requestWork,enabled:true,consent:options.educationConsent===true,model:publicRuntime.reconstruction.model,onEvent:emit,getUsage:()=>job.inferenceUsage},()=>
-     options.update?updateSavedBoard(profile.id,{adapterFactory,onEvent:emit}):options.discoverName?onboardName(options.discoverName,{educationalAdapter,capture:options.capture,onEvent:emit,workDirectory,runId:job.id,onModelReady:publishModel}):prepareBoard(profile,{...options,educationalAdapter,onEvent:emit,workDirectory,onModelReady:publishModel})));
+     options.update?updateSavedBoard(profile.id,{adapterFactory,onEvent:emit,stages:options.stages}):options.discoverName?onboardName(options.discoverName,{educationalAdapter,capture:options.capture,onEvent:emit,workDirectory,runId:job.id,onModelReady:publishModel}):prepareBoard(profile,{...options,educationalAdapter,onEvent:emit,workDirectory,onModelReady:publishModel})));
     const result=await (workspace?workspace.run(execute):execute());
     if(controller.signal.aborted)throw cancelledError();
     if(!options.update&&result.cacheHit)throw Error('fresh_operation_returned_prior_result');
@@ -129,7 +129,7 @@ function launch(profile,options={}){
     result.cloud={...result.cloud,requests:result.inferenceUsage.cloudCalls,costUSD:result.inferenceUsage.estimatedCostUSD,inferenceMs:result.inferenceUsage.calls.filter(c=>c.source==='in_cloud').reduce((n,c)=>n+(c.inferenceMs||0),0),scope:'current_operation'};
     if(options.regenerate){result.id=profile.id;result.update={version:job.id,previousVersion:previousPointer,status:result.modelAvailable!==false?'available':'failed',regenerated:true};job.regeneration={requested:true,generatedModelAvailable:result.modelAvailable!==false,previousModelRetained:result.modelAvailable===false&&previousVersion.modelAvailable!==false};}
     if(!options.update&&!job.deletionRequested){result.run={id:job.id,operationId:job.operationId,...job.execution,consent:job.consent};saveJSON(path.join(workDirectory,'record.json'),result);await workspace?.checkpoint();if(!options.regenerate||result.modelAvailable!==false)saveJSON(path.join(boardDir(profile.id),'active-version.json'),{version:job.id});}
-    if(job.modelReady)job.modelReady.educationPending=false;Object.assign(job,{boardId:result.id,preparationStatus:result.preparationStatus||'ready',onboardingOutcome:result.completion?.onboarding,modelAvailable:result.modelAvailable!==false,onboardingStages:result.onboarding?.stages,cacheHit:!!result.cacheHit,totalMs:options.update?result.update?.totalMs:result.cacheHit?result.openPreparationMs:result.totalMs});
+    if(job.modelReady)job.modelReady.educationPending=false;Object.assign(job,{boardId:result.id,improvements:result.update?.improvements,preparationStatus:result.preparationStatus||'ready',onboardingOutcome:result.completion?.onboarding,modelAvailable:result.modelAvailable!==false,onboardingStages:result.onboarding?.stages,cacheHit:!!result.cacheHit,totalMs:options.update?result.update?.totalMs:result.cacheHit?result.openPreparationMs:result.totalMs});
     if(!job.modelAvailable&&['failed','blocked'].includes(job.onboardingOutcome)){
      outcome=job.onboardingOutcome;
      const root=result.onboarding?.stages?.find(s=>s.error||s.status==='failed')||result.onboarding?.stages?.find(s=>s.status==='blocked');
@@ -208,7 +208,7 @@ const server=http.createServer((req,res)=>requestLogging(req,res,async()=>{
         if(b.captureId){if(!/^[a-f0-9-]{36}$/.test(b.captureId))throw Error('invalid_capture_id');await persistence.ensure('_captures/'+b.captureId);if(readCapture(STORE,b.captureId).observation.operation?.id!==serverContext().operationId)throw Error('capture_operation_mismatch');}const saved=storeCapture(STORE,b);await persistence.checkpoint('_captures/'+saved.id,'capture_saved');return json(res,200,saved);
       }
       if(parts[0]==='api'&&parts[1]==='boards'&&parts[3]==='update'){
-        if(!privateTesting)throw Error('private_catalogue_required');return json(res,202,launch({id:parts[2]},{update:true,educationConsent:operationConsent(b)}));
+        if(!privateTesting)throw Error('private_catalogue_required');return json(res,202,launch({id:parts[2]},{update:true,stages:updateStages(b.stages),educationConsent:operationConsent(b)}));
       }
       if(parts[0]==='api'&&parts[1]==='boards'&&parts[3]==='regenerate'){
         await authorizeModelDeletion(req);if(!safeId(parts[2]))throw Error('invalid_board_id');await persistence.ensure(parts[2]);const existing=[...jobs.values()].find(j=>j.operationId===serverContext().operationId&&j.boardId===parts[2]&&j.request.regenerate);if(existing)return json(res,200,existing);const current=readBoard(parts[2]);let capture=null;

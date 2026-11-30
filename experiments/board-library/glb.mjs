@@ -17,7 +17,7 @@ export function inspectGLB(bytes) {
       if(!count||count%3)throw Error('invalid_triangle_count');triangles+=count/3;
     }
     nodes.push({id:`${sourceHash.slice(0,16)}:node:${i}`,index:i,name:n.name||null,path:names,chain,
-      mesh:n.mesh??null,primitives:primitives.length,extras:n.extras||{}});
+      mesh:n.mesh??null,primitives:primitives.length,sourceMaterials:primitives.map(p=>{const m=gltf.materials?.[p.material]||{};return {name:m.name||null,finish:m.extras?.finish||null,metalness:m.pbrMetallicRoughness?.metallicFactor??null};}),extras:n.extras||{}});
     for(const c of n.children||[])visit(c,names,chain);
   }
   for(const i of gltf.scenes[gltf.scene??0].nodes)visit(i);

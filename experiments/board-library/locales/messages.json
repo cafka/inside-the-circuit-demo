@@ -800,8 +800,8 @@
     "en": "Boundary analysis found coincident linear limits within the CAD tolerance. ShapeFix_Face recovered no surface on an isolated copy. Exported geometry, hashes and the original STEP’s invalid condition are retained; no faces were invented. Exclusion is justified only for faces with this diagnosis."
   },
   "selection.legend": {
-    "es": "Turquesa: componentes reconocidos seleccionables. Naranja: superficie visible de la pieza seleccionada. Las zonas tapadas no se resaltan.",
-    "en": "Turquoise: recognized selectable components. Orange: visible surface of the selected part. Occluded areas are not highlighted."
+    "es": "Turquesa: componentes reconocidos seleccionables. Amarillo: superficie visible de la pieza seleccionada. Las zonas tapadas no se resaltan.",
+    "en": "Turquoise: recognized selectable components. Yellow: visible surface of the selected part. Occluded areas are not highlighted."
   },
   "selection.minimizeCard": {
     "es": "Minimizar ficha para ver la placa",
@@ -924,8 +924,8 @@
     "en": "Highlight recognized components"
   },
   "discovery.legend": {
-    "es": "Turquesa: componentes reconocidos. Naranja: selección.",
-    "en": "Turquoise: recognized components. Orange: selected."
+    "es": "Turquesa: componentes reconocidos. Amarillo: selección.",
+    "en": "Turquoise: recognized components. Yellow: selected."
   },
   "discovery.hidden": {
     "es": "Marcas ocultas. Podés seguir tocando las piezas.",
@@ -1032,8 +1032,8 @@
     "en": "Local segmentation, seed stability and boundary support in the capture. No CAD coordinates or height inference."
   },
   "delivery.stage": {
-    "es": "{stage}: {status}",
-    "en": "{stage}: {status}"
+    "es": "Etapa a ejecutar (conserva la geometría guardada)",
+    "en": "Stage to run (preserves saved geometry)"
   },
   "delivery.openDocumentation": {
     "es": "Ver documentación y pendientes",
@@ -1886,5 +1886,49 @@
   "onboard.stage.technical-education": {
     "es": "Preparando explicaciones educativas",
     "en": "Preparing educational explanations"
+  },
+  "onboard.stage.documents": {
+    "es": "Indexando documentación verificada",
+    "en": "Indexing verified documentation"
+  },
+  "onboard.stage.physical_regions": {
+    "es": "Localizando regiones físicas",
+    "en": "Locating physical regions"
+  },
+  "onboard.stage.region_identity": {
+    "es": "Contrastando identidades y funciones",
+    "en": "Corroborating identities and functions"
+  },
+  "componentFacts.title": {
+    "es": "¿Sabías que…?",
+    "en": "Did you know…?"
+  },
+  "componentFacts.scope": {
+    "es": "Contenido educativo general; no acredita funciones específicas de esta placa.",
+    "en": "General educational content; it does not establish board-specific functions."
+  },
+  "delivery.stage.all": {
+    "es": "Acabado, asociaciones y educación",
+    "en": "Appearance, associations and education"
+  },
+  "delivery.stage.components": {
+    "es": "Asociaciones documentadas ECAD/CAD",
+    "en": "Documented ECAD/CAD associations"
+  },
+  "delivery.stage.education": {
+    "es": "Fichas educativas de identidades existentes",
+    "en": "Educational cards for existing identities"
+  },
+  "stage.appearance": {
+    "es": "Acabado y superficies",
+    "en": "Appearance and surfaces"
+  },
+  "job.no_improvements": {
+    "es": "No se encontraron mejoras verificables. Se conserva el modelo.",
+    "en": "No verifiable improvements found. The model is preserved."
+  },
+  "stage.final_appearance": {
+    "es": "Acabado final y conservación de superficies",
+    "en": "Final appearance and surface preservation"
   }
 }

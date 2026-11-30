@@ -4,7 +4,7 @@ import fs from 'node:fs';import path from 'node:path';import sharp from 'sharp';
 import {prompt} from './contract.mjs';import policy from './policy.json' with {type:'json'};
 const read=f=>JSON.parse(fs.readFileSync(f,'utf8')),sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 async function crop(file,b,margin=.25){const s=sharp(file),m=await s.metadata();const [y,x,Y,X]=b;const dx=(X-x)*margin,dy=(Y-y)*margin,left=Math.max(0,Math.floor(x-dx)),top=Math.max(0,Math.floor(y-dy)),right=Math.min(m.width,Math.ceil(X+dx)),bottom=Math.min(m.height,Math.ceil(Y+dy));if(right<=left||bottom<=top)throw Error('empty_evidence_crop');return s.extract({left,top,width:right-left,height:bottom-top}).resize({width:480,height:480,fit:'inside',withoutEnlargement:true}).png().toBuffer();}
-export async function prepare(manifest,directory){fs.mkdirSync(directory,{recursive:true});const jobs=[],cases=[];
+export async function prepare(manifest,directory,{documentContext}={}){fs.mkdirSync(directory,{recursive:true});const jobs=[],cases=[];
  for(const [index,input] of manifest.entries()){
   const id='case-'+index,d=path.resolve(input.directory),out=path.join(directory,id);fs.mkdirSync(out,{recursive:true});const request=read(path.join(d,'request.json')),render=read(path.join(d,'render.json')),geometry=read(input.geometry),call=read(input.proposal),lookup=new Map(call.parsed.items.map(i=>[i.candidateId,i]));
   fs.copyFileSync(path.join(d,request.images[0].name),path.join(out,request.images[0].name));const imageMeta=await sharp(path.join(d,request.images[0].name)).metadata();const panels=[],mapping=[];
@@ -18,7 +18,7 @@ export async function prepare(manifest,directory){fs.mkdirSync(directory,{recurs
   }
   fs.writeFileSync(path.join(out,'mapping.json'),JSON.stringify(mapping,null,2));
   const docs=request.documents.map(x=>({url:x.url,sha256:x.sha256,text:x.lines.map(l=>l.id+' '+l.text).join('\n')}));
-  for(let at=0;at<panels.length;at+=policy.targetObjectsPerResponse){const subset=panels.slice(at,at+policy.targetObjectsPerResponse),targetIds=mapping.slice(at,at+subset.length).map(m=>m.regionId);jobs.push({id:id+'-education-'+at,board:id,type:'education',targetIds,request:{prompt,inventory:null,documents:docs,images:[request.images[0],...subset],targetIds}});}
+  for(let at=0;at<panels.length;at+=policy.targetObjectsPerResponse){const subset=panels.slice(at,at+policy.targetObjectsPerResponse),targetIds=mapping.slice(at,at+subset.length).map(m=>m.regionId);const selection=documentContext?.(targetIds,mapping,lookup);jobs.push({id:id+'-education-'+at,board:id,type:'education',targetIds,request:{prompt,inventory:null,documents:selection?.documents||docs,contextPrepared:!!selection,contextAudit:selection?.audit,images:[request.images[0],...subset],targetIds}});}
   cases.push({...input,id,geometry:path.resolve(input.geometry),proposal:path.resolve(input.proposal),directory:d,panels:panels.length});
  }
  fs.writeFileSync(path.join(directory,'jobs.json'),JSON.stringify(jobs,null,2));fs.writeFileSync(path.join(directory,'manifest.json'),JSON.stringify(cases,null,2));return {jobs:jobs.length,cases:cases.map(c=>({id:c.id,panels:c.panels}))};

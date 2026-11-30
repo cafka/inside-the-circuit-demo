@@ -46,13 +46,19 @@ export async function probeLocal(parts,{bilingual=false,languageModel=globalThis
  try{result.availability=await languageModel.availability(createOptions);}catch(e){result.availability='probe_error';result.error=safeError(e);}
  return result;
 }
+export function localFallbackReason(environment,skipLocal,attempts=[]){
+ const failed=attempts.findLast(a=>a.source==='on_device'&&a.status==='failed');
+ if(failed)return {code:'local_attempt_failed',cause:failed.code||failed.failureKind,callId:failed.callId};
+ if(skipLocal)return {code:'local_skipped_after_operation_failure'};
+ return {code:environment.availability==='unsupported_modality'?'local_modality_unsupported':environment.availability==='requires_smaller_evidence_batch'?'local_context_unsupported':'local_unavailable',availability:environment.availability,probeError:environment.error||null};
+}
 const sdkLoader=loadFirebaseSDK;
 export async function inferHybrid(parts,responseSchema,{config,capability,cloudConsent=false,skipLocal=false,bilingual=true,maxOutputTokens=8192,validate=v=>conforms(v,responseSchema),sufficient=()=>true,loadSDK=sdkLoader,probe=probeLocal,onAttempt=()=>{},beforeCloudCall=()=>{},diagnosticContext={},localRequest=null,signal=null}={}){
  const started=performance.now(),result={status:'failed',provider:'Firebase AI Logic',attempts:[],generationAttempts:0,cloudGenerationAttempts:0,localGenerationAttempts:0,estimatedCostUSD:0,nanoGeneration:'UNVERIFIED'};
  let sdk,ai;const candidateResults=[],logContext={...operationContext(),...(diagnosticContext.operationId?{operationId:diagnosticContext.operationId}:{})};
  try{
   checkCancellation(signal);validateConfig(config);result.environment=await probe(localRequest?.parts||parts,{bilingual});
-  const budget=beforeCloudCall.availability?.(diagnosticContext.kind);result.routeState={nano:{available:!skipLocal&&result.environment.availability==='available',code:result.environment.availability},cloud:{available:cloudConsent&&config.cloudEnabled&&capability?.enabled&&budget?.available!==false,code:budget?.code||(!cloudConsent?'consent_required':null),budget}};
+  const budget=beforeCloudCall.availability?.(diagnosticContext.kind);result.routeState={nano:{available:!skipLocal&&result.environment.availability==='available',code:skipLocal?'local_skipped_after_operation_failure':result.environment.availability},cloud:{available:cloudConsent&&config.cloudEnabled&&capability?.enabled&&budget?.available!==false,code:budget?.code||(!cloudConsent?'consent_required':null),budget}};
   const routes=[];if(!skipLocal&&result.environment.availability==='available')routes.push({source:'on_device',model:null});
   if(result.routeState.cloud.available)for(const model of configuredModels(config,capability))routes.push({source:'in_cloud',model});
   if(!routes.length){result.status='blocked';result.errorCode=result.routeState.cloud.code||'no_compatible_inference_route';result.error=result.errorCode;return result;}
@@ -60,7 +66,12 @@ export async function inferHybrid(parts,responseSchema,{config,capability,cloudC
   await session.token();result.appCheckTokenReceived=true;
   for(const route of routes){
    checkCancellation(signal);
-   const a={...route,callId:crypto.randomUUID(),status:'running',startedUTC:new Date().toISOString(),generationAttempts:0};result.attempts.push(a);await onAttempt(a);const at=performance.now(),deadline=route.source==='on_device'?localInferenceDeadline():null;let inferenceStarted=null;if(deadline)a.timeoutSeconds=deadline.seconds;
+   const a={...route,callId:crypto.randomUUID(),status:'running',startedUTC:new Date().toISOString(),generationAttempts:0};
+   if(route.source==='in_cloud'){
+    a.fallbackReason=localFallbackReason(result.environment,skipLocal,result.attempts);result.fallbackReason=a.fallbackReason;
+    const previous=result.attempts.at(-1);if(previous?.source==='in_cloud'&&previous.status==='failed')a.retryReason={code:'configured_cloud_model_fallback',previousCallId:previous.callId,cause:previous.code||previous.failureKind};
+   }
+   result.attempts.push(a);await onAttempt(a);const at=performance.now(),deadline=route.source==='on_device'?localInferenceDeadline():null;let inferenceStarted=null;if(deadline)a.timeoutSeconds=deadline.seconds;
    try{
     // ONLY_ON_DEVICE is never invoked without a successful native availability probe.
     const requestParts=route.source==='on_device'&&localRequest?.parts||parts,requestSchema=route.source==='on_device'&&localRequest?.responseSchema||responseSchema;
@@ -77,7 +88,12 @@ export async function inferHybrid(parts,responseSchema,{config,capability,cloudC
     if(a.inferenceSource!==route.source)throw Error('unexpected_inference_source');
     a.parsed=JSON.parse(a.outputLiteral.trim().replace(/^\x60\x60\x60(?:json)?\s*|\x60\x60\x60$/g,''));const verdict=validate(a.parsed);a.validationErrors=verdict?.errors||[];if(verdict===false||verdict?.valid===false)throw Error('invalid_response_contract'+(a.validationErrors.length?': '+a.validationErrors.join(', '):''));
     logEvent('gemini','generation_completed',{inferenceSource:a.inferenceSource,modelVersion:a.modelVersion,usageMetadata:a.usageMetadata,inferenceMs:a.inferenceMs},'INFO',logContext);
-    a.status=sufficient(a.parsed)?'completed':'partial';candidateResults.push(a);if(a.status==='completed')break;
+    a.status=sufficient(a.parsed)?'completed':'partial';candidateResults.push(a);
+    // A valid abstention/partial answer is evidence, not a transport failure.
+    // Keep it intact. The caller can submit ONLY pending targets with additional
+    // evidence; switching models with the same whole batch is not new evidence.
+    if(a.status==='partial')a.continuation='pending_targets_require_additional_evidence';
+    break;
    }catch(e){logError('gemini','generation_failed',e,{source:route.source,model:route.model},logContext);a.errorDetails=safeErrorDetails(e);a.status=signal?.aborted?'cancelled':'failed';a.externalRequestMayContinue=!!signal?.aborted&&route.source==='in_cloud'&&a.generationAttempts===1;a.error=safeError(e);a.failureKind=failureKind(e);a.code=inferenceCode(e)||a.failureKind;if(route.source==='in_cloud'){if(['quota_or_billing','authentication_or_permission'].includes(a.failureKind))result.routeState.cloud={...result.routeState.cloud,available:false,code:a.code};}else result.routeState.nano={available:false,code:a.code,task:diagnosticContext.kind||null};if(signal?.aborted||a.failureKind==='authentication_or_permission'||route.source==='in_cloud'&&['quota_or_billing','communication'].includes(a.failureKind))break;}
    finally{deadline?.clear();if(inferenceStarted!==null&&a.inferenceMs===undefined)a.inferenceMs=performance.now()-inferenceStarted;a.totalMs=performance.now()-at;try{await beforeCloudCall.settle?.(a);}catch(error){logError('gemini','cloud_budget_settlement_pending',error,{callId:a.callId},logContext);}logEvent('gemini','inference_response',{...diagnosticContext,attempt:a,estimatedCostUSD:a.source==='on_device'?0:null},a.status==='failed'?'ERROR':'INFO',logContext);await onAttempt(a);}
   }

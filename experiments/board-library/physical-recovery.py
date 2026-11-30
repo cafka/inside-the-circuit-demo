@@ -137,7 +137,9 @@ def recover(request_file,output):
   if n is None:continue
   row={'component':c['index'],'designator':c.get('designator')}
   try:
-   if A is None or c.get('side')!=face:raise ValueError('no_validated_photo_for_component_side')
+   component_side=c.get('side')
+   if component_side not in ('TOP','BOTTOM'):raise ValueError('component_side_not_documented')
+   photo_registered=A is not None and component_side==face
    if c.get('notPopulated'):raise ValueError('not_populated')
    ps=[p for p in pads if p['component']==c['index']]
    found=[d for d in dimensions['components'] if d['component']==c['index'] and d['status']=='documented_candidate']
@@ -157,13 +159,16 @@ def recover(request_file,output):
    # Only a source FAB outline that itself overhangs can justify an overhang.
    sourcePolygon=Polygon(evidence['sourceContourMm']);sourceSupport=sourcePolygon.intersection(board).area/sourcePolygon.area;support=polygon.intersection(board).area/polygon.area
    if support<(.5 if sourceSupport<.98 and evidence.get('allowOverhang',True) else .98):raise ValueError('unsupported_body_overhang')
-   observation=byref.get(c.get('designator'));boundary=local_boundary(im,polygon,A)
+   observation=byref.get(c.get('designator')) if photo_registered else None
+   boundary=local_boundary(im,polygon,A) if photo_registered else {'accepted':False,'reason':'no_registered_photo_for_component_side'}
+   documentary_footprint=evidence.get('selectionMethod')=='supplied_lab_candidate' or evidence.get('outlineBasis')=='source_closed_fabrication_outline'
    if observation:
     q=Polygon(observation['polygonMm']);coverage=polygon.intersection(q).area/polygon.area
     if coverage<.60:raise ValueError('accepted_photo_conflicts_with_documented_body')
-   elif not boundary['accepted'] and evidence.get('selectionMethod')!='supplied_lab_candidate':raise ValueError('no_unambiguous_photo_boundary_for_documented_body')
-   if not observation:evidence['individualPhotoEvidence']='not_available';evidence['independentSupport']='registered_plane_source_footprint_documented_dimensions_and_terminal_geometry' if evidence.get('selectionMethod')=='supplied_lab_candidate' else 'local_boundary'
-   y0,y1=(frame['topMm']+gap,frame['topMm']+gap+height) if face=='TOP' else (frame['bottomMm']-gap-height,frame['bottomMm']-gap)
+   elif not boundary['accepted'] and not documentary_footprint:raise ValueError('silkscreen_extent_requires_independent_photo_boundary')
+   if not observation:evidence['individualPhotoEvidence']='not_available';evidence['independentSupport']='validated_native_ECAD_frame_source_footprint_documented_dimensions_and_terminal_geometry' if documentary_footprint else 'local_boundary'
+   evidence['photoRegistrationAvailable']=photo_registered
+   y0,y1=(frame['topMm']+gap,frame['topMm']+gap+height) if component_side=='TOP' else (frame['bottomMm']-gap-height,frame['bottomMm']-gap)
    collisions=[i for p,lo,hi,i in obstacles if min(y1,hi)-max(y0,lo)>.01 and not p.is_empty and p.area>0 and polygon.intersection(p).area/min(polygon.area,p.area)>.05]
    if collisions:raise ValueError('collision_with_preserved_geometry:'+','.join(map(str,collisions)))
    if any(k in n for k in ('matrix','translation','rotation','scale')):raise ValueError('non_identity_flat_node_transform')
@@ -171,7 +176,7 @@ def recover(request_file,output):
    # A transparent selection surface is not a measured material. The new envelope
    # uses a declared neutral presentation finish; original materials are untouched.
    material=len(doc.setdefault('materials',[]));doc['materials'].append({'name':'documented_body_representative_finish','pbrMetallicRoughness':{'baseColorFactor':[.12,.13,.14,1],'metallicFactor':0,'roughnessFactor':.55},'extras':{'appearance':'representative_not_material_measurement'}})
-   n['mesh']=add_body(doc,raw,polygon,y0,y1,material);n['extras'].update(representationKind='documented_dimensional_envelope',geometryEvidence='source_footprint_documented_dimensions_registered_plane'+('_photo_association' if observation else '_photo_boundary' if boundary['accepted'] else '_without_individual_photo_observation'),dimensionEvidence=evidence,exactManufacturerModel=False)
+   n['mesh']=add_body(doc,raw,polygon,y0,y1,material);n['extras'].update(representationKind='documented_dimensional_envelope',geometryEvidence='source_footprint_documented_dimensions_native_ECAD_frame'+('_photo_association' if observation else '_photo_boundary' if boundary['accepted'] else '_without_individual_photo_observation'),dimensionEvidence=evidence,exactManufacturerModel=False)
    obstacles.append((polygon,y0,y1,len(doc['nodes'])+len(audit['bodies'])))
    audit['bodies'].append({**row,'evidence':evidence,'polygonMm':list(polygon.exterior.coords),'mountingYmm':[y0,y1],'supportFraction':support,'overhangBasis':evidence['outlineBasis'] if support<.98 else 'inside_substrate','photoAssociation':observation,'localBoundary':boundary,'oldMeshPreserved':oldmesh})
   except (ValueError,KeyError,StopIteration) as e:audit['pending'].append({**row,'reason':str(e)})

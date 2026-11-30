@@ -406,3 +406,10 @@ body:has(#preparation-status:not([hidden])) .capture-controls,body:has(#preparat
  body:has(#job-progress-dock[hidden]):has(#camera-action-bar[hidden])>.waiting-facts[data-facts-for=photo]{display:none}
  body:has(#preparation-status:not([hidden])) #camera-action-bar.minimized{bottom:calc(var(--bottom-status-height) + 28px)}
 }
+
+/* Desktop readability; keep the reviewed compact mobile layout. */
+@media(min-width:1100px){#card .card-scroll>p,#card #facts,#card button,.dialog button,#component-list button,#technical-component-list button{font-size:18px;line-height:1.5}}
+#component-curiosity{margin-block:16px;padding:12px;border-inline-start:3px solid #eaa04c}#component-curiosity strong{color:#eaa04c}#component-curiosity p{margin-block:8px}#component-curiosity small{display:block}
+
+/* Keep the complete short introduction readable; expansion controls detail. */
+body[data-screen=explorer] .component-card:not(.expanded):not(.diagnostic-open) #component-description{display:block;overflow:visible;-webkit-line-clamp:unset}

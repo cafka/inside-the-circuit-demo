@@ -1,3 +1,5 @@
+import {photoNeedsDocumentResearch} from './photo-identity-evidence.mjs';
+import {finalizeAppearance,improvementSummary} from './final-appearance.mjs';
 import {onboardingOutcome} from './operation-registry.mjs';
 import {auditSanitize} from '../../src/diagnostics/audit-sanitize.mjs';
 import fs from 'node:fs';
@@ -12,10 +14,12 @@ import {subprocess} from './pipeline.mjs';
 import {discoverByName,discoveryPolicy,normalizeName,assetKind,repositoryResources,resourceRole,hasPublisherEvidence,scopeTechnicalResource,mergeResourceEvidence,coverage} from './discovery.mjs';
 import {createPublicFetcher} from './public-fetch.mjs';
 import {completeDocumentedComponents} from './documented-components.mjs';
-import {reconstructPhoto} from './reconstruct-photo.mjs';
+import {reconstructPhoto,photoAppearanceEvidence} from './reconstruct-photo.mjs';
 import {enrichCAD} from './enrichment.mjs';
 import {semanticFallback} from './semantic-fallback.mjs';
 import {enrichEducationalCoverage} from './adaptive-education.mjs';
+import {operationDocuments} from './operation-documents.mjs';
+import {validateAccumulation} from './accumulative-validation.mjs';
 
 import {proposeDocumentation} from './discovery-proposal.mjs';
 import {attachCapture} from './capture-store.mjs';
@@ -31,8 +35,8 @@ export async function onboardName(name,{onEvent=()=>{},fetcherFactory=createPubl
  const emit=(stage,status,detail)=>{const e={stage,status,detail,timestamp:new Date().toISOString(),elapsedMs:performance.now()-start};events.push(e);onEvent(e);};
  async function stage(name,fn){emit(name,'running');const at=performance.now(),startedUTC=new Date().toISOString();let result;try{result=await fn();}catch(error){result={status:'failed',reason:error.message,error:auditSanitize(error)};saveJSON(path.join(directory,'stage-errors',name+'.json'),{stage:name,startedUTC,error:auditSanitize(error)});}stages.push({name,startedUTC,endedUTC:new Date().toISOString(),origin:['discovery','acquisition'].includes(name)?'public_network':name==='identity_research'?'hybrid_research':name==='store'?'local_checkpoint':'local_pipeline',...result,ms:performance.now()-at,runId});emit(name,result.status,result.reason);return result;}
  let discovery={resources:[],repositories:[],pages:[],errors:[]},assets=[],model=null,documents=[],ecad=[],surfaces=null,physicalData=null,enrichment=null,technicalProcessing=null,binding={components:[],audit:[]};
- const partialPhoto=photoEvidence?.identity?.status==='partial';let researchLead=null,searchName=name;
- if(partialPhoto)await stage('identity_research',async()=>{
+ const partialPhoto=photoNeedsDocumentResearch(photoEvidence);let researchLead=null,searchName=name;
+ if(partialPhoto&&!photoEvidence.identity?.model)await stage('identity_research',async()=>{
   researchLead=await client.withoutDeadline(()=>proposeDocumentation(name,directory,s=>emit('identity_research','progress',s),{photoEvidence}));
   const candidate=researchLead?.candidateName;
   if(researchLead?.status==='proposed'&&typeof candidate==='string'&&candidate.trim().length>=4&&candidate.length<=140&&!/[<>\r\n]/.test(candidate))searchName=candidate.trim();
@@ -40,12 +44,12 @@ export async function onboardName(name,{onEvent=()=>{},fetcherFactory=createPubl
   return {status:'partial',reason:'visual_identity_candidates_research',source:researchLead.inference?.source||'no_inference'};
  });
  await stage('discovery',async()=>{
-  discovery=await discoverByName(searchName,client,s=>emit('discovery','progress',s),{identityHint:photoEvidence?.identity,propose:()=>researchLead||proposeDocumentation(searchName,directory,s=>emit('discovery','progress',s)),inspectDocument:async response=>{
+  discovery=await discoverByName(searchName,client,s=>emit('discovery','progress',s),{identityHint:photoEvidence?.identity,propose:context=>(!context?.recovery&&researchLead)||proposeDocumentation(context?.query||searchName,directory,s=>emit('discovery','progress',s),{identityHint:photoEvidence?.identity,originalName:searchName,recovery:context?.recovery?context:null}),inspectDocument:async response=>{
    const out=path.join(directory,'inspection-'+response.sha256+'.json');
    await subprocess('python',[path.join(DIR,'inspect-documents.py'),path.join(directory,response.file),out]);
    return JSON.parse(fs.readFileSync(out));
   }});
-  if(researchLead)discovery.cloudProposal=researchLead;
+  if(researchLead&&!discovery.cloudProposal)discovery.cloudProposal=researchLead;
   return {status:discovery.identity?'partial':'blocked',reason:discovery.identity?'revision_not_determined':discovery.reason||'search_failed',source:'retrieved_public_documents'};
  });
  if(partialPhoto)await stage('identity_research',async()=>{
@@ -92,6 +96,11 @@ export async function onboardName(name,{onEvent=()=>{},fetcherFactory=createPubl
    if(queue.length>seen.size)discovery.errors.push({reason:'bounded_download_limit',unvisited:queue.filter(x=>!seen.has(x.url)).map(x=>x.url)});
    return {status:assets.some(a=>a.status==='downloaded')?'partial':'blocked',downloaded:assets.filter(a=>a.status==='downloaded').length,failed:assets.filter(a=>a.status==='failed').length,reason:'license_and_revision_require_per_asset_evidence'};
  });
+ await stage('documents',async()=>{
+  if(!discovery.identity)return {status:'pending',reason:'no_documented_identity'};
+  const bundle=await operationDocuments({source:{pageUrl:discovery.selectedPage,authority:hasPublisherEvidence(discovery)?'linked_publisher':'unverified'},onboarding:{discovery,resources:assets}},directory);
+  return {status:bundle.documents.length?'complete':'pending',documents:bundle.documents.length,fragments:bundle.index.fragments.length,indexBuilds:bundle.index.builds,source:'current_operation_verified_sources'};
+ });
  await stage('model',async()=>{
    if(partialPhoto&&discovery.photoResearch?.status!=='supported')return {status:'pending',reason:'photo_document_identity_not_corroborated'};
    let substrateAppearance=capture?.observation?.substrateAppearance||null;
@@ -108,7 +117,13 @@ export async function onboardName(name,{onEvent=()=>{},fetcherFactory=createPubl
    return {status:'partial',reason:'photo_document_model_approximate',objects:binding.components.length,volumes:model.reconstruction.volumes,flatObservations:model.reconstruction.flatObservations};
  });
  await stage('appearance',async()=>{
-   if(model?.reconstruction)return {status:'partial',reason:'observed_photo_appearance_uncalibrated',composition:'undetermined',technicalMeasurements:model.reconstruction.technicalGeometry?.length||0,backside:model.reconstruction.backsideAudit?.status,unregisteredCADOverlaysApplied:false};
+   if(model?.reconstruction){
+    // Photo surfaces already contain registered artwork and contacts; they
+    // share the viewer's material library without applying unregistered CAD layers.
+    enrichment=photoAppearanceEvidence(model.reconstruction);
+    saveJSON(path.join(directory,'enrichment.json'),enrichment);
+    return {status:'partial',reason:'observed_photo_appearance_uncalibrated',composition:'undetermined',visualFinish:enrichment.applied.visualFinish,registeredPhotoLayers:enrichment.applied.surfaceLayers,illustrativeReliefs:model.reconstruction.educationalReliefVolumes||0,technicalMeasurements:model.reconstruction.technicalGeometry?.length||0,backside:model.reconstruction.backsideAudit?.status,unregisteredCADOverlaysApplied:false};
+   }
    if(model){const result=await enrichCAD(directory,model.inventory,assets,{authority:hasPublisherEvidence(discovery)?'linked_publisher':'unverified',onEvent,baseSource:model.source});surfaces=result.surfaces;ecad=result.ecad;physicalData=result.physicalData;enrichment=result.audit;}
    return {status:model?'partial':'blocked',reason:surfaces?.registration?.status==='verified'?'registered_surfaces_partial':model?'original_cad_colors_preserved_no_verified_surface_reconstruction':'requires_3d_asset',ecadObjects:ecad.reduce((n,e)=>n+e.data.components.length,0),contacts:surfaces?.files?.some(f=>f.kind==='contacts')?'documented_ecad_surfaces':model?'only_original_step_geometry':'not_available',silkscreen:surfaces?.details?.sourceTextLabels??(surfaces?.sourceType==='step_graphics'?'source_CAD_artwork':'not_reconstructed'),composition:'undetermined'};
  });
@@ -134,9 +149,11 @@ export async function onboardName(name,{onEvent=()=>{},fetcherFactory=createPubl
  if(model)record=await enrichEducationalCoverage(record,{directory,adapter:educationalAdapter,onCheckpoint:onModelReady,onEvent:e=>{events.push(e);onEvent(e);}});
  if(model&&semanticFallbackAdapter?.enabled)record=await semanticFallback(record,semanticFallbackAdapter);
  const educationStage=stages.find(s=>s.name==='education');if(record.adaptiveEducation){educationStage.status=record.adaptiveEducation.after.educationalCards?'partial':'blocked';educationStage.reason=record.adaptiveEducation.reason||record.adaptiveEducation.status;educationStage.generatedCards=record.adaptiveEducation.after.educationalCards;educationStage.ms+=record.adaptiveEducation.elapsedMs||0;emit('education',educationStage.status,educationStage.reason);}
- for(const [kind,c] of [['discovery',discovery.cloudProposal?.inference],['photoDocumentResearch',discovery.photoResearch?.inference],['technicalCorrespondence',technicalProcessing?.correspondenceReview?.inference],['technicalRecovery',technicalProcessing?.recovery?.inference]])if(c){record.cloud={...record.cloud,[kind]:c,requests:record.cloud.requests===null||c.requests===null?null:(record.cloud.requests||0)+(c.requests||0),costUSD:c.costUSD===null||record.cloud.costUSD===null?null:(record.cloud.costUSD||0)+(c.costUSD||0)};}
+ for(const [kind,c] of [['discovery',discovery.cloudProposal?.inference],['discoveryRecovery',discovery.documentRecovery?.proposal?.inference],['photoDocumentResearch',discovery.photoResearch?.inference],['technicalCorrespondence',technicalProcessing?.correspondenceReview?.inference],['technicalRecovery',technicalProcessing?.recovery?.inference]])if(c){record.cloud={...record.cloud,[kind]:c,requests:record.cloud.requests===null||c.requests===null?null:(record.cloud.requests||0)+(c.requests||0),costUSD:c.costUSD===null||record.cloud.costUSD===null?null:(record.cloud.costUSD||0)+(c.costUSD||0)};}
+ finalizeAppearance(record);onEvent({stage:'final_appearance',status:record.finalAppearance?.status||'pending'});
+ record.integralValidation=validateAccumulation(record,model?.inventory||emptyInventory,binding.components);saveJSON(path.join(directory,'integral-validation.json'),record.integralValidation);
  const usage=browserInference()?.getUsage?.();if(usage){record.inferenceUsage=usage;record.cloud={...record.cloud,requests:usage.cloudCalls,costUSD:usage.estimatedCostUSD,scope:'current_operation'};}
- record.stageExecution=['identity_research','discovery','acquisition','model','reconstruction','appearance','components','education','store'].map(name=>stages.find(s=>s.name===name)||{name,status:'not_executed',reason:name==='identity_research'?'visual_identity_not_partial':name==='reconstruction'?model?'technical_model_available':'no_documented_identity_or_capture':'not_reached'});record.completion={processing:'finished',onboarding:onboardingOutcome({modelAvailable:!!model,stages,documentCount:documents.length+discovery.pages.length}),persistence:'local_only'};record.onboarding.stages=stages;record.limitations=stages.filter(s=>s.status!=='complete').map(s=>s.name+': '+(s.reason||''));record.timingsMs=Object.fromEntries(stages.map(s=>[s.name,s.ms]));record.totalMs=performance.now()-start;saveJSON(recordFile,record);if(!workDirectory)saveJSON(path.join(boardDir(id),'active-version.json'),{version:runId});return record;
+ record.stageExecution=['identity_research','discovery','acquisition','documents','model','reconstruction','appearance','components','education','store'].map(name=>stages.find(s=>s.name===name)||{name,status:'not_executed',reason:name==='identity_research'?'visual_identity_not_partial':name==='reconstruction'?model?'technical_model_available':'no_documented_identity_or_capture':'not_reached'});record.completion={processing:'finished',onboarding:onboardingOutcome({modelAvailable:!!model,stages,documentCount:documents.length+discovery.pages.length}),persistence:'local_only'};record.onboarding.stages=stages;record.limitations=stages.filter(s=>s.status!=='complete').map(s=>s.name+': '+(s.reason||''));record.timingsMs=Object.fromEntries(stages.map(s=>[s.name,s.ms]));record.totalMs=performance.now()-start;saveJSON(recordFile,record);if(!workDirectory)saveJSON(path.join(boardDir(id),'active-version.json'),{version:runId});return record;
 }
 if(process.argv[1]===path.join(DIR,'onboard-name.mjs')){
  const args=process.argv.slice(2),refresh=args.includes('--refresh'),name=args.filter(a=>a!=='--refresh').join(' ');const r=await onboardName(name,{refresh,onEvent:e=>console.log(JSON.stringify(e))});console.log(JSON.stringify({id:r.id,modelAvailable:r.modelAvailable,cacheHit:!!r.cacheHit,totalMs:r.totalMs,stages:r.onboarding.stages}));

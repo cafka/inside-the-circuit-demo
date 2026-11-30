@@ -1,3 +1,4 @@
+import {prepareDocumentedScale} from './reconstruction-scale.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
@@ -7,12 +8,20 @@ import {DIR,saveJSON} from './catalog.mjs';
 import {hash,inspectGLB} from './glb.mjs';
 import {reconstructionDocumentText,selectReconstructionDocuments,compactPhotoEvidence} from './reconstruction-context.mjs';
 import {recoverReconstructionCoverage} from './reconstruction-coverage.mjs';
+import {discoverReconstructionRegions} from './reconstruction-regions.mjs';
 import {subprocess} from './pipeline.mjs';
 import {analyseReconstruction,reconstructionPolicy as policy} from './reconstruction-gemini.mjs';
 import {prepareReconstructionBackside} from './reconstruction-backside.mjs';
 import {prepareReconstructionPolygons} from './reconstruction-polygons.mjs';
 import {reconstructionTechnicalEvidence} from './reconstruction-technical-evidence.mjs';
 import {reconstructionSchema} from './reconstruction-schema.mjs';
+import {productPage,productResource} from './product-evidence.mjs';
+
+// The generator embeds observed photo surfaces and the viewer applies its
+// shared finishes. This audit is reusable without regenerating any geometry.
+export function photoAppearanceEvidence(reconstruction){
+ return {version:'evidence-driven-enrichment/2',route:'photo_document_representation',sourceGeometryChanged:false,applied:{surfaceLayers:reconstruction.backside&&typeof reconstruction.backside==='object'?2:1,physicalDetails:'approximate_observation_envelopes',colour:'source_photo_uncalibrated',registration:'image_observation_not_metric_validation',visualFinish:'shared_material_library_in_generator_and_viewer',contacts:reconstruction.contacts||0},dimensions:{substrate:reconstruction.educationalThickness,objects:(reconstruction.objects||[]).map(o=>({id:o.id,status:o.status,displayHeightMm:o.displayHeightMm,displayHeightBasis:o.displayHeightBasis,measuredHeightMm:o.sizeMm?.[2]??null}))},backside:reconstruction.backside};
+}
 
 export function validateReconstruction(data,sources){
  const ids=new Set(sources.map(s=>s.id)),errors=[],point=p=>Array.isArray(p)&&p.length===2&&p.every(v=>Number.isFinite(v)&&v>=0&&v<=1000);
@@ -78,8 +87,8 @@ export async function reconstructPhoto(directory,discovery,assets,{onEvent=()=>{
  const work=path.join(directory,'reconstruction');fs.mkdirSync(work,{recursive:true});
  const sources=[],parts=[{text:fs.readFileSync(path.join(DIR,'reconstruction-prompt.txt'),'utf8')}];let totalBytes=0,captureSourceId=null;
  const captureEvidence=compactPhotoEvidence(photoEvidence);
- for(const p of discovery.pages){const text=reconstructionDocumentText(fs.readFileSync(path.join(directory,p.file),'utf8'));const id='source-'+sources.length;
-  sources.push({id,url:p.url,sha256:p.sha256,mimeType:'text/html',file:p.file,text});}
+ for(const p of discovery.pages.filter(p=>productPage(p,discovery.selectedPage))){const text=reconstructionDocumentText(fs.readFileSync(path.join(directory,p.file),'utf8'));const id='source-'+sources.length;
+  sources.push({id,url:p.url,sha256:p.sha256,mimeType:'text/html',file:p.file,text,authority:'qualified_product_document'});}
  const technicalGeometry=reconstructionTechnicalEvidence(directory,assets);
  for(const technical of technicalGeometry){const id='source-'+sources.length;technical.sourceId=id;sources.push({id,url:technical.url,sha256:technical.fileSHA256,file:technical.file,mimeType:'text/plain',text:JSON.stringify({kind:'source_ECAD_geometry',units:'mm',extentMm:technical.extentMm,thicknessMm:technical.thicknessMm,thicknessBasis:technical.thicknessBasis,warning:'Design XY frame, not registered photo coordinates. Do not infer heights or positions in an image from these dimensions.'})});}
  let images=0,pdfs=0;
@@ -91,7 +100,7 @@ export async function reconstructPhoto(directory,discovery,assets,{onEvent=()=>{
   captureSourceId=id;
   parts.push({text:JSON.stringify({sourceId:id,authority:'user_capture_not_manufacturer',identity:photoEvidence.identity,identityEvidence:photoEvidence.identityGate,boundaryEvidence:captureEvidence,warning:'AI proposals are not verified identities or metric PCB correspondences. Coordinates belong ONLY to this sourceId, never another reference photograph. Preserve uncertainty and never manufacture dimensions.'})},{inlineData:{mimeType:'image/png',data:media.toString('base64')}});
  }
- const seen=new Set();for(const a of assets.filter(a=>a.status==='downloaded')){
+ const seen=new Set();for(const a of assets.filter(a=>a.status==='downloaded'&&productResource(a,discovery.pages,discovery.selectedPage)&&!(a.thumbnailOf&&assets.some(full=>full.status==='downloaded'&&full.url===a.thumbnailOf)))){
   // No CAD/archive/ECAD is even opened by this route. Only raster photographs and PDFs.
   if(!['image','schematic','documentation','pinout','layout'].includes(a.kind))continue;
   const file=path.join(directory,a.file),bytes=fs.readFileSync(file);let mimeType,media;
@@ -99,7 +108,7 @@ export async function reconstructPhoto(directory,discovery,assets,{onEvent=()=>{
    pdfs++;const id='source-'+sources.length,dest=path.join(work,id+'-text.json');
    await subprocess('python',[path.join(DIR,'../multimodal-cad/documents.py'),file,a.url,dest]);
    const text=JSON.parse(fs.readFileSync(dest)).documents[0].lines.map(l=>l.text).join('\n');
-   if(text.trim()){sources.push({id,url:a.url,sha256:a.sha256,mimeType:'text/plain',file:a.file,text,extractedFrom:'application/pdf'});continue;}
+   if(text.trim()){sources.push({id,url:a.url,sha256:a.sha256,mimeType:'text/plain',file:a.file,text,extractedFrom:'application/pdf',authority:'qualified_product_document'});continue;}
    mimeType='application/pdf';media=bytes; // Scanned PDF remains Cloud-only; never called a Nano input.
   }
   else if(images<policy.maxImages&&!/logo|hqdefault|icon|on.robot/i.test(a.url)){
@@ -125,12 +134,14 @@ export async function reconstructPhoto(directory,discovery,assets,{onEvent=()=>{
  const referenceIds=sources.filter(s=>s.mimeType==='image/png'&&s.referenceEligible!==false).map(s=>s.id);
  if(!referenceIds.length)throw Error('reconstruction_no_product_photo');
  const schema=JSON.parse(JSON.stringify(reconstructionSchema));schema.properties.referenceImageId=S.enumString({enum:referenceIds});
- const analysis=await analyseReconstruction(parts,work,{onEvent,schema}),polygons=await prepareReconstructionPolygons(analysis.parsed,sources,directory,work,'initial'),normalized=normalizeReconstruction(polygons,sources),validation=validateReconstruction(normalized.observations,sources);
+ const analysis=await analyseReconstruction(parts,work,{onEvent,schema}),polygons=await prepareReconstructionPolygons(analysis.parsed,sources,directory,work,'initial'),scale=await prepareDocumentedScale(polygons,sources,directory,work),normalized=normalizeReconstruction(scale.observations,sources),validation=validateReconstruction(normalized.observations,sources);
+ saveJSON(path.join(work,'documented-scale-recovery.json'),scale.audit);
  if(normalized.audit.blocker){validation.errors.push(normalized.audit.blocker);validation.valid=false;}
  saveJSON(path.join(work,'normalized-contract.json'),normalized.observations);saveJSON(path.join(work,'object-normalization.json'),normalized.audit);saveJSON(path.join(work,'contract-validation.json'),validation);
  if(!validation.valid)throw Error('reconstruction_invalid_analysis:'+validation.errors.join(','));
  const coverage=await recoverReconstructionCoverage({directory,work,observations:normalized.observations,sources,captureSourceId,evidence:captureEvidence,documents:documentContext.documents,normalize:normalizeReconstruction,validate:validateReconstruction,onEvent});
- let observations=coverage.observations;let heightAnalysis=null;
+ const physical=await discoverReconstructionRegions({directory,work,observations:coverage.observations,sources,normalize:normalizeReconstruction,validate:validateReconstruction,onEvent});
+ let observations=physical.observations;let heightAnalysis=null;
  if(normalized.audit.quarantined.length)observations.limitations.push('Some proposed objects were isolated: see object-normalization.json for geometry/evidence conflicts.');
  // A second speculative height call cannot supply independent measurement.
  // Keep the existing opt-in capability; normal incorporation retains flat regions for unknown heights.
@@ -161,10 +172,10 @@ export async function reconstructPhoto(directory,discovery,assets,{onEvent=()=>{
   const heightES=display?.status==='educational_relief_unknown_height'?`Relieve educativo de ${display.displayHeightMm} mm; la altura física sigue indeterminada.`:o.heightMm===null?'Altura indeterminada; se muestra una superficie, no un volumen.':`Altura ${o.heightMm} mm (${o.heightEvidence.basis==='documented'?'documentada':'estimada desde imágenes'}${o.heightRangeMm?', intervalo '+o.heightRangeMm.join('–')+' mm':''}).`;
   const heightEN=display?.status==='educational_relief_unknown_height'?`Educational relief of ${display.displayHeightMm} mm; physical height remains unknown.`:o.heightMm===null?'Height unknown; a surface is shown, not a volume.':`Height ${o.heightMm} mm (${o.heightEvidence.basis==='documented'?'documented':'estimated from images'}${o.heightRangeMm?', range '+o.heightRangeMm.join('–')+' mm':''}).`;
   const translations=Object.fromEntries(['es','en'].map(l=>[l,{...o.translations[l],technicalReference:[o.designator,o.partNumber].filter(Boolean).join(' · ')}]));
-  return {id:o.id,label:o.translations.en.label,description:o.translations.en.description,translations,sourceLanguage:'en',status:'provisional',bindingStatus:'bound',nodeIndices:nodes.map(n=>n.index),nodeIds:nodes.map(n=>n.id),confidence:'uncalibrated_model_interpretation',bindingEvidence:'Generated geometry directly follows the image observation; not an independent identity verification.',educationPolicy:policy.version,educationStatus:'ai_source_grounded_pending_review',evidence:{es:{identity:'Interpretación de Gemini basada en las fuentes enlazadas. '+o.identityStatus+'. Requiere revisión.',association:'Pieza generada desde la región observada en la foto; posición aproximada, no asociación CAD verificada. '+heightES},en:{identity:'Gemini interpretation based on linked sources. '+o.identityStatus+'. Review required.',association:'Part generated from the observed photo region; approximate position, not a verified CAD association. '+heightEN}},sources:o.sourceIds.map(id=>{const s=sources.find(s=>s.id===id);return{url:s.url,sha256:s.sha256,locator:id,status:'model_interpretation_of_source'};}),facts:[],reconstruction:{...o,translations:undefined},geometryEvidence:geometry.objects.find(x=>x.id===o.id)};
+  return {id:o.id,label:o.translations.en.label,description:o.translations.en.description,translations,sourceLanguage:'en',status:'provisional',bindingStatus:'bound',nodeIndices:nodes.map(n=>n.index),nodeIds:nodes.map(n=>n.id),confidence:'uncalibrated_model_interpretation',bindingEvidence:'Generated geometry directly follows the image observation; not an independent identity verification.',educationPolicy:policy.version,educationStatus:o.identityStatus==='unknown'?'technical_record_function_pending':'ai_source_grounded_pending_review',evidence:{es:{identity:'Interpretación de Gemini basada en las fuentes enlazadas. '+o.identityStatus+'. Requiere revisión.',association:'Pieza generada desde la región observada en la foto; posición aproximada, no asociación CAD verificada. '+heightES},en:{identity:'Gemini interpretation based on linked sources. '+o.identityStatus+'. Review required.',association:'Part generated from the observed photo region; approximate position, not a verified CAD association. '+heightEN}},sources:o.sourceIds.map(id=>{const s=sources.find(s=>s.id===id);return{url:s.url,sha256:s.sha256,locator:id,status:'model_interpretation_of_source'};}),facts:[],reconstruction:{...o,translations:undefined},geometryEvidence:geometry.objects.find(x=>x.id===o.id)};
  }).filter(Boolean);
  const materials=inventory.nodes.filter(n=>n.mesh!==null).map(n=>({nodeId:n.id,nodeIndex:n.index,finish:n.extras.finish||null,status:'provisional',evidence:['Observed visual approximation; composition not inferred'],policy:policy.version}));
- const inferenceRecords=[analysis,...coverage.inferences,...(heightAnalysis?[heightAnalysis]:[]),...(backsideAudit.inference?[backsideAudit.inference]:[])];
+ const inferenceRecords=[analysis,...coverage.inferences,...physical.inferences,...(heightAnalysis?[heightAnalysis]:[]),...(backsideAudit.inference?[backsideAudit.inference]:[])];
  const sumKnown=field=>inferenceRecords.every(r=>Number.isFinite(r[field]))?inferenceRecords.reduce((n,r)=>n+r[field],0):null;
- return {inventory,source:{url:discovery.selectedPage,license:{id:null,status:'source_rights_not_transferred_to_reconstruction'}},conversion:null,materials,binding:{components,generatedCards:components.length,audit:geometry.objects},reconstruction:{...geometry,backsideAudit,policy:policy.version,inputManifest:'reconstruction/input-manifest.json',analysisSHA256:hash(JSON.stringify(analysis.parsed)),validation,objectNormalization:normalized.audit,coverageAudit:coverage.audit,heightAudit:assessed.audit,limitations:observations.limitations,missingResources:analysis.parsed.missingResources,identitiesIndependentlyVerified:0},cloud:{newRequests:sumKnown('requests'),requests:sumKnown('requests'),costUSD:sumKnown('estimatedCostUSD'),model:analysis.modelVersion??analysis.modelRequested,modelVersion:analysis.modelVersion??null,inferenceMs:sumKnown('inferenceMs'),backside:backsideAudit.inference||null}};
+ return {inventory,source:{url:discovery.selectedPage,license:{id:null,status:'source_rights_not_transferred_to_reconstruction'}},conversion:null,materials,binding:{components,generatedCards:components.filter(c=>c.educationStatus!=='technical_record_function_pending').length,audit:geometry.objects},reconstruction:{...geometry,backsideAudit,policy:policy.version,inputManifest:'reconstruction/input-manifest.json',analysisSHA256:hash(JSON.stringify(analysis.parsed)),validation,objectNormalization:normalized.audit,coverageAudit:coverage.audit,physicalRegionAudit:physical.audit,heightAudit:assessed.audit,limitations:observations.limitations,missingResources:analysis.parsed.missingResources,identitiesIndependentlyVerified:0},cloud:{newRequests:sumKnown('requests'),requests:sumKnown('requests'),costUSD:sumKnown('estimatedCostUSD'),model:analysis.modelVersion??analysis.modelRequested,modelVersion:analysis.modelVersion??null,inferenceMs:sumKnown('inferenceMs'),backside:backsideAudit.inference||null}};
 }

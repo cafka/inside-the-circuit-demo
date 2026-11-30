@@ -1,3 +1,4 @@
+import {finalizeAppearance,improvementSummary} from './final-appearance.mjs';
 import {operationSignal,operationTimeout,throwIfStopped} from './operation-control.mjs';
 import crypto from 'node:crypto';
 import {serverLog} from '../../src/diagnostics/server.mjs';
@@ -96,6 +97,7 @@ export async function prepareBoard(profile,{onEvent=()=>{},manualFile=null,seman
     record=await enrichEducationalCoverage(record,{directory:d,adapter:educationalAdapter,onCheckpoint:onModelReady,onEvent:e=>{events.push(e);onEvent(e);}});
     if(semanticFallbackAdapter?.enabled)record=await stage('semantic_fallback',()=>semanticFallback(record,semanticFallbackAdapter));
 
+    finalizeAppearance(record);onEvent({stage:'final_appearance',status:record.finalAppearance?.status||'pending'});
     record.totalMs=performance.now()-started;saveJSON(path.join(d,'record.json'),record);return record;
   }catch(error){saveJSON(path.join(d,'failure.json'),{error:error.message,events,timings,totalMs:performance.now()-started});throw error;}
 }

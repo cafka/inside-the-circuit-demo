@@ -1,5 +1,6 @@
 {
-  "version": "adaptive-education/1",
+  "version": "adaptive-education/2",
+  "minimumMajorFootprintRatio": 0.01,
   "minimumEducationalCards": 10,
   "minimumRelevantCoverage": 0.10,
   "maximumReferencePhotos": 3,

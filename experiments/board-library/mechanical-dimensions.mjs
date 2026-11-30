@@ -8,16 +8,20 @@ import {discreteComponent} from './physical-entity.mjs';
 import {throwIfStopped} from './operation-control.mjs';
 const dimensionRegistry=JSON.parse(fs.readFileSync(new URL('./physical_recovery/dimensiones.json',import.meta.url)));
 const componentKey=s=>normalizeName(s||'').replaceAll(' ','');
-function componentPublisher(q,response){
- const html=response.bytes.toString(),data=structuredData(html),part=componentKey(q.part);
- const product=data.find(d=>[d['@type']].flat().includes('Product')&&[d.mpn,d.sku,d.name].some(v=>componentKey(v).includes(part)));
- const manufacturer=q.manufacturer||product?.manufacturer?.name||product?.manufacturer||product?.brand?.name||product?.brand;
+export function componentPublisher(q,response){
+ const html=response.bytes.toString(),data=structuredData(html),part=String(q.part||'').trim(),matches=value=>new RegExp('(^|[^a-z0-9])'+part.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^a-z0-9]|$)','i').test(String(value||''));
+ if(!part)return null;
+ const product=data.find(d=>[d['@type']].flat().includes('Product')&&[d.mpn,d.sku,d.name].some(matches));
+ const maker=product?.manufacturer||product?.brand,manufacturer=q.manufacturer||maker?.name||maker;
  if(typeof manufacturer!=='string'||!manufacturer.trim())return null;
- const brand=componentKey(manufacturer),host=new URL(response.url).hostname.split('.');
- if(!host.some(p=>componentKey(p)===brand)||!componentKey(plain(html)).includes(part))return null;
- return {manufacturer,url:response.url,sha256:response.sha256,basis:'component_manufacturer_domain_and_retrieved_part_identity'};
+ const brand=componentKey(manufacturer),host=new URL(response.url).hostname.split('.');let documentedHomepage=false;
+ // Explicit manufacturer URL handles multiword corporate names without guessing
+ // domain abbreviations or treating a distributor's Product metadata as authority.
+ if(maker?.url&&(!q.manufacturer||componentKey(maker.name)===brand))try{const publisher=new URL(maker.url).hostname.replace(/^www\./,''),actual=new URL(response.url).hostname;documentedHomepage=actual===publisher||actual.endsWith('.'+publisher);}catch{}
+ if((!host.some(p=>componentKey(p)===brand)&&!documentedHomepage)||!matches(plain(html)))return null;
+ return {manufacturer,url:response.url,sha256:response.sha256,basis:documentedHomepage?'structured_component_manufacturer_URL_and_exact_part_identity':'component_manufacturer_domain_and_retrieved_part_identity'};
 }
-const electricalValue=s=>/^\s*\d+(?:[.,]\d+)?\s*(?:[pnumkmgµ]?\s*(?:[Ωohmva%fw]|hz|henry|farad)|[pnumkµ]|[rkm](?:\d+)?)\s*$/i.test(s||'');
+export const electricalValue=s=>/^\s*\d+(?:[.,]\d+)?\s*(?:[pnumkmgµ]?\s*(?:[Ωohmva%fw]|hz|henry|farad)|[pnumkµ]|[rkm](?:\d+)?)\s*$/i.test(s||'');
 
 // The same fetched PDF can serve equivalent packages. No inference response or
 // generated model is reused here: the cache is a content-hash document index.
